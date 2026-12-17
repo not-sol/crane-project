@@ -6,7 +6,7 @@
   <meta name="description" content="Interactive NMF DKII Marine Crane ETO Training Simulator featuring 3D crane operation, CC3000 display, safety interlocks, OEM electrical schematic tracing, parts explorer, maintenance checklists, and troubleshooting lab.">
   <meta name="theme-color" content="#050b14">
   <title>NMF DKII Marine Crane | Interactive ETO Training Simulator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23071522'/%3E%3Cpath d='M16 48V18h18l14 10v4H34v16' fill='none' stroke='%2335e0ff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='42' r='6' fill='none' stroke='%23ffb84a' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <a class="skip-link" href="#homePage">Skip to main content</a>
 <header class="app-header">
   <div class="brand-block">
-    <div class="brand-mark" aria-hidden="true">DKII</div>
+    <div class="brand-mark"><img src="assets/images/logo.png" alt="NMF Neuenfelder Maschinenfabrik logo" class="brand-logo-img"></div>
     <div>
       <h1>NMF DKII Marine Crane <span class="brand-sep">·</span> ETO Training Simulator</h1>
       <p class="brand-sub">Model DK II 45026,5 / 40029,5 · NMF Drawing 824-0700-141 (4) · Training-only simulation</p>
@@ -30,7 +30,7 @@
 </header>
 
 <nav class="appnav" aria-label="Main menu">
- <button class="active" data-page="homePage">HOME / MENU</button><button data-page="introPage">CRANE INTRODUCTION</button><button data-page="partsPage">CRANE PARTS</button><button data-page="operationPage">CRANE OPERATION</button><button data-page="maintenancePage">CRANE MAINTENANCE</button><button data-page="electricalPage">ELECTRICAL DIAGRAM</button><button data-page="troubleshootingPage">ELECTRICAL TROUBLESHOOTING</button><button data-page="assessmentPage">KNOWLEDGE ASSESSMENT</button>
+ <button class="active" data-page="homePage">HOME / MENU</button><button data-page="introPage">CRANE INTRODUCTION</button><button data-page="partsPage">CRANE PARTS</button><button data-page="operationPage">CRANE OPERATION</button><button data-page="maintenancePage">CRANE MAINTENANCE</button><button data-page="troubleshootingPage">ELECTRICAL TROUBLESHOOTING</button><button data-page="assessmentPage">KNOWLEDGE ASSESSMENT</button>
 </nav>
 <section id="homePage" class="appPage active">
  <div class="hero-grid"><div class="hero-card"><div class="hero-eyebrow">NMF DK II · MARINE DECK CRANE</div><h2 class="hero-title">Electrical &amp; Operational Training</h2><p class="hero-lead">Interactive crane operation, component identification and live electrical path tracing based on the supplied NMF DKII presentation and drawing 824-0700-141 (4).</p><p class="translation">40 t at 29.5 m · 45 t at 26.5 m · 440 V / 60 Hz · PLC-controlled electro-hydraulic crane</p></div><div class="hero-card"><b>Training environment</b><p style="color:#a8c0ce">The simulator is an educational model. It is not connected to crane hardware and must not be used as an operating or maintenance authority.</p><div class="note">OEM schematic paths are shown on the original drawing images. The green/cyan animation is a training overlay indicating the command path and logic state, not a measured electrical waveform.</div></div></div>
@@ -38,13 +38,42 @@
  <button class="menu-card" data-open="introPage">📘 <b>Crane introduction</b><span>NMF DK II overview, ratings, supply and system architecture</span></button>
  <button class="menu-card" data-open="partsPage">🏗️ <b>Crane parts and components</b><span>Clickable crane overview and component assemblies</span></button>
  <button class="menu-card" data-open="operationPage">🎮 <b>Crane operation</b><span>3D model · point-and-click levers · hand signals · limits</span></button>
- <button class="menu-card" data-open="maintenancePage">🛠️ <b>Crane maintenance</b><span>Pre-use, during-operation, post-use, weekly, monthly and annual inspections</span></button>
+ <button class="menu-card" data-open="maintenancePage">🛠️ <b>Crane maintenance</b><span>OEM electrical &amp; electronics schedules: prior to operation, weekly, monthly, 6-month, 500-hr, yearly &amp; 2-year</span></button>
  <button class="menu-card" data-open="electricalPage">⚡ <b>Electrical diagram</b><span>Interactive blue-background wiring diagrams with live electrical paths</span></button>
  <button class="menu-card" data-open="troubleshootingPage">🧰 <b>Electrical troubleshooting</b><span>Understand command, permissive, output and valve fault conditions</span></button>
  <button class="menu-card" data-open="assessmentPage">✓ <b>Knowledge assessment</b><span>Test your understanding of crane systems and operation</span></button>
  </div>
 </section>
-<section id="introPage" class="appPage"><div class="module-title"><h2>Crane introduction</h2><span class="translation">NMF DK II 45026,5 / 40029,5</span></div><div class="hero-card"><h3>Electro-hydraulic marine deck crane</h3><p>The supplied NMF documentation identifies a 40 t at 29.5 m / 45 t at 26.5 m crane, 440 V / 60 Hz main supply, PLC control and separate hoisting, luffing and slewing functions. Use the learning menu to explore the components, operate the 3D training model and trace the electrical command paths.</p></div></section>
+<section id="introPage" class="appPage">
+ <div class="module-title"><h2>Crane introduction</h2><span class="translation">NMF DK II 45026,5 / 40029,5</span></div>
+ <div class="intro-hero-layout">
+  <figure class="intro-vessel-card">
+   <img src="assets/images/boat.webp" alt="Ship equipped with NMF DK II electro-hydraulic marine deck cranes" class="intro-vessel-img">
+   <figcaption>Heavy-lift vessel equipped with NMF DK II electro-hydraulic marine deck cranes</figcaption>
+  </figure>
+  <div class="intro-info-grid">
+   <div class="hero-card intro-card">
+    <div class="hero-eyebrow">OVERVIEW</div>
+    <h3>What is it?</h3>
+    <p>A heavy-duty, specialized lifting machine permanently mounted on ships.</p>
+   </div>
+   <div class="hero-card intro-card">
+    <div class="hero-eyebrow">FUNCTION</div>
+    <h3>What does it do?</h3>
+    <p>Transfers cargo, provisions, engine room spares, and heavy equipment between vessels and ports.</p>
+   </div>
+  </div>
+  <div class="hero-card intro-spec-card">
+   <div class="hero-eyebrow">MODEL SPECIFICATION</div>
+   <h3>NMF DK II 45026,5 / 40029,5</h3>
+   <ul class="intro-spec-list">
+    <li>Electro-hydraulic marine deck crane manufactured by the German company Neuenfelder Maschinenfabrik GmbH (NMF), which was later acquired by Total Transportation System (TTS) and MacGregor.</li>
+    <li><strong>45.0 tonnes SWL</strong> (Safe Working Load) at a maximum outreach of <strong>26.5 meters</strong>.</li>
+    <li><strong>40.0 tonnes SWL</strong> at a maximum outreach of <strong>29.5 meters</strong>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
 <section id="troubleshootingPage" class="appPage">
  <div class="module-title"><h2>Electrical troubleshooting laboratory</h2><span class="translation">Safe isolation → inspection → measurement → verification</span></div>
  <div class="ts-banner"><b>SAFETY FIRST · 440 V / 60 Hz CRANE SYSTEM</b><p>This is a training guide, not a permit to work. Testing on the real crane must be performed by an authorized competent person under the vessel's procedures, OEM instructions and applicable electrical safety rules. Never bypass an interlock, defeat a guard, or work on an energized circuit.</p></div>
@@ -75,7 +104,20 @@
  </div>
  <div class="ts-reference-wide"><b>General fault-isolation sequence</b><div class="ts-flow"><span>Report symptom</span><i>→</i><span>Make safe / LOTO</span><i>→</i><span>Visual inspection</span><i>→</i><span>Isolated measurements</span><i>→</i><span>Repair / replace</span><i>→</i><span>Controlled functional test</span></div></div>
 </section>
-<section id="assessmentPage" class="appPage"><div class="module-title"><h2>Knowledge assessment</h2><span class="translation">Quick review</span></div><div class="hero-card"><h3>Check your understanding</h3><p>Which sequence best describes the command path?</p><div class="assessment-options"><label><input type="radio" name="q1" value="a"> Lever potentiometer → PLC input/logic → digital output → solenoid valve</label><label><input type="radio" name="q1" value="b"> Solenoid valve → joystick → PLC input</label><label><input type="radio" name="q1" value="c"> Limit switch → motor winding → potentiometer</label><button class="cmd" id="checkAnswer">CHECK ANSWER</button><p id="answerFeedback" class="translation"></p></div></div></section>
+<section id="assessmentPage" class="appPage">
+ <div class="module-title"><h2>Knowledge assessment</h2><span class="translation">15-question NMF DK II competency review</span></div>
+ <div class="assessment-toolbar">
+  <div class="maint-progress"><span id="assessmentProgressText">0 / 15 answered</span><div class="maint-progress-track"><i id="assessmentProgressBar"></i></div></div>
+  <div class="assessment-actions">
+   <button class="cmd" id="resetAssessment" type="button">Reset quiz</button>
+  </div>
+ </div>
+ <div id="assessmentQuiz" class="assessment-quiz"></div>
+ <div class="assessment-footer hero-card">
+  <button class="cmd" id="checkAnswer" type="button">CHECK ANSWERS</button>
+  <p id="answerFeedback" class="assessment-summary"></p>
+ </div>
+</section>
 <main id="operationPage" class="appPage" data-op-mode="easy">
 <div class="op-mode-bar" id="opModeBar" role="tablist" aria-label="Crane operation difficulty mode">
  <div class="op-mode-bar__left">
@@ -166,6 +208,7 @@
      <svg id="pilotCardOverlay" viewBox="0 0 2105 1488" preserveAspectRatio="none" aria-label="Animated fault indication overlay on NMF pilot print card schematic">
       <defs><filter id="pilotGlow"><feGaussianBlur stdDeviation="4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <g fill="none" stroke-width="8" stroke-linecap="round" filter="url(#pilotGlow)">
+       <path id="pilotSupply24vFlow" class="pilot-flow" d="M170 89 H713 V245 M416 89 V245 M562 89 V245"/>
        <path id="pilotAlarmStopFlow" class="pilot-flow" d="M196 286 V520"/>
        <path id="pilotCooler1Flow" class="pilot-flow" d="M416 282 V520"/>
        <path id="pilotCooler2Flow" class="pilot-flow" d="M562 282 V520"/>
@@ -235,25 +278,67 @@
   <div class="disp" id="hardDisp"></div><div class="lamps" id="hardLamps"></div>
   <div class="ww-head"><span>Luffing limits WW0–WW7 · 1A14.1 (Sheet 16 / 56)</span><span>45t: 4.0–26.5m · 40t: 3.5–29.5m</span></div>
   <div class="ww-strip" id="hardWwStrip" aria-label="Hard mode luffing limit switches WW0 to WW7"></div></div>
- <div class="panel"><h2>Hard Mode Controls</h2>
-  <div class="btns">
-   <button id="hardPow">Start motor (P)</button>
-   <button id="hardEs" class="estop">Emergency stop (Esc)</button>
-   <button id="hardHs">Speed: high (H)</button>
-   <button id="hardMode">Hook: 45/40 t</button>
-   <button id="hardAtt">Attach / release (Space)</button>
-   <button id="hardRst">Reset Hard Mode</button>
+ <div class="panel hard-consoles-panel">
+  <div class="hard-consoles-head">
+   <h2>NMF DK II Control Consoles (Sheet 61)</h2>
+   <span class="hard-key-hint"><kbd>WASD</kbd> Luff/Slew · <kbd>↑</kbd><kbd>↓</kbd> Hoist · <kbd>Space</kbd> Bypass Fast</span>
+  </div>
+  <div class="hard-console-grid">
+   <!-- LEFT CONSOLE (Sheet 61: Jib/Slew Lever + Safety/Start/Motor) -->
+   <div class="nmf-console nmf-console--left" aria-label="Left Console — Jib, Slewing, Start & Motor">
+    <div class="nmf-console__title">LEFT CONSOLE · JIB / SLEW</div>
+    <div class="nmf-console__stick-wrap">
+     <div id="hardStL"></div>
+     <div class="nmf-console__stick-cap"><kbd>W</kbd> Luff Dn · <kbd>S</kbd> Luff Up · <kbd>A</kbd><kbd>D</kbd> Slew</div>
+    </div>
+    <div class="nmf-console__matrix">
+     <button type="button" id="hardEs" class="nmf-ctrl-btn nmf-ctrl-btn--estop" title="Emergency Stop (Esc / Numpad 0)"><span>E-Stop</span><kbd>Esc/0</kbd></button>
+     <button type="button" id="hardStartPermBtn" class="nmf-ctrl-btn nmf-ctrl-btn--blue" title="Start Permission Request (U / Numpad 7)"><span>Start Perm</span><kbd>U/7</kbd></button>
+     <div class="nmf-lamp nmf-lamp--amb" id="hmLampWaitStart"><i></i><span>Wait Start</span></div>
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampStartRel"><i></i><span>Start Rel</span></div>
+     <div class="nmf-lamp nmf-lamp--amb" id="hmLampHeel3"><i></i><span>Heel 3°</span></div>
+     <div class="nmf-lamp nmf-lamp--amb" id="hmLampHeel5"><i></i><span>Heel 5°</span></div>
+     <div class="nmf-lamp nmf-lamp--red" id="hmLampFault"><i></i><span>Fault</span></div>
+     <div class="nmf-lamp nmf-lamp--red" id="hmLampOverload"><i></i><span>Overload</span></div>
+     <button type="button" id="hardMotorOff" class="nmf-ctrl-btn nmf-ctrl-btn--off" title="Motor Off (O / Numpad 9)"><span>Motor Off</span><kbd>O/9</kbd></button>
+     <button type="button" id="hardPow" class="nmf-ctrl-btn nmf-ctrl-btn--on" title="Motor On (I / Numpad 8)"><span>Motor On</span><kbd>I/8</kbd></button>
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampOilCool"><i></i><span>Oil Cooler</span></div>
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampReady"><i></i><span>Ready Op</span></div>
+    </div>
+   </div>
+   <!-- RIGHT CONSOLE (Sheet 61: Hoist Lever + Bypass Fast + Load/Speed/Aux) -->
+   <div class="nmf-console nmf-console--right" aria-label="Right Console — Hoist, Load Step, High Speed & Auxiliaries">
+    <div class="nmf-console__title">RIGHT CONSOLE · HOIST</div>
+    <div class="nmf-console__stick-wrap">
+     <div id="hardStR"></div>
+     <button type="button" id="hardFastBypass" class="nmf-bypass-btn" title="Hold to By-Pass Fast Speed (Spacebar)">By-Pass Fast Speed <kbd>Space</kbd></button>
+    </div>
+    <div class="nmf-console__matrix">
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampHighSpeed"><i></i><span>High Spd</span></div>
+     <button type="button" id="hardHornBtn" class="nmf-ctrl-btn" title="Signal Horn (J / Numpad 4)"><span>Horn</span><kbd>J/4</kbd></button>
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampLoad40"><i></i><span>Load 40t</span></div>
+     <div class="nmf-lamp nmf-lamp--grn" id="hmLampLoad45"><i></i><span>Load 45t</span></div>
+     <button type="button" id="hardMode" class="nmf-ctrl-btn nmf-ctrl-btn--key" title="Key Switch Load Selection 0=40t / 1=45t (K / Numpad 5)"><span>Load 45t</span><kbd>K/5</kbd></button>
+     <button type="button" id="hardHs" class="nmf-ctrl-btn nmf-ctrl-btn--key" title="Key Switch High Speed 0-35t ON/OFF (L / Numpad 6)"><span>Hi-Spd ON</span><kbd>L/6</kbd></button>
+     <button type="button" id="hardStowJib" class="nmf-ctrl-btn nmf-ctrl-btn--key" title="Key Pushbutton Stow Jib / Park Position (Numpad 1)"><span>Stow Jib</span><kbd>Num1</kbd></button>
+     <div class="nmf-spare-slot" aria-hidden="true">SPARE</div>
+     <button type="button" id="hardCabinLight" class="nmf-ctrl-btn" title="Cabin Light Switch (Numpad 2)"><span>Cabin Lt</span><kbd>Num2</kbd></button>
+     <button type="button" id="hardWiper" class="nmf-ctrl-btn" title="Windshield Wiper Switch (Numpad 3)"><span>Wiper</span><kbd>Num3</kbd></button>
+     <button type="button" id="hardJibWarn" class="nmf-ctrl-btn" title="Jib Warning Light Switch (Numpad /)"><span>Jib Warn</span><kbd>Num/</kbd></button>
+     <button type="button" id="hardFloodLight" class="nmf-ctrl-btn" title="Floodlight Switch (Numpad *)"><span>Flood Lt</span><kbd>Num*</kbd></button>
+    </div>
+   </div>
+  </div>
+  <div class="hard-util-row">
+   <button type="button" id="hardAtt">Attach / Release <kbd>E</kbd></button>
+   <button type="button" id="hardRst">Reset Hard Mode</button>
    <select id="hardSp" aria-label="Hard mode simulation speed"><option value="1">Time ×1</option><option value="2">Time ×2</option><option value="4">Time ×4</option></select>
-  </div></div>
- <div class="panel"><h2>Hard Mode Levers</h2>
-  <div class="sticks"><div><h3>Left lever: slew / hoist</h3><div id="hardStL"></div></div><div><h3>Right lever: luffing</h3><div id="hardStR"></div></div></div>
-  <div class="keys" style="margin-top:8px"><kbd>←</kbd><kbd>→</kbd> slew &nbsp;<kbd>↑</kbd><kbd>↓</kbd> hoist &nbsp;<kbd>W</kbd><kbd>S</kbd> luff in/out &nbsp;<kbd>Space</kbd> attach</div>
+  </div>
  </div>
  <div class="panel safety-panel" id="hardSafetyPanel">
   <div class="safety-head"><div><h2>Safety interlocks &amp; pre-start checks</h2><p>Hard Mode independent interlocks &amp; power request</p></div><span id="hardSafetyLamp" class="safety-badge waiting">RESET REQUIRED</span></div>
   <div class="safety-status" id="hardSafetyStatus">Safety chain healthy. Request power, select CRANE ON, and press safety reset before starting.</div>
   <div class="safety-controls">
-   <button class="safety-toggle" id="hardPowerRequest">Power request: OFF</button>
    <button class="safety-toggle" id="hardCraneSelector">Crane selector: OFF</button>
    <button class="safety-reset" id="hardSafetyReset">Safety reset (1S7.4)</button>
    <button class="safety-restore" id="hardSafetyRestore">Restore selected fault</button>
@@ -279,16 +364,62 @@
 <section id="partsPage" class="appPage">
  <div class="module-title"><h2>Crane parts & component identification</h2><span class="translation">NMF DKII · based on supplied PowerPoint parts section</span></div>
  <div class="parts-index" id="partsIndex"></div>
- <div class="parts-layout"><div class="crane-map"><img src="assets/images/crane-overview-map.jpg" alt="User-supplied NMF marine crane photograph with numbered clickable component locations"/>
-  <button class="hotspot" style="left:25%;top:11%" data-part="rearSheave" title="1 — Rear sheave / rope lead">1</button><button class="hotspot" style="left:89%;top:23%" data-part="jibHeadSheave" title="2 — Jib-head sheave group">2</button><button class="hotspot" style="left:87%;top:37%" data-part="hookBlock" title="3 — Hook block">3</button><button class="hotspot" style="left:60%;top:35%" data-part="jib" title="4 — Boom / jib structure">4</button><button class="hotspot" style="left:39%;top:55%" data-part="cabin" title="5 — Operator cabin">5</button><button class="hotspot" style="left:22%;top:65%" data-part="machinery" title="6 — Machinery housing / winches">6</button><button class="hotspot" style="left:26%;top:88%" data-part="pedestal" title="7 — Pedestal / slewing bearing / slip ring">7</button>
- </div><div class="parts-side" id="partDetail"><b>Select a numbered hotspot or component below.</b><p>The photograph is from the NMF crane parts slide in your PowerPoint. Select the rear sheave to inspect the sheave assembly, including the load-sensing pin concept.</p></div></div>
+ <div class="parts-layout"><div class="crane-map" id="cranePartsMap"><img src="assets/images/crane-overview-map.jpg" alt="NMF marine crane photograph with clickable crane parts"/>
+  <svg class="crane-map-overlay" viewBox="0 0 1000 750" preserveAspectRatio="none" aria-label="Interactive clickable crane parts">
+   <defs>
+    <filter id="craneFogBlur" x="-35%" y="-35%" width="170%" height="170%">
+     <feGaussianBlur in="SourceGraphic" stdDeviation="24" result="blurOuter"/>
+     <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blurInner"/>
+     <feMerge>
+      <feMergeNode in="blurOuter"/>
+      <feMergeNode in="blurInner"/>
+     </feMerge>
+    </filter>
+    <radialGradient id="craneFogHover" cx="50%" cy="50%" r="55%">
+     <stop offset="0%" stop-color="#e8fbff" stop-opacity="0.72"/>
+     <stop offset="45%" stop-color="#4be4ff" stop-opacity="0.48"/>
+     <stop offset="80%" stop-color="#1cb8e8" stop-opacity="0.18"/>
+     <stop offset="100%" stop-color="#1cb8e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="craneFogActive" cx="50%" cy="50%" r="55%">
+     <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.82"/>
+     <stop offset="45%" stop-color="#ffc957" stop-opacity="0.54"/>
+     <stop offset="80%" stop-color="#ff9d2e" stop-opacity="0.2"/>
+     <stop offset="100%" stop-color="#ff9d2e" stop-opacity="0"/>
+    </radialGradient>
+   </defs>
+   <g class="crane-part-zone" data-part="machinery" data-label="Machinery Housing" role="button" tabindex="0" aria-label="Machinery Housing">
+    <polygon points="172,54 312,54 328,500 100,500 100,405 172,380"/>
+   </g>
+   <g class="crane-part-zone" data-part="slewingPlatform" data-label="Slewing Platform" role="button" tabindex="0" aria-label="Slewing Platform">
+    <polygon points="100,498 372,498 364,565 215,580 100,558"/>
+   </g>
+   <g class="crane-part-zone" data-part="pedestal" data-label="Pedestal" role="button" tabindex="0" aria-label="Pedestal">
+    <polygon points="216,576 360,564 364,696 286,726 210,698"/>
+   </g>
+   <g class="crane-part-zone" data-part="wireRope" data-label="Wire Rope" role="button" tabindex="0" aria-label="Wire Rope">
+    <polygon points="230,52 895,146 890,175 470,275 295,112 225,82"/>
+    <polygon points="868,188 906,188 902,258 872,258"/>
+   </g>
+   <g class="crane-part-zone" data-part="jib" data-label="BOOM/JIB" role="button" tabindex="0" aria-label="BOOM/JIB">
+    <polygon points="302,300 928,136 932,196 310,395"/>
+   </g>
+   <g class="crane-part-zone" data-part="hookBlock" data-label="Hook Block" role="button" tabindex="0" aria-label="Hook Block">
+    <polygon points="860,252 908,252 908,332 860,332"/>
+   </g>
+   <g class="crane-part-zone" data-part="cabin" data-label="Operator's Control Cabin" role="button" tabindex="0" aria-label="Operator's Control Cabin">
+    <polygon points="335,382 440,382 440,515 335,515"/>
+   </g>
+  </svg>
+  <div id="cranePartHoverLabel" class="crane-hover-label" aria-hidden="true"></div>
+ </div><div class="parts-side" id="partDetail"><b>Hover over or click any part on the crane image.</b><p>Select Jib, Hook Block, Wire Rope, Operator's Control Cabin, Slewing Platform, or Machinery Housing directly on the crane photograph to inspect its components.</p></div></div>
  <div class="note">Component photographs/illustrations and descriptions are training references. The supplied electrical schematic does not fully specify mechanical internals such as bearing arrangement, sheave shaft dimensions or rope reeving. Confirm those details against the NMF mechanical parts manual before maintenance.</div>
 </section>
 <section id="maintenancePage" class="appPage">
- <div class="module-title"><h2>Crane maintenance</h2><span class="translation">Inspection · preventive maintenance · defect reporting</span></div>
- <div class="ts-banner"><b>MAINTENANCE SAFETY · BEFORE TOUCHING THE EQUIPMENT</b><p>Follow the vessel's permit-to-work, risk assessment, lockout/tagout, isolation and OEM instructions. Secure the crane and suspended load, establish an exclusion zone, prevent unintended movement, and verify stored hydraulic, electrical and mechanical energy is controlled. Only authorized competent personnel may perform maintenance. Never defeat safety devices or work beneath an unsupported boom or suspended component.</p><p><b>Schedule note:</b> The supplied NMF wiring drawings identify electrical devices and circuits but do not establish complete maintenance intervals or acceptance limits. The weekly, monthly and annual lists below are training checklists; the vessel's planned-maintenance system, NMF manual, applicable regulations and component manufacturers' instructions take precedence.</p></div>
- <div class="maint-toolbar"><div class="maint-tabs" role="tablist" aria-label="Maintenance schedule"><button class="maint-tab active" data-maint="pre">Before operation</button><button class="maint-tab" data-maint="during">During operation</button><button class="maint-tab" data-maint="post">After operation</button><button class="maint-tab" data-maint="weekly">Weekly</button><button class="maint-tab" data-maint="monthly">Monthly</button><button class="maint-tab" data-maint="annual">Annually</button></div><div class="maint-progress"><span id="maintProgressText">0 / 0 completed</span><div class="maint-progress-track"><i id="maintProgressBar"></i></div></div></div>
- <div class="maint-layout"><div class="maint-main"><div class="maint-heading"><div><div class="translation" id="maintEyebrow">DAILY · PRE-USE</div><h3 id="maintTitle">Before operation – pre-use inspection</h3></div><button class="cmd" id="maintReset" type="button">Reset checklist</button></div><p id="maintIntro" class="maint-intro"></p><div id="maintChecklist" class="maint-checklist"></div><div class="maint-footer"><span id="maintStatus">Complete the checks and record any defect.</span><button class="cmd" id="maintPrint" type="button">Print checklist</button></div></div>
+ <div class="module-title"><h2>Crane electrical &amp; electronics maintenance</h2><span class="translation">NMF Board Crane DK II · OEM Manual Section 5.2 Maintenance Schedule</span></div>
+ <div class="ts-banner"><b>ELECTRICAL MAINTENANCE SAFETY · NMF MANUAL 5.1.2 &amp; 5.1.6.1</b><p>All work on the crane's electrical equipment must be carried out by trained electrical specialists only. Switch off the central power supply at the master switch, lock it out, and post a warning sign before opening any enclosure or slip-ring cover. When working on live crane parts or cables, a second person must be present to deactivate the master switch in an emergency. Never clean electrical equipment with water or similar liquids; keep switch cabinets locked at all times.</p><p><b>OEM reference:</b> Segregated by frequency from <em>NMF Board Crane Type DK II Instruction Manual — Section 5.2 Maintenance Schedule (pp. 4–7)</em>, cross-referenced with Sections 5.1.2, 5.1.7, 5.6.10, 5.6.12, 6.8, 6.10 and Drawing 824-0700-141 (4). Always observe Chapter 8 subcontractor documentation and vessel PMS requirements.</p></div>
+ <div class="maint-toolbar"><div class="maint-tabs" role="tablist" aria-label="Electrical maintenance schedule by frequency"><button class="maint-tab active" data-maint="pre">Prior to operation</button><button class="maint-tab" data-maint="weekly">Weekly</button><button class="maint-tab" data-maint="monthly">Monthly</button><button class="maint-tab" data-maint="semiannual">Every 6 months</button><button class="maint-tab" data-maint="hours500">Every 500 hrs</button><button class="maint-tab" data-maint="annual">Yearly</button><button class="maint-tab" data-maint="biennial">Every 2 years</button></div><div class="maint-progress"><span id="maintProgressText">0 / 0 completed</span><div class="maint-progress-track"><i id="maintProgressBar"></i></div></div></div>
+ <div class="maint-layout"><div class="maint-main"><div class="maint-heading"><div><div class="translation" id="maintEyebrow">PRIOR TO OPERATION / AFTER SEA JOURNEY</div><h3 id="maintTitle">Prior to operation – electrical &amp; safety checks</h3></div><button class="cmd" id="maintReset" type="button">Reset checklist</button></div><p id="maintIntro" class="maint-intro"></p><div id="maintChecklist" class="maint-checklist"></div><div class="maint-footer"><span id="maintStatus">Complete the checks and record any defect.</span><button class="cmd" id="maintPrint" type="button">Print checklist</button></div></div>
  <aside class="maint-side"><h3>Inspection focus</h3><div id="maintFocus"></div><div class="note"><b>Defect handling</b><p>Stop use and report any defect that affects safe operation, load holding, structural integrity, control or protective functions. Tag out and prevent use until assessed and released by the responsible authority. Do not improvise repairs or adjust safety settings.</p></div><div class="note"><b>Records to retain</b><ul><li>Date, time and running hours</li><li>Inspector / responsible person</li><li>Checklist and measured results</li><li>Defects, risk controls and work orders</li><li>Parts replaced and test / release evidence</li></ul></div></aside></div>
 </section>
 
@@ -303,6 +434,12 @@
   <button class="selected" data-dbtab="control">CONTROL CIRCUIT · OEM SHEETS 33–35</button>
   <button data-dbtab="safety">SAFETY CIRCUIT · OEM SHEET 4</button>
   <button data-dbtab="power">MAIN MOTOR / POWER CIRCUIT · OEM SHEET 1</button>
+  <button data-dbtab="hardPower" data-hard-only="true">POWER &amp; COILS · 2, 3, 5</button>
+  <button data-dbtab="hardPlcCore" data-hard-only="true">PLC CORE &amp; SENSORS · 7–10</button>
+  <button data-dbtab="hardPlcIn" data-hard-only="true">PLC INPUTS · 12–22</button>
+  <button data-dbtab="hardBrakes" data-hard-only="true">BRAKES &amp; VALVES · 24, 26, 31</button>
+  <button data-dbtab="hardMonitors" data-hard-only="true">LAMPS &amp; MONITORS · 28–32</button>
+  <button data-dbtab="hardAux" data-hard-only="true">AUX, LIGHTS &amp; HEATERS · 37–41</button>
  </div>
  <div class="db-meta"><span id="dbCircuitName">HOISTING CONTROL · HOIST</span><span id="dbMotionLabel">COMMAND: NEUTRAL</span><span id="dbSupplyLabel">SUPPLY: +24 V DC / 0 V</span></div>
  <svg id="dbControl" viewBox="0 0 1800 1220" role="img" aria-label="NMF crane electrical control schematic with potentiometers, terminal strips, PLC outputs, relay contacts and solenoid valve coils">
@@ -703,6 +840,29 @@
   <div class="db-oem-legend"><span><i class="db-leg-live"></i> Energized conductor</span><span><i class="db-leg-ok"></i> Contactor closed / active</span><span><i class="db-leg-trip"></i> Supply interrupted / inhibited</span><span>Flow is hidden when the motor is stopped.</span></div>
   <div class="db-oem-translation" id="dbMotorTranslation"><b>English translations — OEM Sheet 1:</b> HAUPTEINSPEISUNG = Main supply · SCHLEIFRING = Slip ring · HAUPTMOTOR = Main motor · SCHALTSCHRANK = Control cabinet · DATUM = Date · BEARB. = Drawn by · GEPR. = Checked by · ZUST. ÄNDERUNG = Revision / change · NORM = Standard · URSPR. = Original · ERS. F. = Replaces · ERS. D. = Replaced by · BLATT = Sheet · VON = Of · SCHALTSCHRANK H / B / T = Control cabinet height / width / depth · 185 kW / max. 280 kW = motor rating shown on drawing · 440 V / 60 Hz = supply shown on drawing. Device references 1K5.7, 1K5.8 and 1K5.9 remain unchanged. The drawing shows 1K5.7 as the main contactor, 1K5.8 as the delta contactor and 1K5.9 as the star-point contactor.</div>
   <div class="db-oem-readout" id="dbMotorReadout">Motor stopped · no energized main-motor conductor flow. Start the motor to see the OEM three-phase supply path, main contactor and star/delta stage animate on the original drawing.</div>
+ </div>
+ <div id="dbHardSheets" class="hidden db-oem-safety" data-hard-only="true" role="group" aria-label="Hard Mode OEM Electrical Sheets 2 to 41">
+  <div class="db-oem-subtabs db-safety-subtabs" id="dbHardSubtabs" role="tablist" aria-label="Hard mode sheet selection"></div>
+  <div class="db-oem-sheet-head"><b id="dbHardSheetTitle">HARD MODE OEM SCHEMATIC</b><span id="dbHardSheetMeta">NMF Drawing 824-0700-141 (4)</span></div>
+  <div class="db-oem-sheet-canvas" id="dbHardSheetCanvas">
+   <img class="db-oem-sheet-img" id="dbHardSheetImg" alt="NMF OEM Hard Mode schematic sheet" src="assets/images/hard-sheets/blatt-02.png">
+   <svg id="dbHardSheetOverlay" viewBox="0 0 1404 992" preserveAspectRatio="none" aria-label="Live supply rail overlay">
+    <defs>
+     <filter id="dbHardGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="1404" height="992"><feGaussianBlur stdDeviation="2.5" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <filter id="dbHardLampGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="1404" height="992"><feGaussianBlur stdDeviation="4.5" result="b1"/><feGaussianBlur stdDeviation="11" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <radialGradient id="dbHardLampAura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbe0" stop-opacity="0.95"/><stop offset="30%" stop-color="#ffdc57" stop-opacity="0.65"/><stop offset="68%" stop-color="#ffaa1d" stop-opacity="0.22"/><stop offset="100%" stop-color="#ffaa1d" stop-opacity="0"/></radialGradient>
+     <linearGradient id="dbHardLampBeam" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#ffe785" stop-opacity="0.52"/><stop offset="55%" stop-color="#ffc933" stop-opacity="0.18"/><stop offset="100%" stop-color="#ffc933" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g fill="none" stroke-linecap="round" stroke-width="4" filter="url(#dbHardGlow)">
+     <path id="dbHardTopRail" class="db-es-flow live" d="M120 62 H1270"/>
+     <path id="dbHardBotRail" class="db-es-flow live" d="M120 84 H1270"/>
+    </g>
+    <g id="dbHardDetailGroup" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+   </svg>
+  </div>
+  <div class="db-oem-legend"><span><i class="db-leg-live"></i> Energized supply rail</span><span><i class="db-leg-ok"></i> Healthy / active signal</span><span><i class="db-leg-trip"></i> Tripped / alarm state</span><span>Hard Mode exclusive OEM sheet · Panzoom enabled</span></div>
+  <div class="db-safety-live-grid" id="dbHardLiveGrid" aria-label="Live Hard Mode sheet device states"></div>
+  <div class="db-oem-translation" id="dbHardEnglishRef"></div>
  </div>
  <div class="db-foot" id="dbFoot">Wiring symbols are arranged as an electrical drawing: rails, conductors, contacts, coil, terminals and equipment. Blue animated conductors show the currently active electrical path.</div>
 </div>

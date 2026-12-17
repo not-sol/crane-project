@@ -27,6 +27,67 @@
   object-fit: contain;
 }
 
+.crane-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+
+.crane-part-zone {
+  cursor: pointer;
+  outline: none;
+}
+
+.crane-part-zone polygon {
+  fill: rgba(53, 224, 255, 0.001);
+  stroke: none;
+  opacity: 0;
+  pointer-events: all;
+  mix-blend-mode: screen;
+  transition: opacity 0.24s ease;
+}
+
+.crane-part-zone:hover polygon,
+.crane-part-zone:focus-visible polygon {
+  fill: url(#craneFogHover);
+  stroke: none;
+  filter: url(#craneFogBlur);
+  opacity: 0.92;
+}
+
+.crane-part-zone.active polygon {
+  fill: url(#craneFogActive);
+  stroke: none;
+  filter: url(#craneFogBlur);
+  opacity: 0.96;
+}
+
+.crane-hover-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, calc(-100% - 12px));
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  background: rgba(6, 22, 38, 0.94);
+  border: 1px solid rgba(53, 224, 255, 0.6);
+  color: #f0f9ff;
+  font: 700 13px var(--font-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(53, 224, 255, 0.25);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.crane-hover-label.visible {
+  opacity: 1;
+}
+
 .hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -171,6 +232,61 @@
   color: var(--dim);
   font-size: 10px;
   margin-top: 2px;
+}
+
+.part-subcomp-section {
+  margin: 14px 0;
+}
+
+.part-subcomp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.part-subcomp-card {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: center;
+  background: #0a1b29;
+  border: 1px solid #2a536b;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.part-subcomp-imgwrap {
+  width: 112px;
+  height: 92px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(110, 178, 212, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.part-subcomp-imgwrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.part-subcomp-body h4 {
+  margin: 0 0 4px;
+  font: 700 12.5px/1.25 var(--font-mono);
+  color: #7ee8ff;
+  letter-spacing: 0.03em;
+}
+
+.part-subcomp-body p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cfe4ef;
 }
 
 .part-detail-photo {
@@ -636,6 +752,106 @@
 }
 
 /* --- Knowledge Assessment (#assessmentPage) --- */
+.assessment-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+
+.assessment-quiz {
+  display: grid;
+  gap: 22px;
+}
+
+.assessment-section {
+  display: grid;
+  gap: 14px;
+}
+
+.assessment-section-title {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--cy);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.assessment-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(14, 34, 52, 0.92), rgba(7, 17, 29, 0.96));
+  padding: 16px 18px;
+}
+
+.assessment-card.is-correct {
+  border-color: rgba(72, 230, 160, 0.65);
+}
+
+.assessment-card.is-wrong {
+  border-color: rgba(255, 105, 117, 0.65);
+}
+
+.assessment-q-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.assessment-q-num {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(53, 224, 255, 0.14);
+  border: 1px solid rgba(53, 224, 255, 0.35);
+  color: var(--cy);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.assessment-q-text {
+  margin: 0;
+  color: #f0f9ff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.assessment-q-result {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.assessment-q-result.correct {
+  color: #48e6a0;
+}
+
+.assessment-q-result.wrong {
+  color: #ff8d97;
+}
+
+.assessment-footer {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.assessment-summary {
+  margin: 0;
+  color: #f0f9ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .assessment-options {
   display: flex;
   flex-direction: column;

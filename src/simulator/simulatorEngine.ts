@@ -25,7 +25,7 @@ const initCargo=()=>[
  {n:"Overload test",m:52,x:-4,y:-28,w:5,d:5,h:3,c:"#e5484d"}].map(o=>(o.z=0,o));
 const zones=[[25,-12],[25,0],[25,12]];
 let opMode='easy';
-const makeInitialState=()=>({power:false,start:0,es:false,hs:true,grab:false,park:false,a:55,th:0,z:8,v:{l:0,s:0,h:0},oil:38,hours:0,c:null,kw:0,block:""});
+const makeInitialState=()=>({power:false,start:0,es:false,hs:true,grab:false,park:false,loadStep45:true,fastBypass:false,horn:false,cabinLight:false,wiper:false,jibWarn:false,floodLight:false,leverMoved:false,brakeActive:false,a:55,th:0,z:8,v:{l:0,s:0,h:0},oil:38,hours:0,c:null,kw:0,block:""});
 const modeSnapshots={easy:null,hard:null};
 let S,cargo,flags={};
 function cloneModeSnapshot(){
@@ -45,6 +45,7 @@ const R=a=>P.off+P.L*Math.cos(a*D), tipZ=a=>P.piv+P.L*Math.sin(a*D);
 const pos=(r,th)=>[r*Math.sin(th*D),r*Math.cos(th*D)];
 function swlAtRadius(r){
  if(S.grab)return P.swlGrab;
+ if(opMode==='hard'&&!S.loadStep45)return P.swl40;
  return(r>=P.rMin45-0.02&&r<=P.rMax45+0.02)?P.swl45:P.swl40;
 }
 function radiusLimitsForLoad(m){
@@ -73,27 +74,136 @@ function support(x,y,ex){let g=ground(x,y);for(const k of cargo){if(k===ex)conti
 function floorAt(x,y){return S.c?support(x,y,S.c)+S.c.h+1.5:support(x,y)+0.5}
 // input
 const keys=new Set(),pad={l:0,s:0,h:0};
-function inp(){const k=c=>keys.has(c)?1:0;return{l:clamp(k('KeyW')-k('KeyS')+pad.l,-1,1),s:clamp(k('ArrowRight')-k('ArrowLeft')+pad.s,-1,1),h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)}}
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code=='Space'){e.preventDefault();attach()}else if(e.code=='KeyP')power();else if(e.code=='KeyH')toggleHs();else if(e.code=='Escape')estop();else{if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code)}});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+function inp(){
+ const k=c=>keys.has(c)?1:0;
+ if(opMode==='hard'){
+  // NMF DK II Left Console (WASD: W=Luff Down/out, S=Luff Up/in, A=Turn Left, D=Turn Right) + Right Console (ArrowUp/ArrowDown: Hoist)
+  return{
+   l:clamp(k('KeyS')-k('KeyW')+pad.l,-1,1),
+   s:clamp(k('KeyD')-k('KeyA')+pad.s,-1,1),
+   h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)
+  };
+ }
+ return{l:clamp(k('KeyW')-k('KeyS')+pad.l,-1,1),s:clamp(k('ArrowRight')-k('ArrowLeft')+pad.s,-1,1),h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)};
+}
+function motorOn(){if(!S.power)power();}
+function motorOff(){if(S.power)power();}
+function setFastBypass(on){
+ if(opMode!=='hard')return;
+ const next=!!on;
+ if(S.fastBypass!==next){
+  S.fastBypass=next;
+  if(next)log("By-Pass Fast Speed pushbutton HELD (Space): fast-speed valve 3.10 / 1K24.6 enabled.","k");
+ }
+}
+let hornAudioCtx=null,hornAudioNodes=null;
+function setHornAudio(active){
+ const shouldPlay=Boolean(active)&&(opMode!=='hard'||Boolean(typeof safetyModel!=='undefined'&&safetyModel?.powerRequested));
+ try{
+  if(shouldPlay){
+   if(hornAudioNodes)return;
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!hornAudioCtx)hornAudioCtx=new AC();
+   if(hornAudioCtx.state==='suspended')hornAudioCtx.resume().catch(()=>{});
+   const now=hornAudioCtx.currentTime;
+   const osc1=hornAudioCtx.createOscillator(),osc2=hornAudioCtx.createOscillator();
+   const filter=hornAudioCtx.createBiquadFilter(),gain=hornAudioCtx.createGain();
+   osc1.type='sawtooth';osc2.type='sawtooth';
+   osc1.frequency.setValueAtTime(349.2,now);osc2.frequency.setValueAtTime(440.0,now);
+   filter.type='lowpass';filter.frequency.setValueAtTime(1150,now);filter.Q.setValueAtTime(2.2,now);
+   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.16,now+0.04);
+   osc1.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(hornAudioCtx.destination);
+   osc1.start(now);osc2.start(now);
+   hornAudioNodes={osc1,osc2,gain};
+  }else if(hornAudioNodes&&hornAudioCtx){
+   const{osc1,osc2,gain}=hornAudioNodes;hornAudioNodes=null;
+   const now=hornAudioCtx.currentTime;
+   gain.gain.cancelScheduledValues(now);
+   gain.gain.setValueAtTime(Math.max(gain.gain.value,0.0001),now);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+0.06);
+   osc1.stop(now+0.07);osc2.stop(now+0.07);
+  }
+ }catch{}
+}
+function triggerHorn(on){
+ S.horn=!!on;
+ setHornAudio(S.horn);
+ if(on)log("Signal Horn actuated (3S30.1 → 1H30.4).","w");
+}
+function toggleLoadStep(){
+ if(S.c){log("Land the cargo before changing Load Selection (40t / 45t).","w");return}
+ S.loadStep45=!S.loadStep45;
+ log("Key Switch Load Selection: "+(S.loadStep45?"1 = 45t (4.0–26.5 m)":"0 = 40t (3.5–29.5 m)"),"k");
+}
+function toggleStowJib(){
+ if(S.c){log("Land and release cargo before stowing jib (Parkposition WW0).","w");return}
+ S.park=!S.park;
+ log("Key Pushbutton Stow Jib: "+(S.park?"ON — jib park position (WW0 · 0°) permitted":"OFF — normal operating limit WW1 restored"),S.park?"w":"k");
+}
+function toggleCabinLight(){S.cabinLight=!S.cabinLight;log("Cabin Light: "+(S.cabinLight?"ON":"OFF"))}
+function toggleWiper(){S.wiper=!S.wiper;log("Windshield Wiper (3S31.1 · Sheet 31): "+(S.wiper?"ON — 3S31.1 latched, current to 1M31.1 & 1M31.2":"OFF — 3S31.1 open, 1M31.1 & 1M31.2 stopped"),S.wiper?"k":"")}
+function toggleJibWarn(){S.jibWarn=!S.jibWarn;log("Jib Warning Light: "+(S.jibWarn?"ON":"OFF"))}
+function toggleFloodLight(){S.floodLight=!S.floodLight;log("Floodlight: "+(S.floodLight?"ON":"OFF"))}
+addEventListener('keydown',e=>{
+ const tag=(e.target&&e.target.tagName)||'';
+ if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+ if(opMode==='hard'){
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)setFastBypass(true);return}
+  if(e.repeat)return;
+  if(e.code==='Escape'||e.code==='Numpad0'){e.preventDefault();estop();return}
+  if(e.code==='KeyU'||e.code==='Numpad7'){e.preventDefault();togglePowerRequest();return}
+  if(e.code==='KeyI'||e.code==='Numpad8'){e.preventDefault();motorOn();return}
+  if(e.code==='KeyO'||e.code==='Numpad9'){e.preventDefault();motorOff();return}
+  if(e.code==='KeyJ'||e.code==='Numpad4'){e.preventDefault();triggerHorn(true);return}
+  if(e.code==='KeyK'||e.code==='Numpad5'){e.preventDefault();toggleLoadStep();return}
+  if(e.code==='KeyL'||e.code==='Numpad6'){e.preventDefault();toggleHs();return}
+  if(e.code==='Numpad1'){e.preventDefault();toggleStowJib();return}
+  if(e.code==='Numpad2'){e.preventDefault();toggleCabinLight();return}
+  if(e.code==='Numpad3'){e.preventDefault();toggleWiper();return}
+  if(e.code==='NumpadDivide'||e.code==='NumpadAdd'){e.preventDefault();toggleJibWarn();return}
+  if(e.code==='NumpadMultiply'||e.code==='NumpadSubtract'){e.preventDefault();toggleFloodLight();return}
+  if(e.code==='KeyE'||e.code==='NumpadEnter'){e.preventDefault();attach();return}
+  if(e.code.startsWith('Arrow'))e.preventDefault();
+  keys.add(e.code);
+  return;
+ }
+ if(e.repeat)return;
+ if(e.code=='Space'){e.preventDefault();attach()}
+ else if(e.code=='KeyP')power();
+ else if(e.code=='KeyH')toggleHs();
+ else if(e.code=='Escape')estop();
+ else{if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code)}
+});
+addEventListener('keyup',e=>{
+ keys.delete(e.code);
+ if(opMode==='hard'){
+  if(e.code==='Space')setFastBypass(false);
+  if(e.code==='KeyJ'||e.code==='Numpad4')triggerHorn(false);
+ }
+});
+addEventListener('blur',()=>{keys.clear();if(S){S.fastBypass=false;triggerHorn(false)}});
 const sticks=[];
-function makeStick(id,ax,map){const el=document.getElementById(id),xy=ax=='xy';
- el.innerHTML='<svg viewBox="0 0 150 150" width="150" height="150" style="touch-action:none;cursor:grab">'+(xy?'<circle cx="75" cy="75" r="68" class="sb"/><text class="st" x="75" y="14">Hoist up</text><text class="st" x="75" y="144">Hoist down</text><text class="st" x="22" y="78">Slew L</text><text class="st" x="128" y="78">Slew R</text>':'<rect x="52" y="4" width="46" height="142" rx="23" class="sb"/><text class="st" x="75" y="20">Luff in</text><text class="st" x="75" y="140">Luff out</text>')+'<line class="sl" x1="75" y1="75" x2="75" y2="75"/><circle class="kn" cx="75" cy="75" r="15"/></svg>';
+function makeStick(id,ax,map,cfg){
+ const el=document.getElementById(id),xy=ax=='xy',c=cfg||{};
+ const topLbl=c.top||(xy?'Hoist up':'Luff in'),botLbl=c.bot||(xy?'Hoist down':'Luff out');
+ const leftLbl=c.left||'Slew L',rightLbl=c.right||'Slew R',ySign=c.invertY?-1:1;
+ el.innerHTML='<svg viewBox="0 0 150 150" width="150" height="150" style="touch-action:none;cursor:grab">'+(xy?'<circle cx="75" cy="75" r="68" class="sb"/><text class="st" x="75" y="14">'+topLbl+'</text><text class="st" x="75" y="144">'+botLbl+'</text><text class="st" x="24" y="78">'+leftLbl+'</text><text class="st" x="126" y="78">'+rightLbl+'</text>':'<rect x="52" y="4" width="46" height="142" rx="23" class="sb"/><text class="st" x="75" y="20">'+topLbl+'</text><text class="st" x="75" y="140">'+botLbl+'</text>')+'<line class="sl" x1="75" y1="75" x2="75" y2="75"/><circle class="kn" cx="75" cy="75" r="15"/></svg>';
  const svg=el.firstChild,ln=svg.querySelector('line'),kn=svg.querySelector('.kn'),M=52;
  const mv=e=>{const r=svg.getBoundingClientRect(),k=150/r.width;let dx=xy?(e.clientX-r.left)*k-75:0,dy=(e.clientY-r.top)*k-75;
   const L=Math.hypot(dx,dy);if(L>M){dx*=M/L;dy*=M/L}
-  const f=v=>Math.abs(v)<0.06?0:v;if(map[0])pad[map[0]]=f(dx/M);if(map[1])pad[map[1]]=f(-dy/M)};
+  const f=v=>Math.abs(v)<0.06?0:v;if(map[0])pad[map[0]]=f(dx/M);if(map[1])pad[map[1]]=f((-dy/M)*ySign)};
  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';mv(e)});
  svg.addEventListener('pointermove',e=>{if(svg.hasPointerCapture(e.pointerId))mv(e)});
  const up=()=>{svg.style.cursor='grab';map.forEach(m=>{if(m)pad[m]=0})};
  ['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,up));
- sticks.push(I=>{const vx=map[0]?I[map[0]]:0,vy=map[1]?I[map[1]]:0,x=75+vx*M,y=75-vy*M;ln.setAttribute('x2',x);ln.setAttribute('y2',y);kn.setAttribute('cx',x);kn.setAttribute('cy',y)})}
+ sticks.push(I=>{const vx=map[0]?I[map[0]]:0,vy=map[1]?I[map[1]]*ySign:0,x=75+vx*M,y=75-vy*M;ln.setAttribute('x2',x);ln.setAttribute('y2',y);kn.setAttribute('cx',x);kn.setAttribute('cy',y)})}
 makeStick('stL','xy',['s','h']);makeStick('stR','y',[null,'l']);
-if(document.getElementById('hardStL'))makeStick('hardStL','xy',['s','h']);
-if(document.getElementById('hardStR'))makeStick('hardStR','y',[null,'l']);
-function power(){if(S.es){log("Release the emergency stop first.","e");return}S.power=!S.power;S.start=S.power?3:0;log(S.power?"Main motor starting (Y/Δ start, 3 s)…":"Main motor stopped.",S.power?"":"w")}
+if(document.getElementById('hardStL'))makeStick('hardStL','xy',['s','l'],{top:'Luff Dn',bot:'Luff Up',left:'Turn L',right:'Turn R',invertY:true});
+if(document.getElementById('hardStR'))makeStick('hardStR','y',[null,'h'],{top:'Hoist Up',bot:'Hoist Dn'});
+function power(){if(S.es){log("Release the emergency stop first.","e");return}S.power=!S.power;const yDur=opMode==='hard'?1:3;S.start=S.power?yDur:0;log(S.power?"Main motor starting (Y/Δ start, "+yDur+" s)…":"Main motor stopped.",S.power?"":"w")}
 function estop(){S.es=!S.es;if(S.es){S.power=false;S.start=0;S.v={l:0,s:0,h:0};log("EMERGENCY STOP. Motor off, brakes applied.","e")}else log("Emergency stop released. Restart motor.","k")}
-function toggleHs(){S.hs=!S.hs;log("Hoist speed: "+(S.hs?"high (up to 20 t)":"low"))}
+function toggleHs(){S.hs=!S.hs;log("Hoist speed: "+(S.hs?"high (0–35 t)":"low"))}
 function attach(){
  const [hx,hy]=pos(R(S.a),S.th);
  if(S.c){const c=S.c;if(S.z-floorAt(hx,hy)>0.4){log("Lower the cargo to the surface before releasing.","w");return}
@@ -104,13 +214,29 @@ function attach(){
  log("No cargo under the hook.","w")}
 bPow.onclick=power;bEs.onclick=estop;bHs.onclick=toggleHs;bAtt.onclick=attach;bRst.onclick=reset;
 bMode.onclick=()=>{if(S.c){log("Land the cargo before changing mode.","w");return}S.grab=!S.grab;log("Hook block: "+(S.grab?"light duty, 10 t (second line of the load diagram)":"main, 45 t (4.0–26.5 m) / 40 t (3.5–29.5 m)"))};
-const hardPow=document.getElementById('hardPow'),hardEs=document.getElementById('hardEs'),hardHs=document.getElementById('hardHs'),hardModeBtn=document.getElementById('hardMode'),hardAtt=document.getElementById('hardAtt'),hardRst=document.getElementById('hardRst'),hardSp=document.getElementById('hardSp');
-if(hardPow)hardPow.onclick=power;
+const hardPow=document.getElementById('hardPow'),hardMotorOff=document.getElementById('hardMotorOff'),hardStartPermBtn=document.getElementById('hardStartPermBtn'),hardEs=document.getElementById('hardEs'),hardHs=document.getElementById('hardHs'),hardModeBtn=document.getElementById('hardMode'),hardAtt=document.getElementById('hardAtt'),hardRst=document.getElementById('hardRst'),hardSp=document.getElementById('hardSp');
+const hardFastBypass=document.getElementById('hardFastBypass'),hardHornBtn=document.getElementById('hardHornBtn'),hardStowJib=document.getElementById('hardStowJib'),hardCabinLight=document.getElementById('hardCabinLight'),hardWiper=document.getElementById('hardWiper'),hardJibWarn=document.getElementById('hardJibWarn'),hardFloodLight=document.getElementById('hardFloodLight');
+if(hardPow)hardPow.onclick=motorOn;
+if(hardMotorOff)hardMotorOff.onclick=motorOff;
+if(hardStartPermBtn)hardStartPermBtn.onclick=()=>togglePowerRequest();
 if(hardEs)hardEs.onclick=estop;
 if(hardHs)hardHs.onclick=toggleHs;
 if(hardAtt)hardAtt.onclick=attach;
 if(hardRst)hardRst.onclick=reset;
-if(hardModeBtn)hardModeBtn.onclick=()=>{if(S.c){log("Land the cargo before changing mode.","w");return}S.grab=!S.grab;log("Hook block: "+(S.grab?"light duty, 10 t (second line of the load diagram)":"main, 45 t (4.0–26.5 m) / 40 t (3.5–29.5 m)"))};
+if(hardModeBtn)hardModeBtn.onclick=toggleLoadStep;
+if(hardStowJib)hardStowJib.onclick=toggleStowJib;
+if(hardCabinLight)hardCabinLight.onclick=toggleCabinLight;
+if(hardWiper)hardWiper.onclick=toggleWiper;
+if(hardJibWarn)hardJibWarn.onclick=toggleJibWarn;
+if(hardFloodLight)hardFloodLight.onclick=toggleFloodLight;
+if(hardFastBypass){
+ hardFastBypass.addEventListener('pointerdown',e=>{e.preventDefault();setFastBypass(true)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>hardFastBypass.addEventListener(ev,()=>setFastBypass(false)));
+}
+if(hardHornBtn){
+ hardHornBtn.addEventListener('pointerdown',e=>{e.preventDefault();triggerHorn(true)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>hardHornBtn.addEventListener(ev,()=>triggerHorn(false)));
+}
 const bPark=document.getElementById('bPark');
 if(bPark)bPark.onclick=()=>{if(S.c){log("Land and release cargo before entering Park mode (WW0).","w");return}S.park=!S.park;log(S.park?"Park mode ON: unloaded jib may luff out past WW1 (29.5 m) to WW0 Parkposition (0°).":"Park mode OFF: normal operating limit WW1 (29.5 m) restored.",S.park?"w":"k")};
 // simulation
@@ -118,6 +244,10 @@ function ramp(v,t,rate,dt){const mx=rate/1.2*dt;return v+clamp(t-v,-mx,mx)}
 function update(dt){
  if(S.power&&S.start>0)S.start-=dt;
  const ready=S.power&&!S.es&&S.start<=0, I=inp();
+ const anyLever=Math.abs(I.l)>0.02||Math.abs(I.s)>0.02||Math.abs(I.h)>0.02;
+ if(!ready){S.leverMoved=false;S.brakeActive=false;}
+ else if(anyLever){S.leverMoved=true;S.brakeActive=false;}
+ else if(S.leverMoved){S.brakeActive=true;}
  const curR=R(S.a), m=S.c?S.c.m:0, swl=swlAtRadius(curR), lim=radiusLimitsForLoad(m);
  if(S.c&&S.park)S.park=false;
  const ratio=m/swl, over=m>swl, radiusOverload=!S.grab&&m>P.swl40&&(curR>P.rMax45+0.05||curR<P.rMin45-0.05), cut=ratio>1.1||radiusOverload;
@@ -133,7 +263,8 @@ function update(dt){
  flag("ww1",S.ww.WW1===0&&ready,"WW1 (I0.0.4.1.1): 29.5 m max. 40 t limit reached.","w");
  flag("ww0",S.ww.WW0===0&&ready,"WW0 (I0.0.4.1.0): Parkposition (0° / 30.0 m) reached.","k");
  const luffRate=slowIn?P.luff*0.35:P.luff;
- const go=ready&&!hot, hs=(S.hs?P.hHi:P.hLo)*(1-0.6*Math.min(1,ratio));
+ const fastActive=opMode==='hard'?((S.hs||S.fastBypass)&&m<35):S.hs;
+ const go=ready&&!hot, hs=(fastActive?P.hHi:P.hLo)*(1-0.6*Math.min(1,ratio));
  let tl=go?I.l*luffRate:0,ts=go?I.s*P.slew:0,th=go?I.h*hs:0;
  if(cut){
   if(th>0)th=0;
@@ -247,13 +378,22 @@ function drawPlan(){
  c.fillStyle="#d8dde0";c.beginPath();c.arc(o,o,5,0,7);c.fill();
 }
 const lampDefs=[["POWER",s=>S.power&&S.start<=0?"on":S.power?"am":""],["Brakes set",s=>Math.abs(S.v.l)+Math.abs(S.v.s)+Math.abs(S.v.h)<1e-4?"on":""],["Overload",s=>S.c&&S.c.m>swlAtRadius(R(S.a))?"al":""],["Limit / cut-out",s=>S.block||flags.oilc||flags.cut?"am":""],["E-stop",s=>S.es?"al":""]];
+const hardLampDefs=[
+ ["Power",()=>{const sm=window.getSafetyModel?.();return (sm?.powerRequested||(S.power&&S.start<=0))?"on":S.power?"am":"";}],
+ ["Start Rel",()=>{const sm=window.getSafetyModel?.();return sm?.powerRequested?"on":"";}],
+ ["Oil cooler",()=>{const sm=window.getSafetyModel?.();return (S.power&&!S.es&&!sm?.fault)?"on":"";}],
+ ["Brakes set",()=>Math.abs(S.v.l)+Math.abs(S.v.s)+Math.abs(S.v.h)<1e-4?"on":""],
+ ["Overload",()=>S.c&&S.c.m>swlAtRadius(R(S.a))?"al":""],
+ ["Limit / cut-out",()=>S.block||flags.oilc||flags.cut?"am":""],
+ ["E-stop",()=>S.es?"al":""]
+];
 const disp=document.getElementById('disp'),lamps=document.getElementById('lamps'),wwStrip=document.getElementById('wwStrip');
 const hardDisp=document.getElementById('hardDisp'),hardLamps=document.getElementById('hardLamps'),hardWwStrip=document.getElementById('hardWwStrip');
 const metricIds=["load","swl","rad","hgt","slew","luff","hspd","moment","oil","kw"];
 disp.innerHTML=metricIds.map(i=>`<div class="m" id="m_${i}"><small></small><b></b></div>`).join('');
 lamps.innerHTML=lampDefs.map(l=>`<span class="lamp">${l[0]}</span>`).join('');
 if(hardDisp)hardDisp.innerHTML=metricIds.map(i=>`<div class="m" id="hm_${i}"><small></small><b></b></div>`).join('');
-if(hardLamps)hardLamps.innerHTML=lampDefs.map(l=>`<span class="lamp">${l[0]}</span>`).join('');
+if(hardLamps)hardLamps.innerHTML=hardLampDefs.map(l=>`<span class="lamp">${l[0]}</span>`).join('');
 const wwDefs=[
  ["WW7","3.5m 40t","I0.0.4.1.7"],
  ["WW6","4.0m 45t","I0.0.4.1.6"],
@@ -277,7 +417,10 @@ function hud(){
  set("moment","Load moment",mp.toFixed(0)+" %",mp>100);set("oil","Oil temp",S.oil.toFixed(0)+" °C",S.oil>65);set("kw","Motor load",S.kw.toFixed(0)+" kW");
  ov.innerHTML=(opMode==='hard'?'[HARD] ':'')+"RADIUS "+r.toFixed(1)+" m ("+lim.rMin.toFixed(1)+"–"+lim.rMax.toFixed(1)+" m)<br>HOOK H "+S.z.toFixed(1)+" m<br>BEARING "+((S.th%360+360)%360).toFixed(0)+"°<br>LOAD "+m.toFixed(0)+" / "+swl+" t";
  const activeLamps=opMode==='hard'?hardLamps:lamps;
- if(activeLamps)[...activeLamps.children].forEach((e,i)=>{e.className="lamp "+lampDefs[i][1]()});
+ const activeLampDefs=opMode==='hard'?hardLampDefs:lampDefs;
+ if(activeLamps)[...activeLamps.children].forEach((e,i)=>{e.className="lamp "+activeLampDefs[i][1]()});
+ const leverOilLamp=document.getElementById('hardOilCoolerLamp');
+ if(leverOilLamp){const sm=window.getSafetyModel?.();leverOilLamp.className="lamp "+((S.power&&!S.es&&!sm?.fault)?"on":"");}
  const activeWw=opMode==='hard'?hardWwStrip:wwStrip;
  if(activeWw){
   const st=S.ww||wwStates(r,S.a);
@@ -289,11 +432,45 @@ function hud(){
   });
  }
  updateJibLimitOverlay(r,m,swl,lim);
- const powBtn=opMode==='hard'?hardPow:bPow,esBtn=opMode==='hard'?hardEs:bEs,hsBtn=opMode==='hard'?hardHs:bHs,mdBtn=opMode==='hard'?hardModeBtn:bMode;
- if(powBtn){powBtn.textContent=S.power?"Stop motor (P)":"Start motor (P)";powBtn.classList.toggle("act",S.power);}
- if(esBtn)esBtn.classList.toggle("act",S.es);
- if(hsBtn)hsBtn.textContent="Speed: "+(S.hs?"high (H)":"low (H)");
- if(mdBtn)mdBtn.textContent="Hook: "+(S.grab?"10 t":"45/40 t");
+ if(opMode!=='hard'){
+  if(bPow){bPow.textContent=S.power?"Stop motor (P)":"Start motor (P)";bPow.classList.toggle("act",S.power);}
+  if(bEs)bEs.classList.toggle("act",S.es);
+  if(bHs)bHs.textContent="Speed: "+(S.hs?"high (H)":"low (H)");
+  if(bMode)bMode.textContent="Hook: "+(S.grab?"10 t":"45/40 t");
+ }else{
+  const sm=typeof safetyModel!=='undefined'?safetyModel:{};
+  const running=!!(S.power&&!S.es&&S.start<=0);
+  const canStart=typeof safetyCanStart==='function'?safetyCanStart():false;
+  const setLamp=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('on',!!on)};
+  const setBtn=(el,on)=>{if(el)el.classList.toggle('active',!!on)};
+  // Left Console controls & lamps
+  setBtn(hardEs,S.es);
+  setBtn(hardStartPermBtn,!!sm.powerRequested);
+  setBtn(hardPow,S.power);
+  setLamp('hmLampWaitStart',!!sm.powerRequested&&!canStart);
+  setLamp('hmLampStartRel',!!sm.powerRequested);
+  setLamp('hmLampHeel3',false);
+  setLamp('hmLampHeel5',false);
+  setLamp('hmLampFault',!!(sm.fault||S.es));
+  setLamp('hmLampOverload',m>swl);
+  setLamp('hmLampOilCool',!!(S.power&&!S.es&&!sm.fault));
+  setLamp('hmLampReady',!!(sm.powerRequested&&!S.es&&!sm.fault));
+  // Right Console controls & lamps
+  setBtn(hardFastBypass,!!S.fastBypass);
+  setBtn(hardHornBtn,!!S.horn);
+  setBtn(hardModeBtn,!!S.loadStep45);
+  if(hardModeBtn){const sp=hardModeBtn.querySelector('span');if(sp)sp.textContent=S.loadStep45?'Load 45t':'Load 40t';}
+  setBtn(hardHs,!!S.hs);
+  if(hardHs){const sp=hardHs.querySelector('span');if(sp)sp.textContent=S.hs?'Hi-Spd ON':'Hi-Spd OFF';}
+  setBtn(hardStowJib,!!S.park);
+  setBtn(hardCabinLight,!!S.cabinLight);
+  setBtn(hardWiper,!!S.wiper);
+  setBtn(hardJibWarn,!!S.jibWarn);
+  setBtn(hardFloodLight,!!S.floodLight);
+  setLamp('hmLampHighSpeed',!!(S.hs||S.fastBypass));
+  setLamp('hmLampLoad40',!S.loadStep45);
+  setLamp('hmLampLoad45',!!S.loadStep45);
+ }
  const hardBadge=document.getElementById('hardElecStatus');
  if(hardBadge)hardBadge.textContent=S.es?'HARD MODE · E-STOP':S.power?'HARD MODE · ENERGIZED':'HARD MODE · STANDBY';
  const on=cargo.filter(k=>k.x>=16&&k.x<=34&&Math.abs(k.y)<=25&&k!==S.c).length;
@@ -354,7 +531,7 @@ function setOpMode(next){
   if(snap.safety&&typeof safetyModel!=='undefined'){Object.assign(safetyModel,snap.safety);}
  }else{
   S=makeInitialState();cargo=initCargo();flags={};window.S=S;
-  if(typeof safetyModel!=='undefined'){Object.assign(safetyModel,{fault:null,latched:true,craneOn:false,relayLatched:true,powerRequested:false});}
+  if(typeof safetyModel!=='undefined'){Object.assign(safetyModel,{fault:null,latched:opMode!=='hard',craneOn:false,relayLatched:opMode!=='hard',powerRequested:false});}
   const hl=document.getElementById('hardLog');
   if(opMode==='hard'&&hl&&!hl.children.length)log("Hard Mode initialized (independent state). Request power, turn Crane selector ON, and reset safety.","k");
  }
@@ -374,7 +551,7 @@ function setOpMode(next){
    :'Easy Mode · Standard controls & OEM circuits (independent state)';
  }
  simulatorStore.getState().setOperationMode(opMode);
- const targetElecTab=snap?.elecTab||'control';
+ const targetElecTab=opMode==='easy'&&snap?.elecTab&&!['control','safety','power'].includes(snap.elecTab)?'control':(snap?.elecTab||'control');
  if(typeof window.__nmfV30ShowElectricalTab==='function'){
   window.__nmfV30ShowElectricalTab(targetElecTab);
  }
@@ -509,18 +686,44 @@ function build3D(){
  [-1,1].forEach(sx=>box(0.07,8.6,0.07,cyan,sx*1.0,9.6,-2.15,cg));
  tag(2.4,0.45,0,12.4,-2.37,0,cg);
  box(2,2.4,2.4,paint(0xf2f4f5),-3.5,9.8,-1.4,cg);box(2.2,0.15,2.6,0xcfd5d8,-3.5,11.1,-1.4,cg);box(1.4,0.3,2.4,0x555b60,-3.0,8.5,-1.4,cg);
- box(1.8,1.2,0.05,mat(0x08182a,{metalness:1,roughness:.04,transparent:true,opacity:.88}),-3.5,9.9,-2.63,cg);glowAt(0xaee8ff,3,-3.5,9.8,-1.4,cg);
+ const cabinWinMat=new T.MeshStandardMaterial({color:C(0x08182a),emissive:C(0xffe49e),emissiveIntensity:0.04,metalness:.85,roughness:.08,transparent:true,opacity:.9});
+ box(1.8,1.2,0.05,cabinWinMat,-3.5,9.9,-2.63,cg);
+ box(0.05,1.2,1.8,cabinWinMat,-4.53,9.9,-1.4,cg);
+ box(1.8,1.0,0.05,cabinWinMat,-3.5,9.9,-0.17,cg);
+ const cabinLightPt=new T.PointLight(C(0xffe4a0),0,16,1.5);cabinLightPt.position.set(-4.2,10.0,-1.8);cg.add(cabinLightPt);
+ const cabinGlowMat=new T.SpriteMaterial({map:gtex,color:C(0xffe8a8),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false,opacity:0});
+ const cabinGlow=new T.Group();
+ [[-3.5,9.9,-2.68],[-4.65,9.9,-1.4],[-3.5,9.9,-0.12]].forEach(([gx,gy,gz])=>{const s=new T.Sprite(cabinGlowMat);s.scale.set(5.5,5.5,1);s.position.set(gx,gy,gz);cabinGlow.add(s);});
+ cg.add(cabinGlow);
+ // 3D Windshield Wiper (1M31.1 / 1M31.2 · Sheet 31) mounted on front cabin glass
+ const wiperPivot=new T.Group();
+ wiperPivot.position.set(-3.5,9.34,-2.68);
+ const wiperArmMat=mat(0x141a20,{metalness:.75,roughness:.3});
+ const wiperBladeMat=mat(0x35e0ff,{emissive:0x1b7fa0,emissiveIntensity:.35,metalness:.5,roughness:.35});
+ box(0.06,0.92,0.04,wiperArmMat,0,0.46,0,wiperPivot);
+ box(0.11,0.58,0.05,wiperBladeMat,0,0.68,-0.02,wiperPivot);
+ wiperPivot.rotation.z=0.68;
+ cg.add(wiperPivot);
  const bmat=led(0xff2030,[]),bea=box(.5,.5,.5,bmat,0,18.5,2.2,cg);glowAt(0xff2030,5,0,18.5,2.2,cg);
  const jg=new T.Group();jg.position.set(0,P.piv,-P.off);cg.add(jg);
  const jgeo=new T.CylinderGeometry(0.55,0.95,P.L,4,1);jgeo.rotateY(Math.PI/4);jgeo.rotateX(-Math.PI/2);
  const jm=new T.Mesh(jgeo,paint(0xffc400,{roughness:.32}));jm.position.z=-P.L/2;add(jm,jg);
  const js=box(0.06,0.06,P.L*0.92,cyan,0,0.57,-P.L*0.5,jg);js.rotation.x=-0.0102;
  box(1.6,1.4,1.6,mat(0x3a3f44,{metalness:.6}),0,0.3,-P.L,jg);const sv=new T.Mesh(new T.CylinderGeometry(0.75,0.75,0.5,16),mat(0x222222,{metalness:.7}));sv.rotation.z=Math.PI/2;sv.position.set(0,0.95,-P.L-0.2);jg.add(sv);
- box(0.6,0.35,0.6,led(0xffffee,EMw),0,-0.5,-P.L-0.6,jg);glowAt(0xfff3d0,7,0,-0.5,-P.L-0.6,jg);
+ const floodMat=new T.MeshStandardMaterial({color:C(0x101820),emissive:C(0xffffee),emissiveIntensity:0.04,roughness:.35});
+ box(0.6,0.35,0.6,floodMat,0,-0.5,-P.L-0.6,jg);
+ const floodGlow=new T.Sprite(new T.SpriteMaterial({map:gtex,color:C(0xfff3d0),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false,opacity:0}));
+ floodGlow.scale.set(8,8,1);floodGlow.position.set(0,-0.5,-P.L-0.6);jg.add(floodGlow);
  tag(6,0.9,0.64,0,-8,Math.PI/2,jg);tag(6,0.9,-0.64,0,-8,-Math.PI/2,jg);
  const cyls=[-1.1,1.1].map(x=>({x,body:cyl(0.3,mat(0x5d666d,{metalness:.6,roughness:.4}),null,10),rod:cyl(0.18,mat(0xdfe5ea,{metalness:.95,roughness:.15}),null,10)}));
  const wire=mat(0x1a1a1a,{metalness:.6,roughness:.5}),rope=cyl(0.04,wire),falls=[0,1,2,3].map(()=>cyl(0.04,wire));
  const hb=new T.Group();scn.add(hb);box(1.1,1.3,0.8,paint(0xffc400),0,0.9,0,hb);box(0.9,0.05,0.05,cyan,0,0.9,0.43,hb);const hookM=mat(0xb8bec3,{metalness:.8,roughness:.3});const hh=new T.Mesh(new T.BoxGeometry(0.4,0.9,0.4),hookM);hh.position.y=-0.1;hh.castShadow=true;hb.add(hh);
+ // Hook cargo light (illuminates cargo/deck during Night mode when power is granted)
+ const hookCargoLightMat=new T.MeshStandardMaterial({color:C(0x182028),emissive:C(0xfff4cc),emissiveIntensity:0.04,roughness:.25});
+ box(0.46,0.12,0.46,hookCargoLightMat,0,0.22,0,hb);
+ const hookCargoPt=new T.PointLight(C(0xfff2cc),0,28,1.4);hookCargoPt.position.set(0,-0.35,0);hb.add(hookCargoPt);
+ const hookCargoGlow=new T.Sprite(new T.SpriteMaterial({map:gtex,color:C(0xfff0c0),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false,opacity:0}));
+ hookCargoGlow.scale.set(5.5,5.5,1);hookCargoGlow.position.set(0,0.12,0);hookCargoGlow.visible=false;hb.add(hookCargoGlow);
  const sl=[0,1,2,3].map(()=>cyl(0.04,0xdddddd));
  // ---- cargo + AR labels
  const label=k=>{const t=tex(256,80,x=>{const isOvl=k.m>P.swl45,is45=k.m>P.swl40&&!isOvl;x.fillStyle='rgba(4,12,20,.78)';x.fillRect(0,0,256,80);x.strokeStyle=isOvl?'#ff4d5a':is45?'#ffb84a':'#35e0ff';x.lineWidth=4;x.strokeRect(2,2,252,76);x.fillStyle='#e6fbff';x.font='bold 28px sans-serif';x.fillText(k.n,14,34);x.fillStyle=isOvl?'#ff9aa2':is45?'#ffd27a':'#35e0ff';x.font='23px monospace';x.fillText(k.m+' t · '+(isOvl?'OVERLOAD':is45?'4.0–26.5m':'3.5–29.5m'),14,66)});
@@ -537,13 +740,13 @@ function build3D(){
  const setNight=n=>{GL.night=n;skyM.material.map=n?nightTex:dayTex;skyM.material.needsUpdate=true;scn.environment=n?envNight:envDay;scn.fog.color.copy(C(n?0x0a1322:0xbcd6e8));scn.fog.near=n?60:170;scn.fog.far=n?520:700;
   hemi.intensity=n?.2:.75;hemi.color.copy(C(n?0x5a78b0:0xdfeeff));dl.intensity=n?.28:1.1;dl.color.copy(C(n?0x8fa8e0:0xfff4e0));r.toneMappingExposure=n?1.25:1;
   spot.intensity=n?3.2:0;pls.forEach(p=>p.intensity=n?1.5:0);EMc.forEach(m=>m.emissiveIntensity=n?3.2:1.2);EMw.forEach(m=>m.emissiveIntensity=n?2.6:.12);GLOWS.forEach(g=>g.material.opacity=g.userData.o*(n?1:.19))};
- GL={T,V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,holo,plumb,mark,spot,bmat,setNight,night:false,f:0};
+ GL={T,V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,holo,plumb,mark,spot,floodMat,floodGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat,setNight,night:false,f:0};
  bNight.onclick=()=>{setNight(!GL.night);bNight.textContent=GL.night?"Day":"Night";bNight.classList.toggle('act',GL.night);simulatorStore.getState().patchCrane({nightMode:GL.night});};
  bHolo.onclick=()=>{holo.visible=!holo.visible;bHolo.classList.toggle('act',holo.visible);simulatorStore.getState().patchCrane({holoOverlay:holo.visible});};
  // Camera orbit, pan, and wheel zoom are now handled by Three.js OrbitControls
 }
 function render3D(){
- if(!GL)return;const{V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,plumb,mark,spot,bmat}=GL;
+ if(!GL)return;const{V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,plumb,mark,spot,floodMat,floodGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat}=GL;
  const a=S.a,th=S.th,Rr=R(a),tz=tipZ(a),[hx,hy]=pos(Rr,th),t=performance.now()/1000;
  cg.rotation.y=-th*D;jg.rotation.x=a*D;cg.updateMatrixWorld(true);
  const link=(m,p,q)=>{const d=q.clone().sub(p),l=d.length();m.position.copy(p).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
@@ -561,6 +764,26 @@ function render3D(){
  zones3.forEach((z,i)=>{const occ=cargo.some(k=>k!==S.c&&Math.abs(k.x-zones[i][0])<4.5&&Math.abs(k.y-zones[i][1])<4.5);const c2=C(occ?0x46ff9a:0x35e0ff);z.pm.color.copy(c2);z.bm.color.copy(c2);z.pm.opacity=.6+.25*Math.sin(t*2.5+i);z.bm.opacity=.06+.04*Math.sin(t*2.5+i)});
  bmat.emissiveIntensity=Math.sin(t*5)>0?3:.2;
  spot.position.copy(jg.localToWorld(V(0,-0.5,-P.L-0.6)));spot.target.position.copy(hk);
+ const floodOn=opMode==='hard'?Boolean(S.floodLight&&safetyModel?.powerRequested):GL.night;
+ spot.intensity=floodOn?(GL.night?4.2:2.6):0;
+ floodMat.emissiveIntensity=floodOn?3.2:0.04;
+ floodGlow.visible=floodOn;
+ floodGlow.material.opacity=floodOn?(GL.night?0.95:0.55):0;
+ const hookCargoOn=Boolean(GL.night&&!S.es&&(opMode==='hard'?safetyModel?.powerRequested:true));
+ hookCargoLightMat.emissiveIntensity=hookCargoOn?3.4:0.04;
+ hookCargoPt.intensity=hookCargoOn?4.0:0;
+ hookCargoGlow.visible=hookCargoOn;
+ hookCargoGlow.material.opacity=hookCargoOn?0.85:0;
+ const cabinOn=opMode==='hard'?Boolean(S.cabinLight&&safetyModel?.powerRequested):GL.night;
+ cabinWinMat.emissiveIntensity=cabinOn?(GL.night?2.6:1.9):0.04;
+ cabinLightPt.intensity=cabinOn?(GL.night?3.8:2.2):0;
+ cabinGlow.visible=cabinOn;
+ cabinGlowMat.opacity=cabinOn?(GL.night?0.9:0.65):0;
+ const wiperOn=opMode==='hard'&&Boolean(S.wiper&&safetyModel?.powerRequested);
+ if(wiperPivot){
+  const targetRot=wiperOn?Math.sin(t*4.2)*0.68:0.68;
+  wiperPivot.rotation.z+=(targetRot-wiperPivot.rotation.z)*0.22;
+ }
  const wp=wt.geometry.attributes.position;for(let i=0;i<wp.count;i++){const x=wp.getX(i),y=wp.getY(i);wp.setZ(i,0.2*Math.sin(x*.045+t*.9)+0.12*Math.sin(y*.06+t*1.2)+0.08*Math.sin((x+y)*.11+t*1.7))}
  wp.needsUpdate=true;if((GL.f++)%4==0)wt.geometry.computeVertexNormals();nrm.offset.set(t*.006,t*.003);
  if(camV=='cabin'){
@@ -894,16 +1117,18 @@ document.querySelectorAll('.appPage').forEach(page => {
   page.hidden = !show;
   page.classList.toggle('active', show);
 });
-document.getElementById('checkAnswer')?.addEventListener('click',()=>{const v=document.querySelector('input[name="q1"]:checked')?.value;document.getElementById('answerFeedback').textContent=v==='a'?'Correct. The lever signal is processed by the PLC, which then switches the relevant output to the solenoid.':'Not quite. Review the live electrical diagram and try again.';});
+// Assessment logic is handled by src/modules/assessment.ts
 // Part catalogue: component descriptions follow the supplied PowerPoint; mechanical details not visible in the schematic are identified as general assembly references.
 const partData={
- rearSheave:{name:'Rear sheave assembly',tag:'Hoisting / rope lead sheave',desc:'The sheave guides the hoist wire rope and changes its direction as the rope travels between the winch and boom head. The rear sheave group is shown on the NMF crane overview image. The exact reeving and internal bearing arrangement must be confirmed with the mechanical manual.',items:['Sheave wheel and machined rope groove','Shaft / axle and retaining hardware','Rolling-element bearings and seals','Side plates / cheek plates and rope guards','Load pin (1B10.1) — load-sensing pin at the OEM-designated rope load measurement point; it may be integrated with a sheave pin but is not automatically the same as the sheave axle','Mounting brackets and lubrication points'],svg:'sheave'},
- jibHeadSheave:{name:'Jib-head sheave group',tag:'Boom tip / rope guidance',desc:'The jib-head sheaves guide the hoist rope at the boom tip. The presentation identifies the load pin (1B10.1), floodlights and aviation obstruction light as jib-related equipment.',items:['Sheave wheel and rope groove','Sheave shaft / pin','Bearings, spacers and seals','Rope guards and side plates','Load pin 1B10.1 (load monitoring)','Floodlight 1E40.1 / 1E40.2','Aviation warning light 3S38.2'],svg:'sheave'},
- hookBlock:{name:'Hook block',tag:'Lower pulley assembly',desc:'A heavy-duty lower pulley assembly suspended from the wire rope at the jib head. It carries the hook and redirects the rope through the moving sheaves.',items:['Hook and safety latch','Hook nut / swivel (configuration dependent)','Block side plates','Moving sheave wheels and pins','Bearings and spacers','Rope reeving path'],svg:'hook'},
- jib:{name:'Boom / jib assembly',tag:'Luffing structure',desc:'The movable lattice boom supports the hoisting rope and hook. The NMF presentation lists load pin 1B10.1, floodlights 1E40.1/1E40.2 and aviation warning light 3S38.2 as jib-mounted items.',items:['Main boom chords and lattice bracing','Jib head sheave group','Hoisting wire rope','Load pin 1B10.1','Floodlights 1E40.1 / 1E40.2','Aviation obstruction warning light 3S38.2','Luffing winch rope lead'],svg:'jib'},
- cabin:{name:'Operator cabin & control desks',tag:'Operator station',desc:'The operator cabin houses operating controls, displays, alarms and monitoring instruments. The presentation identifies left and right operating desks: left desk for slewing/luffing and general system status; right desk for hoisting, capacity selection and fast-speed mode.',items:['Left operating desk 3A1 — slewing / luffing','Right operating desk 2A1 — hoisting / capacity / fast speed','Joystick lever potentiometers','Status displays and indicators','Heater 1R39.1/2 and thermostat 1B39.1','Wiper 1M31.1'],svg:'cabin'},
- machinery:{name:'Slewing platform & machinery housing',tag:'Drive / hydraulic / electrical equipment',desc:'The slewing platform rotates above the pedestal and supports the cabin, boom and machinery housing. The housing contains electrical, hydraulic and mechanical equipment.',items:['Main electric motor (1.0)','Main electrical cabinet','Hoisting and luffing winches / drums (mechanical arrangement to be checked)','Gear cam limit switches: HW1–HW6 and WW0–WW7','Rotary position encoders: hoisting drum 1G9.1 and luffing drum 1G9.2','Heeling / trim sensor 1A731','Hydraulic control solenoid valves and protection sensors','Brake release solenoids and pressure monitoring'],svg:'motor'},
- pedestal:{name:'Pedestal, foundation & slip ring',tag:'Fixed support / rotary electrical interface',desc:'The pedestal transfers crane loads to the ship deck and supports the rotating upper structure. The slip-ring assembly carries electrical power and control signals across the rotating interface.',items:['Pedestal structure and deck foundation','Slip ring assembly SR0–SR17','Access ladder E-stop 1S4.2','Deck / foundation E-stop SR8 and SR9','Slewing bearing / ring gear (mechanical detail to verify)','Cable routing and protective earth bonding'],svg:'pedestal'}
+ jib:{name:'BOOM/JIB',tag:'Luffing lattice boom structure',desc:'The boom is the long, movable arm of a marine crane that extends outward from the crane body. It supports the lifting wire rope and hook, allowing the crane to lift and transfer cargo.',items:['Main boom chords and lattice bracing','Jib-head sheave group and rope guards','Crane Flood Light (1E37.1 / 1E40.1 / 1E40.2)','Load Pin (1B10.1)','Aviation Obstruction Warning Light (1E38.2)','Luffing winch rope lead'],subComponents:[{title:'CRANE FLOOD LIGHT',img:'assets/images/part-photo-03.jpg',desc:'A floodlight is a high-intensity lighting fixture installed on a marine crane to illuminate the working area during nighttime cargo operations and low-visibility conditions.'},{title:'LOAD PIN',img:'assets/images/part-photo-02.jpg',desc:'The load pin is not necessarily visible from outside. Some marine cranes use a rope-tension measuring device elsewhere in the hoisting system. It is commonly used as part of the hook load monitoring system to determine how much weight the crane is lifting and typically installed on boom sheaves.'},{title:'AVIATION OBSTRUCTION WARNING LIGHT',img:'https://upload.wikimedia.org/wikipedia/commons/a/aa/Lanthan_HF102.jpg',fallbackImg:'https://upload.wikimedia.org/wikipedia/commons/0/04/Hindernisfeuer-Kraftwerkkamin.jpg',desc:'A red warning light installed on cranes to make them visible to aircraft and helicopters, especially at night or during poor visibility.'}],svg:'jib'},
+ hookBlock:{name:'Hook Block',tag:'Lower pulley & load-handling assembly',desc:'A heavy-duty lower pulley assembly suspended from the hoisting wire rope at the jib head. It carries the cargo hook, safety latch, and moving sheaves.',items:['Forged cargo hook and safety latch','Hook nut / swivel assembly','Block side plates and cheek weights','Moving sheave wheels, bearings, and pins','Multi-fall wire rope reeving path'],svg:'hook'},
+ wireRope:{name:'Wire Rope',tag:'Hoisting & luffing steel wire ropes',desc:'High-strength marine steel wire ropes reeved between the hoisting/luffing winch drums, top head sheaves, jib-head sheaves, and bottom hook block. Regular inspection against OEM discard criteria (NMF Manual Section 5.7) and greasing are mandatory.',items:['Hoisting wire rope (multi-fall reeving to hook block)','Luffing wire rope (tower head sheaves to jib)','Rope end connections, sockets, and swivels','Rear head sheaves and jib-head sheaves','Slack-rope switch monitoring (1S12.1)'],svg:'sheave'},
+ cabin:{name:"Operator's Control Cabin",tag:'Operator control station',desc:"The operator's cabin is the enclosed control room where the crane operator sits and operates the crane. It contains the operating controls, electrical displays, monitoring instruments, alarms, and safety-related indicators.",sections:[{heading:'LEFT AND RIGHT OPERATING DESK',items:['Left Panel handles Slewing and Luffing, system initialization, main motor starting and general status monitoring.','Right Panel manages Hoisting, Capacity Selection, fast speed mode, working lights, and cabin accessories.']},{heading:'CABIN ENVIRONMENT — Accessories',items:['Heater (1R39.1/2)','Thermostat (1B39.1)','Wiper (1M31.1)']}],items:['Left Panel — Slewing & Luffing, system initialization, main motor starting & status monitoring','Right Panel — Hoisting, Capacity Selection, fast speed mode, working lights & cabin accessories','Heater (1R39.1/2)','Thermostat (1B39.1)','Wiper (1M31.1)'],svg:'cabin'},
+ slewingPlatform:{name:'Slewing Platform',tag:'Rotating upper base · Slewing Platform & Machinery Housing',desc:"The slewing platform is the rotating structure mounted above the pedestal. It supports the crane house, boom, machinery, and operator's cabin. When the operator moves the slewing joystick, the platform rotates left or right. The machinery housing is the enclosed area containing the crane's mechanical, hydraulic, and electrical equipment.",sections:[{heading:'MAIN ELECTRIC MOTOR',items:["The primary electric motor that drives the hydraulic pump or other main crane machinery, depending on the crane's design. On an electro-hydraulic pedestal crane, it commonly drives the main hydraulic pump, which supplies pressurized hydraulic oil for crane movements."]},{heading:'MAIN ELECTRICAL CABINET',items:['The primary enclosure housing the electrical control, power distribution, and protection components responsible for operating and monitoring the crane.']},{heading:'GEAR CAM LIMIT SWITCHES',items:['Electromechanical position switches used to monitor and limit the rotational or linear movement of crane mechanisms, preventing equipment from moving beyond predetermined operating limits.','a) Hoisting Winch Limit Switches (HW1–HW6)','b) Luffing Winch Limit Switches (WW0–WW7)']},{heading:'ROTARY POSITION TRANSDUCER / ENCODER',items:["An instrument used to measure the rotational position and movement of the crane's slewing and winch structures, providing position feedback to the crane control system / PLC.",'Hoisting Drum Encoder (1G9.1) & Luffing Drum Encoder (1G9.2)']},{heading:'HEELING / TRIM SENSOR',items:["Provides heel and trim angle information to the crane control system so that crane operation can account for the vessel's inclination and comply with operational limitations. Generally installed on a fixed reference structure depending on whether vessel or crane inclination is measured."]},{heading:'HYDRAULIC SOLENOID VALVES AND PROTECTION SENSORS',items:['Key components of the hydraulic control and safety systems that control hydraulic movements and monitor operating conditions to protect the crane and personnel.','a) Brake Release Solenoids (for Hoisting 3.8, Luffing 4.6, and Slewing 5.5 Brake Valves)','b) Slack Rope Inductive Proximity Switch (1S12.1)','c) Hydraulic Pressure Monitoring — Pressure Switches','d) Oil Reservoir Protection — Float Level Switch (2.5) & PT100 Temperature Sensors (1B32.1 / 1B32.2)']}],items:['Main Electric Motor','Main Electrical Cabinet','Gear Cam Limit Switches (HW1–HW6, WW0–WW7)','Rotary Position Encoders (1G9.1, 1G9.2)','Heeling / Trim Sensor (1A7.1)','Hydraulic Solenoid Valves & Protection Sensors'],svg:'pedestal'},
+ machinery:{name:'Machinery Housing',tag:'Enclosed mechanical, hydraulic & electrical house',desc:"The slewing platform is the rotating structure mounted above the pedestal. It supports the crane house, boom, machinery, and operator's cabin. When the operator moves the slewing joystick, the platform rotates left or right. The machinery housing is the enclosed area containing the crane's mechanical, hydraulic, and electrical equipment.",sections:[{heading:'MAIN ELECTRIC MOTOR',items:["The primary electric motor that drives the hydraulic pump or other main crane machinery, depending on the crane's design. On an electro-hydraulic pedestal crane, it commonly drives the main hydraulic pump, which supplies pressurized hydraulic oil for crane movements."]},{heading:'MAIN ELECTRICAL CABINET',items:['The primary enclosure housing the electrical control, power distribution, and protection components responsible for operating and monitoring the crane.']},{heading:'GEAR CAM LIMIT SWITCHES',items:['Electromechanical position switches used to monitor and limit the rotational or linear movement of crane mechanisms, preventing equipment from moving beyond predetermined operating limits.','a) Hoisting Winch Limit Switches (HW1–HW6)','b) Luffing Winch Limit Switches (WW0–WW7)']},{heading:'ROTARY POSITION TRANSDUCER / ENCODER',items:["An instrument used to measure the rotational position and movement of the crane's slewing and winch structures, providing position feedback to the crane control system / PLC.",'Hoisting Drum Encoder (1G9.1) & Luffing Drum Encoder (1G9.2)']},{heading:'HEELING / TRIM SENSOR',items:["Provides heel and trim angle information to the crane control system so that crane operation can account for the vessel's inclination and comply with operational limitations. Generally installed on a fixed reference structure depending on whether vessel or crane inclination is measured."]},{heading:'HYDRAULIC SOLENOID VALVES AND PROTECTION SENSORS',items:['Key components of the hydraulic control and safety systems that control hydraulic movements and monitor operating conditions to protect the crane and personnel.','a) Brake Release Solenoids (for Hoisting 3.8, Luffing 4.6, and Slewing 5.5 Brake Valves)','b) Slack Rope Inductive Proximity Switch (1S12.1)','c) Hydraulic Pressure Monitoring — Pressure Switches','d) Oil Reservoir Protection — Float Level Switch (2.5) & PT100 Temperature Sensors (1B32.1 / 1B32.2)']}],items:['Main Electric Motor','Main Electrical Cabinet','Gear Cam Limit Switches (HW1–HW6, WW0–WW7)','Rotary Position Encoders (1G9.1, 1G9.2)','Heeling / Trim Sensor (1A7.1)','Hydraulic Solenoid Valves & Protection Sensors'],svg:'motor'},
+ rearSheave:{name:'Rear sheave assembly',tag:'Hoisting / rope lead sheave',desc:'The sheave guides the hoist wire rope and changes its direction as the rope travels between the winch and boom head. Confirm exact reeving and internal bearing arrangement with the mechanical manual.',items:['Sheave wheel and machined rope groove','Shaft / axle and retaining hardware','Rolling-element bearings and seals','Side plates / cheek plates and rope guards','Load pin (1B10.1) load-sensing measurement point'],svg:'sheave'},
+ jibHeadSheave:{name:'Jib-head sheave group',tag:'Boom tip / rope guidance',desc:'The jib-head sheaves guide the hoist rope at the boom tip alongside the load pin (1B10.1), floodlights, and warning light.',items:['Sheave wheel and rope groove','Sheave shaft / pin, bearings, spacers and seals','Rope guards and side plates','Load pin 1B10.1 & jib floodlights'],svg:'sheave'},
+ pedestal:{name:'Pedestal',tag:'Fixed crane column base / deck foundation & slip ring',desc:"The pedestal is the large vertical steel supporting structure between the ship's deck and the crane's rotating upper structure. It supports the crane's weight and lifting forces and provides the foundation for crane rotation.",sections:[{heading:'SLIP RING ASSEMBLY',items:["It is an electrical rotary connection device that allows a crane's rotating structure to receive electrical power and transmit control signals while continuously rotating 360°."]},{heading:'ACCESS LADDER E-STOP BUTTON (1S4.2)',items:['Its primary function is to prevent accidental or unintended crane operation while personnel are accessing the crane for inspection, maintenance, or other servicing activities. Activation of the interlock inhibits crane operation to ensure personnel safety and prevent unexpected crane movement during maintenance activities.']},{heading:'DECK / FOUNDATION E-STOP BUTTON (SR8–SR9)',items:['It is installed at an accessible location on the crane deck or pedestal area. Its purpose is to immediately stop crane operation when an emergency or hazardous situation occurs.']}],items:['Slip Ring Assembly (SR0–SR17)','Access Ladder E-Stop Button (1S4.2)','Deck / Foundation E-Stop Button (SR8–SR9)'],svg:'pedestal'}
 };
 function partSvg(type){
  if(type==='sheave')return `<svg viewBox="0 0 520 190"><g fill="none" stroke="#b9d1df" stroke-width="8"><path d="M45 28H475M45 162H475"/><path d="M80 28V162M440 28V162"/></g><circle cx="260" cy="95" r="70" fill="#263f52" stroke="#56d6e8" stroke-width="8"/><circle cx="260" cy="95" r="48" fill="#07121d" stroke="#8ba6b8" stroke-width="9"/><circle cx="260" cy="95" r="16" fill="#ffb84a" stroke="#ffe0a0" stroke-width="4"/><path d="M190 95 Q260 160 330 95" stroke="#e4edf2" stroke-width="7" fill="none"/><path d="M260 95L360 40" stroke="#ffb84a" stroke-width="3" stroke-dasharray="6 5"/><text x="370" y="36" fill="#ffcf78" font-size="13">Pin / load sensor*</text><text x="260" y="184" text-anchor="middle" fill="#a9c3d2" font-size="12">Illustrative sheave assembly — not to scale</text></svg>`;
@@ -913,15 +1138,34 @@ function partSvg(type){
  if(type==='motor')return `<svg viewBox="0 0 520 190"><rect x="120" y="55" width="180" height="90" rx="18" fill="#29475a" stroke="#56d6e8" stroke-width="5"/><path d="M140 55V145M160 55V145M180 55V145M200 55V145" stroke="#9ab4c2" stroke-width="5"/><circle cx="300" cy="100" r="28" fill="#0a1724" stroke="#ffb84a" stroke-width="6"/><path d="M328 100H420" stroke="#a9c5d3" stroke-width="12"/><text x="260" y="188" text-anchor="middle" fill="#a9c3d2" font-size="12">Motor / pump drive — illustrative</text></svg>`;
  return `<svg viewBox="0 0 520 190"><path d="M160 20H360V165H160Z" fill="#344e60" stroke="#56d6e8" stroke-width="5"/><path d="M160 80H360M200 20V165M320 20V165" stroke="#a9c5d3" stroke-width="5"/><circle cx="260" cy="92" r="35" fill="#0a1724" stroke="#ffb84a" stroke-width="7"/><text x="260" y="188" text-anchor="middle" fill="#a9c3d2" font-size="12">Pedestal / rotary interface — illustrative</text></svg>`;
 }
-function showPart(key){const d=partData[key];if(!d)return;document.querySelectorAll('.hotspot').forEach(b=>b.classList.toggle('active',b.dataset.part===key));document.querySelectorAll('.part-chip').forEach(b=>b.classList.toggle('active',b.dataset.part===key));document.getElementById('partDetail').innerHTML=`<div class="translation">${d.tag}</div><h3>${d.name}</h3><div class="part-illustration">${partSvg(d.svg)}</div><p>${d.desc}</p><b>Assembly / related components</b><ul>${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;}
+function showPart(key){const d=partData[key];if(!d)return;document.querySelectorAll('.hotspot,.crane-part-zone').forEach(b=>b.classList.toggle('active',b.dataset.part===key));document.querySelectorAll('.part-chip').forEach(b=>b.classList.toggle('active',b.dataset.part===key));document.getElementById('partDetail').innerHTML=`<div class="translation">${d.tag}</div><h3>${d.name}</h3><div class="part-illustration">${partSvg(d.svg)}</div><p>${d.desc}</p><b>Assembly / related components</b><ul>${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;}
 document.querySelectorAll('.hotspot').forEach(b=>b.addEventListener('click',()=>showPart(b.dataset.part)));
+const craneMapEl=document.getElementById('cranePartsMap'),craneHoverLabel=document.getElementById('cranePartHoverLabel');
+document.querySelectorAll('.crane-part-zone').forEach(z=>{
+ const label=z.dataset.label||partData[z.dataset.part]?.name||'';
+ const positionLabel=(clientX,clientY)=>{
+  if(!craneMapEl||!craneHoverLabel)return;
+  const r=craneMapEl.getBoundingClientRect();
+  const x=Math.max(72,Math.min(r.width-72,clientX-r.left));
+  const y=Math.max(38,Math.min(r.height-12,clientY-r.top));
+  craneHoverLabel.style.left=x+'px';
+  craneHoverLabel.style.top=y+'px';
+ };
+ z.addEventListener('pointerenter',e=>{if(craneHoverLabel){craneHoverLabel.textContent=label;positionLabel(e.clientX,e.clientY);craneHoverLabel.classList.add('visible');}});
+ z.addEventListener('pointermove',e=>positionLabel(e.clientX,e.clientY));
+ z.addEventListener('pointerleave',()=>{if(craneHoverLabel)craneHoverLabel.classList.remove('visible');});
+ z.addEventListener('focus',()=>{if(!craneMapEl||!craneHoverLabel)return;const zr=z.getBoundingClientRect();craneHoverLabel.textContent=label;positionLabel(zr.left+zr.width/2,zr.top+zr.height/2);craneHoverLabel.classList.add('visible');});
+ z.addEventListener('blur',()=>{if(craneHoverLabel)craneHoverLabel.classList.remove('visible');});
+ z.addEventListener('click',()=>showPart(z.dataset.part));
+ z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPart(z.dataset.part);}});
+});
 const idx=document.getElementById('partsIndex');Object.entries(partData).forEach(([k,v])=>{const b=document.createElement('button');b.className='part-chip';b.dataset.part=k;b.textContent=v.name;b.onclick=()=>showPart(k);idx.appendChild(b)});
 // Electrical schematic flow follows the lever direction and simulator permissives.
 const motionMeta={hu:{label:'HOIST UP',sheet:'hoist',out:'Hook-up valve 2.1.1a · 1X4:15–16',pot:'3R33.1 · hoist lever',desc:'Hoist-up command: lever potentiometer → hoisting controller 1A33.1 → hook-up output → valve coil 2.1.1a.'},hd:{label:'HOIST DOWN',sheet:'hoist',out:'Hook-down valve 2.1.1b · 1X4:17–18',pot:'3R33.1 · hoist lever',desc:'Hoist-down command: lever potentiometer → hoisting controller 1A33.1 → hook-down output → valve coil 2.1.1b.'},hf:{label:'FAST HOIST UP',sheet:'hoist',out:'Fast-speed valve 3.10 · 1X4:19–20',pot:'3R33.1 · hoist lever + fast-speed selection',desc:'Fast hoist up: hook-up command plus separate fast-speed output Q1.1.1.1.4 through 1K26.1 contacts to valve 3.10. The fast valve is a separate speed stage.'},ju:{label:'JIB UP',sheet:'luff',out:'Jib-up valve 2.1.1a · 1X4:21–22',pot:'2R34.1 · jib lever',desc:'Jib-up command: lever potentiometer → luffing controller 1A34.1 → jib-up valve output.'},jd:{label:'JIB DOWN',sheet:'luff',out:'Jib-down valve 2.1.1b · 1X4:23–24',pot:'2R34.1 · jib lever',desc:'Jib-down command: lever potentiometer → luffing controller 1A34.1 → jib-down valve output.'},sl:{label:'SLEW LEFT',sheet:'slew',out:'Turn-left valve · 1X4:25–26',pot:'2R35.1 · slewing lever',desc:'Slew-left command: lever potentiometer → slewing controller 1A35.1 → turn-left valve output.'},sr:{label:'SLEW RIGHT',sheet:'slew',out:'Turn-right valve · 1X4:27–28',pot:'2R35.1 · slewing lever',desc:'Slew-right command: lever potentiometer → slewing controller 1A35.1 → turn-right valve output.'}};
 let forcedMotion=null,elecRunning=true,elecStopped=false;
 const drawImgs={hoist:'assets/images/schematic-hoist-ref.png',luff:'assets/images/schematic-luff-ref.png',slew:'assets/images/schematic-slew-ref.png'};
 const oemImg=document.getElementById('oemDrawing'),potPath=document.getElementById('tracePot'),outPath=document.getElementById('traceOut'),fastPath=document.getElementById('traceFast');let shownSheet='';
-function activeMotion(){if(forcedMotion)return forcedMotion;const sel=document.getElementById('motionSelect').value;if(sel!=='live')return sel;let I={l:0,s:0,h:0};try{I=inp()}catch(e){}if(Math.abs(I.h)>.12)return I.h>0?'hu':'hd';if(Math.abs(I.l)>.12)return I.l>0?'ju':'jd';if(Math.abs(I.s)>.12)return I.s<0?'sl':'sr';return null;}
+function activeMotion(){if(forcedMotion)return forcedMotion;const sel=document.getElementById('motionSelect').value;if(sel!=='live')return sel;let I={l:0,s:0,h:0};try{I=inp()}catch(e){}if(Math.abs(I.h)>.12)return I.h>0?(opMode==='hard'&&(S.fastBypass||S.hs)?'hf':'hu'):'hd';if(Math.abs(I.l)>.12)return I.l>0?'ju':'jd';if(Math.abs(I.s)>.12)return I.s<0?'sl':'sr';return null;}
 window.activeMotion=activeMotion;
 function setMotionVisual(k,enabled){
  const meta=k?motionMeta[k]:null;const isBlocked=!!(k&&!enabled);const oemKey=meta?meta.sheet:'hoist';if(window.drawImgs&&drawImgs[oemKey])document.getElementById('oemDrawing').src=drawImgs[oemKey];
@@ -957,16 +1201,20 @@ document.getElementById('oemDrawing').src=drawImgs.hoist;setInterval(refreshElec
 
 
 // Static component photographs: NMF presentation photographs first; generic references are labelled as such.
-const partPhotoSets={"rearSheave":[{"src":"https://www.brunnhuber.de/fileadmin/_processed_/e/e/csm_DSCN2889_bearbeitet_1b98a40eb7.jpg","caption":"Rope sheave / block reference","note":"Generic reference photo; not identified as the exact NMF assembly."},{"src":"assets/images/part-photo-01.jpg","caption":"Hoist winch rope drum","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."}],"jibHeadSheave":[{"src":"https://www.brunnhuber.de/fileadmin/_processed_/e/e/csm_DSCN2889_bearbeitet_1b98a40eb7.jpg","caption":"Boom-head sheave block reference","note":"Generic reference photo; confirm the exact NMF arrangement from the mechanical manual."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-03.jpg","caption":"Jib floodlight","note":"Photograph from the supplied NMF training presentation."}],"hookBlock":[{"src":"https://www.chinacranemanufacturer.com/uploads/201814733/sinokocranes-lifting-hook-assembly31295549033.jpg","caption":"Multi-sheave hook block","note":"Generic reference photo; not the exact NMF hook block."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."}],"jib":[{"src":"assets/images/part-photo-04.jpg","caption":"NMF lattice boom / jib","note":"Cropped from the NMF crane photograph in the supplied presentation."},{"src":"assets/images/part-photo-03.jpg","caption":"Jib floodlight","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-05.jpg","caption":"Complete NMF crane","note":"Photograph from the supplied NMF training presentation."}],"cabin":[{"src":"https://seatracker.org/i/p/80/71/8071db73ca9aac096dfbeee1658a97e1.jpg","caption":"Marine crane operator cabin","note":"Generic reference photo; cabin layout may differ from this NMF crane."},{"src":"assets/images/part-photo-06.jpg","caption":"NMF operator cabin","note":"Cropped from the NMF crane photograph in the supplied presentation."},{"src":"assets/images/part-photo-07.jpg","caption":"Main electrical cabinet","note":"Photograph from the supplied NMF training presentation."}],"machinery":[{"src":"assets/images/part-photo-08.jpg","caption":"Main electric motor","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-07.jpg","caption":"Main electrical cabinet","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-09.jpg","caption":"Limit switch assembly","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-10.jpg","caption":"Rotary position encoder","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-11.jpg","caption":"Heeling / trim sensor","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-01.jpg","caption":"Hoist winch drum","note":"Photograph from the supplied NMF training presentation."}],"pedestal":[{"src":"assets/images/part-photo-12.jpg","caption":"NMF pedestal and slewing base","note":"Cropped from the NMF crane photograph in the supplied presentation."},{"src":"assets/images/part-photo-05.jpg","caption":"Complete NMF crane","note":"Photograph from the supplied NMF training presentation."}]};
+const partPhotoSets={"wireRope":[{"src":"assets/images/part-photo-01.jpg","caption":"Hoist winch rope drum","note":"Photograph from the supplied NMF training presentation."},{"src":"https://www.brunnhuber.de/fileadmin/_processed_/e/e/csm_DSCN2889_bearbeitet_1b98a40eb7.jpg","caption":"Rope sheave / wire rope lead reference","note":"Generic reference photo; confirm exact NMF reeving from manual."}],"slewingPlatform":[{"src":"assets/images/part-photo-08.jpg","caption":"Main Electric Motor","note":"Drives the main hydraulic pump supplying pressurized oil (NMF photo)."},{"src":"assets/images/part-photo-07.jpg","caption":"Main Electrical Cabinet","note":"Control, power distribution & protection enclosure (NMF photo)."},{"src":"assets/images/part-photo-09.jpg","caption":"Gear Cam Limit Switches (HW1–HW6, WW0–WW7)","note":"Hoisting & luffing winch limit switch assembly (NMF photo)."},{"src":"assets/images/part-photo-10.jpg","caption":"Rotary Position Transducer / Encoder (1G9.1 / 1G9.2)","note":"Position & rotation feedback to PLC (NMF photo)."},{"src":"assets/images/part-photo-11.jpg","caption":"Heeling / Trim Sensor (1A7.1)","note":"Vessel / crane inclination monitoring sensor (NMF photo)."},{"src":"assets/images/machinery-solenoids-sensors.svg","caption":"Hydraulic Solenoid Valves & Protection Sensors","note":"Brake solenoids, 1S12.1 slack rope, pressure switches, 2.5 float & 1B32.1/2 PT100."}],"rearSheave":[{"src":"https://www.brunnhuber.de/fileadmin/_processed_/e/e/csm_DSCN2889_bearbeitet_1b98a40eb7.jpg","caption":"Rope sheave / block reference","note":"Generic reference photo; not identified as the exact NMF assembly."},{"src":"assets/images/part-photo-01.jpg","caption":"Hoist winch rope drum","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."}],"jibHeadSheave":[{"src":"https://www.brunnhuber.de/fileadmin/_processed_/e/e/csm_DSCN2889_bearbeitet_1b98a40eb7.jpg","caption":"Boom-head sheave block reference","note":"Generic reference photo; confirm the exact NMF arrangement from the mechanical manual."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-03.jpg","caption":"Jib floodlight","note":"Photograph from the supplied NMF training presentation."}],"hookBlock":[{"src":"https://www.chinacranemanufacturer.com/uploads/201814733/sinokocranes-lifting-hook-assembly31295549033.jpg","caption":"Multi-sheave hook block","note":"Generic reference photo; not the exact NMF hook block."},{"src":"assets/images/part-photo-02.jpg","caption":"Load pin","note":"Photograph from the supplied NMF training presentation."}],"jib":[{"src":"assets/images/part-photo-04.jpg","caption":"NMF lattice boom / jib","note":"Cropped from the NMF crane photograph in the supplied presentation."},{"src":"assets/images/part-photo-03.jpg","caption":"Jib floodlight","note":"Photograph from the supplied NMF training presentation."},{"src":"assets/images/part-photo-05.jpg","caption":"Complete NMF crane","note":"Photograph from the supplied NMF training presentation."}],"cabin":[{"src":"assets/images/cabin-interior.png","caption":"Operator's Control Cabin (Left & Right Desks)","note":"OEM NMF Board Crane DK II Instruction Manual (Illustration 10)."},{"src":"assets/images/cabin-panel-left.png","caption":"Left Operating Desk","note":"Slewing & Luffing, system initialization, main motor starting & status monitoring (OEM Illustration 12)."},{"src":"assets/images/cabin-panel-right.png","caption":"Right Operating Desk","note":"Hoisting, Capacity Selection, fast speed mode, working lights & cabin accessories (OEM Illustration 11)."},{"src":"assets/images/part-photo-06.jpg","caption":"Cabin exterior & windscreen wiper (1M31.1)","note":"NMF crane operator cabin photograph."}],"machinery":[{"src":"assets/images/part-photo-08.jpg","caption":"Main Electric Motor","note":"Drives the main hydraulic pump supplying pressurized oil (NMF photo)."},{"src":"assets/images/part-photo-07.jpg","caption":"Main Electrical Cabinet","note":"Control, power distribution & protection enclosure (NMF photo)."},{"src":"assets/images/part-photo-09.jpg","caption":"Gear Cam Limit Switches (HW1–HW6, WW0–WW7)","note":"Hoisting & luffing winch limit switch assembly (NMF photo)."},{"src":"assets/images/part-photo-10.jpg","caption":"Rotary Position Transducer / Encoder (1G9.1 / 1G9.2)","note":"Position & rotation feedback to PLC (NMF photo)."},{"src":"assets/images/part-photo-11.jpg","caption":"Heeling / Trim Sensor (1A7.1)","note":"Vessel / crane inclination monitoring sensor (NMF photo)."},{"src":"assets/images/machinery-solenoids-sensors.svg","caption":"Hydraulic Solenoid Valves & Protection Sensors","note":"Brake solenoids, 1S12.1 slack rope, pressure switches, 2.5 float & 1B32.1/2 PT100."}],"pedestal":[{"src":"assets/images/part-photo-12.jpg","caption":"NMF Pedestal & Deck Foundation","note":"Cropped from the NMF crane photograph."},{"src":"assets/images/pedestal-slip-ring.svg","caption":"Slip Ring Assembly (SR0–SR17)","note":"360° rotary electrical power & control signal interface."},{"src":"assets/images/pedestal-ladder-estop.svg","caption":"Access Ladder E-Stop Button (1S4.2)","note":"Maintenance access safety interlock (Sheet 4)."},{"src":"assets/images/pedestal-deck-estop.svg","caption":"Deck / Foundation E-Stop Button (SR8–SR9)","note":"Deck-level emergency stop via slip-ring SR8/SR9 to 1K4.1."}]};
 showPart=function(key){
  const d=partData[key];if(!d)return;
- document.querySelectorAll('.hotspot').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
+ document.querySelectorAll('.hotspot,.crane-part-zone').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
  document.querySelectorAll('.part-chip').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
  const photos=partPhotoSets[key]||[];
  const gallery=photos.map(p=>`<figure class="part-photo-card"><img loading="lazy" src="${p.src}" alt="${p.caption}" onerror="this.style.display='none'"><figcaption>${p.caption}<small>${p.note}</small></figcaption></figure>`).join('');
- document.getElementById('partDetail').innerHTML=`<div class="translation">${d.tag}</div><h3>${d.name}</h3><div class="part-photo-grid">${gallery}</div><p>${d.desc}</p><b>Assembly / related components</b><ul>${d.items.map(x=>`<li>${x}</li>`).join('')}</ul><p class="safety-footnote">Photo note: images labelled NMF are taken from the supplied training presentation. Generic reference photographs are illustrative only and must not be treated as exact NMF component specifications.</p>`;
+ const bodyLists=d.sections?d.sections.map(s=>`<b>${s.heading}</b><ul>${s.items.map(x=>`<li>${x}</li>`).join('')}</ul>`).join(''):`<b>Assembly / related components</b><ul>${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ const subHtml=Array.isArray(d.subComponents)&&d.subComponents.length
+  ? `<div class="part-subcomp-section"><b>Mounted components on ${d.name}</b><div class="part-subcomp-list">${d.subComponents.map(sc=>`<article class="part-subcomp-card"><div class="part-subcomp-imgwrap"><img loading="lazy" src="${sc.img}" alt="${sc.title}" onerror="${sc.fallbackImg?`if(!this.dataset.fb){this.dataset.fb='1';this.src='${sc.fallbackImg}';}else{this.style.display='none'}`:`this.style.display='none'`}"></div><div class="part-subcomp-body"><h4>${sc.title}</h4><p>${sc.desc}</p></div></article>`).join('')}</div></div>`
+  : '';
+ document.getElementById('partDetail').innerHTML=`<div class="translation">${d.tag}</div><h3>${d.name}</h3><div class="part-photo-grid">${gallery}</div><p>${d.desc}</p>${subHtml}${bodyLists}<p class="safety-footnote">Photo note: images labelled NMF / OEM are taken from the supplied NMF DK II manual and training presentation.</p>`;
 };
-showPart('rearSheave');
+showPart('jib');
 // V9 SAFETY INTERLOCK TRAINING MODEL — references and scenarios from the supplied NMF PowerPoint slides 64–74.
 let safetyModel={fault:null,latched:true,craneOn:false,relayLatched:true,powerRequested:false};
 window.getSafetyModel=()=>safetyModel;
@@ -1038,7 +1286,7 @@ function updateSafetyUi(){
  if(hStatus){hStatus.className='safety-status '+(fault?'tripped':ready?'ready':'');hStatus.textContent=meta?meta.label+' — '+meta.detail: !safetyModel.powerRequested?'Request crane power (Power request), select CRANE ON, and reset safety before starting.':safetyModel.latched?'All conditions restored. Press Safety reset (1S7.4) before starting.':!safetyModel.craneOn?'Safety chain healthy. Select CRANE ON (2S7.2), then start the motor.':'All pre-start interlocks healthy. Hard Mode crane is ready for start.'}
  const sel=document.getElementById('craneSelector');if(sel){sel.textContent='Crane selector: '+(safetyModel.craneOn?'ON':'OFF');sel.classList.toggle('active',safetyModel.craneOn)}
  const hSel=document.getElementById('hardCraneSelector');if(hSel){hSel.textContent='Crane selector: '+(safetyModel.craneOn?'ON':'OFF');hSel.classList.toggle('active',safetyModel.craneOn)}
- const hReq=document.getElementById('hardPowerRequest');if(hReq){hReq.textContent='Power request: '+(safetyModel.powerRequested?'GRANTED':'OFF');hReq.classList.toggle('active',!!safetyModel.powerRequested)}
+ const hPerm=document.getElementById('hardStartPermBtn');if(hPerm)hPerm.classList.toggle('active',!!safetyModel.powerRequested);
  document.querySelectorAll('[data-safety-fault]').forEach(b=>b.classList.toggle('active',b.dataset.safetyFault===fault));
  document.querySelectorAll('[data-hard-safety-fault]').forEach(b=>b.classList.toggle('active',b.dataset.hardSafetyFault===fault));
  const chainIds=['panel','ladder','switchboard','deck'];
@@ -1069,7 +1317,6 @@ document.getElementById('craneSelector')?.addEventListener('click',toggleCraneSe
 document.getElementById('hardSafetyRestore')?.addEventListener('click',restoreSafetyFault);
 document.getElementById('hardSafetyReset')?.addEventListener('click',resetSafety);
 document.getElementById('hardCraneSelector')?.addEventListener('click',toggleCraneSelector);
-document.getElementById('hardPowerRequest')?.addEventListener('click',togglePowerRequest);
 const v8Power=power;
 power=function(){if(S.power){v8Power();return}if(!safetyCanStart()){safetyLog('START BLOCKED: '+(safetyModel.fault?safetyFaults[safetyModel.fault].label:opMode==='hard'&&!safetyModel.powerRequested?'Power request is OFF.':safetyModel.latched?'Safety reset is required.':'Crane selector is OFF (2S7.2).'),'e');updateSafetyUi();return}v8Power()};
 bPow.onclick=power;if(hardPow)hardPow.onclick=power;
@@ -1333,6 +1580,8 @@ updateSafetyUi();
   }
  }
  function renderPilot(){
+  const supplyAvailable=opMode==='hard'?!!(typeof safetyModel!=='undefined'&&safetyModel.powerRequested):true;
+  setPath('pilotSupply24vFlow',supplyAvailable);
   const keys=['alarmStop','cooler1','eMotor','cooler2','gearCooler','oilTemp','oilLow','hose','gearTemp','hoistBrake','jibBrake','slewBrake','hoistPulse','jibPulse','loadPin'];
   const map={alarmStop:['pilotAlarmStopFlow','pdAlarm'],eMotor:['pilotEMotorFlow','pdEMotor'],cooler1:['pilotCooler1Flow','pdCooler1'],cooler2:['pilotCooler2Flow','pdCooler2'],gearCooler:['pilotGearCoolerFlow','pdGearCooler'],oilTemp:['pilotOilTempFlow','pdOilTemp'],oilLow:['pilotOilLowFlow','pdOilLow'],hose:['pilotHoseFlow','pdHose'],gearTemp:['pilotGearTempFlow','pdGearTemp'],hoistBrake:['pilotHoistBrakeFlow','pdHoistBrake'],jibBrake:['pilotJibBrakeFlow','pdJibBrake'],slewBrake:['pilotSlewBrakeFlow','pdSlewBrake'],hoistPulse:['pilotHoistPulseFlow','pdHoistPulse'],jibPulse:['pilotJibPulseFlow','pdJibPulse'],loadPin:['pilotLoadPinFlow','pdLoadPin']};
   const on=keys.filter(active);
@@ -1343,7 +1592,7 @@ updateSafetyUi();
  function render(){renderSafety();renderPilot()}
  const prior=window.updateSafetyUi;
  if(typeof prior==='function'&&!window.__v16Wrapped){window.updateSafetyUi=function(){prior();render()};window.__v16Wrapped=true}
- document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardPowerRequest,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
+ document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
  setInterval(render,100);setTimeout(render,300);render();
 })();
 
@@ -1442,10 +1691,13 @@ updateSafetyUi();
  const board=$('nmfDraftingBoard'); if(!board)return;
  const tabs=[...board.querySelectorAll('[data-dbtab]')];
  function show(which){
-  ['control','safety','power'].forEach(k=>{const el=$('db'+k[0].toUpperCase()+k.slice(1));if(el){el.classList.toggle('hidden',k!==which);el.style.display=k===which?'block':'none';el.style.visibility=k===which?'visible':'hidden';el.style.opacity=k===which?'1':'0';}});
+  const isHardTab=String(which||'').startsWith('hard');
+  ['control','safety','power'].forEach(k=>{const el=$('db'+k[0].toUpperCase()+k.slice(1));if(el){const on=k===which;el.classList.toggle('hidden',!on);el.style.display=on?'block':'none';el.style.visibility=on?'visible':'hidden';el.style.opacity=on?'1':'0';}});
   const oc=$('dbOemControl'); if(oc){oc.classList.toggle('hidden',which!=='control');oc.style.display=which==='control'?'block':'none';}
+  const hs=$('dbHardSheets'); if(hs){hs.classList.toggle('hidden',!isHardTab);hs.style.display=isHardTab?'block':'none';hs.style.visibility=isHardTab?'visible':'hidden';hs.style.opacity=isHardTab?'1':'0';}
   const legacy=$('dbControl'); if(legacy)legacy.classList.add('hidden');
   tabs.forEach(b=>b.classList.toggle('selected',b.dataset.dbtab===which));
+  if(isHardTab&&typeof window.__nmfShowHardSheetGroup==='function'){window.__nmfShowHardSheetGroup(which);}
   if(which==='power'){const c=$('dbOemMotorCanvas'),im=$('dbOemMotorImage'),ov=$('dbMotorFlowOverlay');[c,im,ov].forEach(e=>{if(e){e.style.display='block';e.style.visibility='visible';e.style.opacity='1';}});}
  }
  tabs.forEach(b=>b.addEventListener('click',e=>{e.stopImmediatePropagation();show(b.dataset.dbtab);},{capture:true}));
@@ -1454,6 +1706,11 @@ updateSafetyUi();
  // The motor flow state engine remains tied to the simulator's actual start/stop and safety state.
  const extra=['dbMotorSupplyL1','dbMotorSupplyL2','dbMotorSupplyL3'];
  function syncSupply(){
+  const hardPowerOff=opMode==='hard'&&!safetyModel?.powerRequested;
+  if(hardPowerOff){
+   extra.forEach(id=>{const el=$(id);if(el){el.classList.remove('live','blocked','dead');}});
+   return;
+  }
   const st=(typeof S!=='undefined'?S:(window.S||{}));let safe=true;try{safe=typeof safetyCanStart==='function'?!!safetyCanStart():true}catch(e){}
   const active=!!(st.power&&!st.es&&safe);
   extra.forEach(id=>{const el=$(id);if(el){el.classList.toggle('live',active);el.classList.toggle('blocked',!!(st.es||!safe));}});
@@ -1485,11 +1742,12 @@ updateSafetyUi();
  }
   function motorRender(){
   const {st,safe}=safeState();
-  const powered=!!st.power, starting=powered&&!st.es&&safe&&Number(st.start)>0, running=powered&&!st.es&&safe&&!starting;
+  const hardPowerOff=opMode==='hard'&&!safetyModel?.powerRequested;
+  const powered=!hardPowerOff&&!!st.power, starting=powered&&!st.es&&safe&&Number(st.start)>0, running=powered&&!st.es&&safe&&!starting;
   const inhibited=!!st.es||!safe;
   const main=powered&&safe&&!st.es;
-  // Incoming 440 V / 60 Hz supply (L1, L2, L3) is always energized up to the line side (1, 3, 5) of 1K5.7 and 1K5.8.
-  ['dbMotorBusL1','dbMotorBusL2','dbMotorBusL3','dbMotorSupplyL1','dbMotorSupplyL2','dbMotorSupplyL3','dbMotorDeltaFeed1','dbMotorDeltaFeed2','dbMotorDeltaFeed3'].forEach(id=>setLive(id,true,false));
+  // Incoming 440 V / 60 Hz supply (L1, L2, L3): in Hard Mode absent until Power Request is granted.
+  ['dbMotorBusL1','dbMotorBusL2','dbMotorBusL3','dbMotorSupplyL1','dbMotorSupplyL2','dbMotorSupplyL3','dbMotorDeltaFeed1','dbMotorDeltaFeed2','dbMotorDeltaFeed3'].forEach(id=>setLive(id,!hardPowerOff,false));
   // Downstream of 1K5.7 (motor U1/V1/W1) is energized only when main contactor 1K5.7 is closed.
   ['dbMotorOut1','dbMotorOut2','dbMotorOut3'].forEach(id=>setLive(id,main,false));
   // Downstream of delta contactor 1K5.8 is energized only in Delta Run stage.
@@ -1501,7 +1759,8 @@ updateSafetyUi();
   ['dbMotorDeltaBlade1','dbMotorDeltaBlade2','dbMotorDeltaBlade3'].forEach(id=>setBlade(id,running));
   const read=$('dbMotorReadout');
   if(read){
-   if(inhibited)read.textContent='START INHIBITED · 440 V L1/L2/L3 supply is live up to 1K5.7 and 1K5.8. Emergency-stop / safety permissive is open; all motor contactors remain OPEN.';
+   if(hardPowerOff)read.textContent='POWER REQUEST OFF · No 440 V main supply flow in Hard Mode. Click Power request to energize the incoming L1/L2/L3 supply.';
+   else if(inhibited)read.textContent='START INHIBITED · 440 V L1/L2/L3 supply is live up to 1K5.7 and 1K5.8. Emergency-stop / safety permissive is open; all motor contactors remain OPEN.';
    else if(starting)read.textContent='STAR START · Main contactor 1K5.7 CLOSED; star contactor 1K5.9 CLOSED; delta contactor 1K5.8 OPEN. Animation follows L1/L2/L3 supply, main contactor outputs and star-point branch.';
    else if(running)read.textContent='DELTA RUN · Main contactor 1K5.7 CLOSED; delta contactor 1K5.8 CLOSED; star contactor 1K5.9 OPEN. Animation follows L1/L2/L3 supply, main contactor outputs and delta branch.';
    else read.textContent='MOTOR STOPPED · 440 V L1/L2/L3 supply is live up to 1K5.7 and 1K5.8. Main contactor 1K5.7, delta 1K5.8 and star 1K5.9 are OPEN (no downstream motor flow).';
@@ -1535,15 +1794,16 @@ updateSafetyUi();
   const anyEstop=panel||ladder||board||deck||!!(typeof S!=='undefined'&&S.es);
   const mainChainOK=!panel&&!ladder&&!board&&!(typeof S!=='undefined'&&S.es&&fault!=='estop-deck');
   // The OEM Sheet 4 has two separate circuits: the three series NC E-stops, and the SR8/SR9 deck branch that energizes 1K4.1.
-  const supplyAvailable=true; // Upstream OEM 1L1/1L2 control supply is available while the training circuit is powered.
+  // In Hard Mode, supply flow is absent until Power Request is granted.
+  const supplyAvailable=opMode==='hard'?!!safetyModel.powerRequested:true;
   const deckCoilOn=supplyAvailable&&!deck;
   const deckAuxClosed=deckCoilOn;
   // S12/S22 are DOLD safety inputs fed by the three series NC E-stops. They are independent of the deck SR8/SR9 coil branch.
   const s12InputOK=mainChainOK;
   const s22InputOK=mainChainOK;
-  const resetComplete=!safetyModel.latched&&!safetyModel.relayLatched;
-  // DOLD release requires the S33 control feed, both safety input channels, and a completed reset.
-  const relayOn=s12InputOK&&s22InputOK&&deckAuxClosed&&resetComplete&&!anyEstop;
+  const resetComplete=opMode==='hard'?!anyEstop&&!safetyModel.relayLatched:(!safetyModel.latched&&!safetyModel.relayLatched);
+  // In Hard Mode, 1A4.1 activates whenever supply is available and no E-stop is active.
+  const relayOn=supplyAvailable&&s12InputOK&&s22InputOK&&deckAuxClosed&&resetComplete&&!anyEstop;
   const releaseContactsClosed=relayOn;
 
   // Main upper supply (1L1-1T3), lower return (1L2-1T3), DOLD 1A4.1 A1/A2 supply & jumpers, and Motor Full Protection 1A4.2 (A1/A2/T1/T2).
@@ -1582,7 +1842,7 @@ updateSafetyUi();
   setBlade('dbBladeBoard',!board,'M444 636 V680','M444 680 L462 640');
   setBlade('dbBladeDeck',!deck,'M1538 384 V428','M1538 428 L1556 388');
   setBlade('dbBladeDeckAux',deckAuxClosed,'M762 204 V248','M762 248 L744 208');
-  setBlade('dbBladeK57',motorStarted,'M1148 204 V248','M1148 248 L1130 208');
+  setBlade('dbBladeK57',supplyAvailable&&motorStarted,'M1148 204 V248','M1148 248 L1130 208');
   const halo=$('dbK41CoilHalo');if(halo)halo.classList.toggle('live',deckCoilOn);
 
   // Terminal LEDs represent live conductor state on Sheet 4.
@@ -1624,7 +1884,7 @@ updateSafetyUi();
    else read.textContent='SAFETY INPUTS HEALTHY · 1K4.1 deck branch energized and S33 feeder available. DOLD 1A4.1 is awaiting reset; release outputs remain open.';
   }
  }
- document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardPowerRequest,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
+ document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
  document.addEventListener('change',e=>{if(e.target.closest('[data-safety-fault]'))setTimeout(render,0)});
  setInterval(render,70);
  render();
@@ -1637,20 +1897,26 @@ const JL_COLS=[141,270,399,528,656,785,914,1043];
 function updateJibLimitOverlay(r,m,swl,lim){
  const overlay=document.getElementById('dbJibLimitFlowOverlay');
  if(!overlay)return;
+ const has24v=opMode==='hard'?!!safetyModel?.powerRequested:true;
+ const topRail=document.getElementById('dbJlTopRail'),bus=document.getElementById('dbJlBus');
+ if(topRail){topRail.classList.toggle('live',has24v);topRail.classList.remove('dead');}
+ if(bus){bus.classList.toggle('live',has24v);bus.classList.remove('dead');}
  const st=S.ww||wwStates(r,S.a);
  const vals=[st.WW0,st.WW1,st.WW2,st.WW3,0,st.WW5,st.WW6,st.WW7];
  for(let i=0;i<8;i++){
   const closed=vals[i]===1,x=JL_COLS[i];
+  const feed=document.getElementById('dbJlFeed'+i);
   const out=document.getElementById('dbJlOut'+i);
   const blade=document.getElementById('dbJlBlade'+i);
   const term=document.getElementById('dbJlTerm'+i);
-  if(out){out.classList.toggle('live',closed);out.classList.toggle('dead',!closed&&i!==4);}
+  if(feed){feed.classList.toggle('live',has24v);feed.classList.remove('dead');}
+  if(out){out.classList.toggle('live',has24v&&closed);out.classList.toggle('dead',has24v&&!closed&&i!==4);}
   if(blade){
    blade.classList.toggle('closed',closed);
    blade.classList.toggle('open',!closed);
    blade.setAttribute('d',closed?`M${x} 223 V234`:`M${x} 234 L${x-10} 222`);
   }
-  if(term){term.classList.toggle('live',closed);term.classList.toggle('dead',!closed&&i!==4);}
+  if(term){term.classList.toggle('live',has24v&&closed);term.classList.toggle('dead',has24v&&!closed&&i!==4);}
  }
  const setTxt=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
  setTxt('dbJlLiveEnvelope',`${r.toFixed(1)} m (${S.a.toFixed(1)}°) · ${m.toFixed(1)} t (SWL ${swl} t)`);

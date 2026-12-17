@@ -81,6 +81,7 @@ export function initSchematicPanzoom(): void {
     '#dbSafetyJibLimitPanel .db-oem-sheet-canvas',
     '#dbOemControl .db-oem-sheet-canvas',
     '#dbOemMotorCanvas',
+    '#dbHardSheetCanvas',
   ];
 
   selectors.forEach((sel) => {

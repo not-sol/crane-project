@@ -122,9 +122,9 @@
 .oem-live-readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px 10px}.oem-live-readout div{padding:7px 8px;background:#0a2a42;border:1px solid #214d68;border-radius:5px;color:#b7d3e2;font-size:11px}.oem-live-readout b{color:#67dcff}.oem-live-readout .good{color:#6cf0ac}.oem-live-readout .bad{color:#ffb35e}
 @media(min-width:1600px) and (min-height:900px){
  #homePage{height:calc(100vh - 82px);max-height:calc(100vh - 82px);overflow:hidden;box-sizing:border-box;padding:16px 24px 20px}
- #homePage .hero-grid{grid-template-columns:1.45fr .9fr;gap:18px;margin-bottom:16px;min-height:205px;max-height:205px}
+ #homePage .hero-grid{grid-template-columns:1.45fr .9fr;gap:18px;margin-bottom:28px;min-height:205px;max-height:220px}
  #homePage .hero-card{padding:22px 26px!important;overflow:hidden}
- #homePage .hero-card h2{font-size:34px!important}
+ #homePage .hero-card h2{font-size:34px!important;margin-bottom:18px!important}
  #homePage .hero-card p{font-size:15px;line-height:1.45;margin:8px 0}
  #homePage .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
  #homePage .menu-card{min-height:145px;height:145px;padding:20px 24px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
@@ -427,11 +427,123 @@
 #dbOemControlFlow,
 #dbSafetyFlowOverlay,
 #dbJibLimitFlowOverlay,
+#dbHardSheetOverlay,
 #dbMotorFlowOverlay {
   background: transparent !important;
   background-color: transparent !important;
   z-index: 2;
 }
+#dbHardSheetOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#dbHardSheetOverlay .db-es-flow {
+  fill: none;
+  stroke: #35ddff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 14 10;
+  opacity: 0.08;
+}
+#dbHardSheetOverlay .db-es-flow.live {
+  opacity: 0.92;
+  animation: exactFlowDash 0.85s linear infinite;
+}
+#dbHardSheetOverlay .db-es-flow.dead {
+  opacity: 0.12;
+  stroke: #ff5964;
+  stroke-dasharray: 4 6;
+  animation: none;
+}
+#dbHardSheetOverlay .db-es-contact-blade {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#dbHardSheetOverlay .db-es-contact-blade.closed {
+  stroke: #48e6a0;
+  filter: drop-shadow(0 0 5px #48e6a0);
+}
+#dbHardSheetOverlay .db-es-contact-blade.open {
+  stroke: #ff6975;
+  filter: drop-shadow(0 0 5px #ff6975);
+}
+#dbHardSheetOverlay .db-es-coil-halo {
+  fill: rgba(72, 230, 160, 0.08);
+  stroke: #7398aa;
+  stroke-width: 2;
+}
+#dbHardSheetOverlay .db-es-coil-halo.live {
+  fill: rgba(72, 230, 160, 0.28);
+  stroke: #48e6a0;
+  filter: drop-shadow(0 0 8px #48e6a0);
+}
+#dbHardSheetOverlay .db-es-terminal {
+  fill: #062744;
+  stroke: #bfefff;
+  stroke-width: 2;
+}
+#dbHardSheetOverlay .db-es-terminal.live {
+  fill: #48e6a0;
+  stroke: #eafff3;
+  filter: drop-shadow(0 0 5px #48e6a0);
+}
+#dbHardSheetOverlay .db-es-terminal.dead {
+  fill: #73313a;
+  stroke: #ff8d97;
+  filter: drop-shadow(0 0 4px #ff5964);
+}
+@keyframes hardLampPulse {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+#dbHardSheetOverlay .db-es-lamp-glow {
+  transition: opacity 0.2s ease;
+}
+#dbHardSheetOverlay .db-es-lamp-glow.live {
+  opacity: 1;
+  animation: hardLampPulse 1.8s ease-in-out infinite;
+}
+#dbHardSheetOverlay .db-es-lamp-glow.off {
+  opacity: 0;
+  animation: none;
+}
+#dbHardSheetOverlay .db-es-lamp-core {
+  fill: #fff7cf;
+  stroke: #ffd44d;
+  stroke-width: 2;
+}
+#dbHardSheetOverlay .db-es-lamp-rays {
+  fill: none;
+  stroke: #ffe57f;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+#dbHardSheetOverlay .db-es-horn-wave {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: opacity 0.12s ease;
+}
+#dbHardSheetOverlay .db-es-horn-wave.live {
+  opacity: 0.96;
+  filter: drop-shadow(0 0 6px #ffb84a);
+  animation: hardLampPulse 0.45s ease-in-out infinite;
+}
+#dbHardSheetOverlay .db-es-horn-wave.off {
+  opacity: 0;
+  animation: none;
+}
+.hard-card-ok { color: #48e6a0 !important; }
+.hard-card-warn { color: #ffb84a !important; }
+.hard-card-trip { color: #ff6975 !important; }
+.hard-card-idle { color: #9db8c8 !important; }
 #dbJibLimitFlowOverlay {
   position: absolute;
   inset: 0;

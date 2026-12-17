@@ -120,6 +120,216 @@
   display: none !important;
 }
 
+/* Hard Mode NMF DK II Left & Right Control Consoles (Sheet 61) */
+.hard-consoles-panel {
+  padding: 8px;
+}
+.hard-consoles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.hard-consoles-head h2 {
+  margin: 0;
+  font-size: 11px;
+}
+.hard-key-hint {
+  font: 10px/1.2 var(--font-mono);
+  color: #9dc5da;
+}
+.hard-key-hint kbd,
+.nmf-console kbd,
+.hard-util-row kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(8, 28, 46, 0.92);
+  border: 1px solid rgba(114, 180, 214, 0.45);
+  color: #e4f6ff;
+  font: 700 9px/1.15 var(--font-mono);
+}
+.hard-console-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.nmf-console {
+  background: linear-gradient(180deg, rgba(16, 36, 56, 0.96), rgba(9, 22, 36, 0.98));
+  border: 1px solid rgba(240, 185, 58, 0.42);
+  border-radius: 7px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.nmf-console__title {
+  font: 700 9.5px/1.2 var(--font-mono);
+  letter-spacing: 0.05em;
+  color: #ffd678;
+  text-align: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(240, 185, 58, 0.24);
+}
+.nmf-console__stick-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.nmf-console__stick-wrap svg {
+  width: 108px;
+  height: 108px;
+  display: block;
+}
+.nmf-console__stick-cap {
+  font: 9.5px/1.2 var(--font-mono);
+  color: #9fc7dc;
+  text-align: center;
+}
+.nmf-bypass-btn {
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: 5px;
+  border: 1px solid #48b9e6;
+  background: rgba(14, 58, 86, 0.9);
+  color: #e6f8ff;
+  font: 700 10px/1.2 var(--font-mono);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.nmf-bypass-btn.active {
+  background: #1786b8;
+  border-color: #6df0ff;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(53, 224, 255, 0.65);
+}
+.nmf-console__matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.nmf-ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 3px;
+  border-radius: 5px;
+  border: 1px solid rgba(112, 168, 200, 0.45);
+  background: rgba(13, 39, 62, 0.92);
+  color: #dff4ff;
+  font: 700 9.5px/1.15 var(--font-mono);
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.nmf-ctrl-btn:hover {
+  border-color: #5cd7ff;
+  background: rgba(20, 58, 88, 0.95);
+}
+.nmf-ctrl-btn.active {
+  background: rgba(24, 134, 96, 0.35);
+  border-color: #46e8a0;
+  color: #eafff5;
+  box-shadow: 0 0 8px rgba(70, 232, 160, 0.38);
+}
+.nmf-ctrl-btn--estop {
+  border-color: rgba(255, 92, 104, 0.72);
+  background: rgba(116, 22, 32, 0.85);
+  color: #ffe3e6;
+}
+.nmf-ctrl-btn--estop.active {
+  background: #d92d3a;
+  border-color: #ff9ca4;
+  box-shadow: 0 0 10px rgba(255, 76, 92, 0.7);
+}
+.nmf-ctrl-btn--blue.active {
+  background: rgba(22, 118, 186, 0.55);
+  border-color: #5ee2ff;
+  box-shadow: 0 0 8px rgba(94, 226, 255, 0.45);
+}
+.nmf-ctrl-btn--on.active {
+  background: rgba(24, 148, 92, 0.55);
+  border-color: #52f0a8;
+}
+.nmf-ctrl-btn--off {
+  border-color: rgba(224, 128, 72, 0.5);
+}
+.nmf-ctrl-btn--key {
+  border-style: dashed;
+}
+.nmf-lamp {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 5px;
+  border-radius: 5px;
+  background: rgba(6, 18, 30, 0.86);
+  border: 1px solid rgba(90, 132, 158, 0.32);
+  font: 700 9px/1.15 var(--font-mono);
+  color: #7ea3b8;
+  min-width: 0;
+}
+.nmf-lamp i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+  background: #23384a;
+  border: 1px solid rgba(154, 194, 218, 0.4);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.nmf-lamp.on {
+  color: #edf9ff;
+  border-color: rgba(140, 214, 245, 0.55);
+}
+.nmf-lamp--grn.on i {
+  background: #3df09e;
+  box-shadow: 0 0 8px #3df09e;
+}
+.nmf-lamp--amb.on i {
+  background: #ffc84a;
+  box-shadow: 0 0 8px #ffc84a;
+}
+.nmf-lamp--red.on i {
+  background: #ff5464;
+  box-shadow: 0 0 8px #ff5464;
+}
+.nmf-spare-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px dashed rgba(104, 144, 168, 0.28);
+  color: rgba(132, 168, 190, 0.45);
+  font: 700 9px/1 var(--font-mono);
+}
+.hard-util-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 5px;
+  margin-top: 7px;
+}
+.hard-util-row button,
+.hard-util-row select {
+  padding: 5px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(112, 168, 200, 0.42);
+  background: rgba(11, 34, 54, 0.92);
+  color: #dff4ff;
+  font: 700 10px/1.2 var(--font-mono);
+  cursor: pointer;
+}
+
 #operationPage > aside {
   grid-area: controls;
   display: flex;

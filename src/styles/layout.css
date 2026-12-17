@@ -22,19 +22,20 @@
 
 .brand-mark {
   flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line-strong);
-  background: linear-gradient(145deg, rgba(53, 224, 255, 0.2), rgba(8, 28, 44, 0.9));
-  color: var(--cy);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.brand-logo-img {
+  display: block;
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(76, 201, 255, 0.28));
 }
 
 .app-header h1 {
@@ -231,10 +232,68 @@ main#operationPage[hidden] {
   text-transform: uppercase;
 }
 
+.intro-hero-layout {
+  display: grid;
+  gap: 16px;
+}
+
+.intro-vessel-card {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(14, 34, 52, 0.94), rgba(7, 17, 29, 0.96));
+  box-shadow: var(--shadow-md);
+}
+
+.intro-vessel-img {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.intro-vessel-card figcaption {
+  padding: 10px 18px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+}
+
+.intro-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.intro-card p {
+  margin: 6px 0 0;
+}
+
+.intro-spec-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  display: grid;
+  gap: 8px;
+}
+
+.intro-spec-list strong {
+  color: #f0f9ff;
+}
+
+@media (max-width: 720px) {
+  .intro-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .hero-title {
   font-size: clamp(26px, 3vw, 34px);
-  margin: 8px 0 10px;
-  line-height: 1.1;
+  margin: 8px 0 18px;
+  line-height: 1.12;
   letter-spacing: -0.01em;
   color: #ffffff;
   text-transform: none;
@@ -251,7 +310,7 @@ main#operationPage[hidden] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
-  margin-top: 18px;
+  margin-top: 28px;
 }
 
 .menu-card {

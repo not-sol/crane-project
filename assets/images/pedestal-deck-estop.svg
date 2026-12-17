@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a2033"/><stop offset="100%" stop-color="#05121f"/></linearGradient>
+    <radialGradient id="redBtn2" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#ff6b77"/><stop offset="65%" stop-color="#d91e2b"/><stop offset="100%" stop-color="#870d16"/></radialGradient>
+  </defs>
+  <rect width="480" height="280" rx="10" fill="url(#bg)"/>
+  <text x="20" y="28" fill="#ff6975" font-family="monospace" font-size="12" font-weight="700" letter-spacing="1.1">DECK / FOUNDATION E-STOP BUTTON · SR8–SR9</text>
+  <!-- Ship deck & pedestal base -->
+  <rect x="20" y="222" width="440" height="34" rx="4" fill="#2a3d4c" stroke="#5c7e96" stroke-width="2"/>
+  <rect x="64" y="62" width="120" height="160" fill="#c9b46b" stroke="#7d6e3a" stroke-width="2.5"/>
+  <rect x="52" y="206" width="144" height="18" rx="3" fill="#8b9aa6" stroke="#475866" stroke-width="2"/>
+  <text x="124" y="142" text-anchor="middle" fill="#1c252c" font-family="sans-serif" font-size="13" font-weight="800">PEDESTAL</text>
+  <text x="124" y="158" text-anchor="middle" fill="#2c3942" font-family="sans-serif" font-size="10.5" font-weight="600">FOUNDATION</text>
+  <!-- Conduit & Deck E-Stop box -->
+  <path d="M184 140 H232" stroke="#7c9db3" stroke-width="6"/>
+  <rect x="232" y="76" width="118" height="130" rx="12" fill="#f0c419" stroke="#7d6106" stroke-width="3"/>
+  <rect x="242" y="86" width="98" height="22" rx="4" fill="#1b1f24"/>
+  <text x="291" y="101" text-anchor="middle" fill="#ffd84d" font-family="sans-serif" font-size="10.5" font-weight="800">DECK E-STOP</text>
+  <circle cx="291" cy="154" r="34" fill="#181c20"/>
+  <circle cx="291" cy="154" r="28" fill="url(#redBtn2)" stroke="#ff99a1" stroke-width="2"/>
+  <text x="291" y="158" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="10" font-weight="800">STOP</text>
+  <!-- Labels -->
+  <text x="366" y="116" fill="#e6f7ff" font-family="sans-serif" font-size="12" font-weight="700">Immediate</text>
+  <text x="366" y="132" fill="#e6f7ff" font-family="sans-serif" font-size="12" font-weight="700">Crane Stop</text>
+  <text x="366" y="154" fill="#9bc2d6" font-family="sans-serif" font-size="11">Via Slip Ring</text>
+  <text x="366" y="170" fill="#9bc2d6" font-family="monospace" font-size="11">SR8 / SR9 → 1K4.1</text>
+  <text x="366" y="188" fill="#ff8d97" font-family="monospace" font-size="10.5">Sheet 4 Safety</text>
+</svg>

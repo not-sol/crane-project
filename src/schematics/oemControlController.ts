@@ -157,6 +157,7 @@ declare global {
       es?: boolean;
       start?: number;
       hs?: boolean;
+      fastBypass?: boolean;
       block?: string | null;
       c?: { m?: number } | null;
     };
@@ -296,19 +297,25 @@ export function initOemControlSheets(): void {
     const limitInhibit = Boolean(
       state.block && String(state.block).toLowerCase().includes('limit')
     );
-    // When Crane Selector is ON (and no E-stop / active safety fault), 1K5.4 closes
-    // and all Control Circuit sheets (33, 34, 35) are operational.
+    // In Hard Mode, Power Available energizes 1K8.6 (Sheet 8) -> 1K5.4 (Sheet 5),
+    // closing all 1K5.4 Ready contacts across Hoist (33), Jib (34), and Slew (35).
+    // In Easy Mode, Crane Selector ON closes 1K5.4.
     const craneSelectorOn = Boolean(sm?.craneOn);
-    const ready = Boolean(craneSelectorOn && !state.es && !safetyFault && !stopped);
+    const ready = isHardMode
+      ? Boolean(sm?.powerRequested && !state.es && !safetyFault && !stopped)
+      : Boolean(craneSelectorOn && !state.es && !safetyFault && !stopped);
     const blocked = !ready;
 
     const spec = SHEET_GEOMETRY[activeSheet];
 
+    const hardPowerOff = isHardMode && !sm?.powerRequested;
+
     if (activeSheet === 'plc1a23') {
-      const busLive = Boolean(!state.es && !stopped);
-      setPathState('dbControlSupplyFlow', busLive, !busLive);
-      setPathState('dbControlReturnFlow', busLive, !busLive);
-      setPathState('dbControlNegDropFlow', busLive, !busLive);
+      const busLive = Boolean(!hardPowerOff && !state.es && !stopped);
+      const busBlocked = Boolean(!hardPowerOff && !busLive);
+      setPathState('dbControlSupplyFlow', busLive, busBlocked);
+      setPathState('dbControlReturnFlow', busLive, busBlocked);
+      setPathState('dbControlNegDropFlow', busLive, busBlocked);
       setPathState('dbControlReadyFlow', false, false);
       setPathState('dbControlPosDropFlow', false, false);
       ['dbControlLeverFlow', 'dbControlValveA', 'dbControlValveB', 'dbControlFast', 'dbControlLimitFlow'].forEach(
@@ -321,13 +328,17 @@ export function initOemControlSheets(): void {
       const slewCmd = motion === 'sl' || motion === 'sr';
       const cmdBlocked = !running || limitInhibit;
 
+      const brkActive = running && Boolean((state as { brakeActive?: boolean }).brakeActive);
       const chLive = [
-        hoistCmd && !cmdBlocked,
-        jibCmd && !cmdBlocked,
-        slewCmd && !cmdBlocked,
-        hoistCmd && !cmdBlocked,
-        jibCmd && !cmdBlocked,
-        hoistCmd && !cmdBlocked && (!state.c || (state.c.m ?? 0) <= 16),
+        brkActive && !cmdBlocked,
+        brkActive && !cmdBlocked,
+        brkActive && !cmdBlocked,
+        brkActive && !cmdBlocked,
+        brkActive && !cmdBlocked,
+        hoistCmd &&
+          !cmdBlocked &&
+          ((!state.c || (state.c.m ?? 0) <= 16) ||
+            (Boolean(state.fastBypass) && (!state.c || (state.c.m ?? 0) <= 35))),
         Boolean(sm?.powerRequested && busLive),
         running,
       ];
@@ -382,12 +393,13 @@ export function initOemControlSheets(): void {
       return;
     }
 
-    // Supply rails & drops
-    setPathState('dbControlSupplyFlow', ready, blocked);
-    setPathState('dbControlReturnFlow', ready, blocked);
-    setPathState('dbControlReadyFlow', ready, blocked);
-    setPathState('dbControlPosDropFlow', ready, blocked);
-    setPathState('dbControlNegDropFlow', ready, blocked);
+    // Supply rails & drops (absent in Hard Mode until Power Request is granted)
+    const showBlocked = !hardPowerOff && blocked;
+    setPathState('dbControlSupplyFlow', ready, showBlocked);
+    setPathState('dbControlReturnFlow', ready, showBlocked);
+    setPathState('dbControlReadyFlow', ready, showBlocked);
+    setPathState('dbControlPosDropFlow', ready, showBlocked);
+    setPathState('dbControlNegDropFlow', ready, showBlocked);
 
     // 1K5.4 contact blade & terminals
     const readyCircle = $('dbControlReadyContactClosed');
@@ -424,6 +436,17 @@ export function initOemControlSheets(): void {
 
     const active = Boolean(direction);
     const cmdBlocked = blocked || limitInhibit;
+    const loadT = state.c?.m ?? 0;
+    const hardFastOn =
+      isHardMode &&
+      activeSheet === 'hoist' &&
+      !hardPowerOff &&
+      !cmdBlocked &&
+      (Boolean(state.hs) || Boolean(state.fastBypass)) &&
+      loadT < 35;
+    if (hardFastOn) {
+      setPathState('dbControlFast', true, false);
+    }
     if (active) {
       const outputA = direction === 'up' || direction === 'left';
       setPathState('dbControlLeverFlow', !cmdBlocked, cmdBlocked);
@@ -431,7 +454,8 @@ export function initOemControlSheets(): void {
       if (
         activeSheet === 'hoist' &&
         direction === 'up' &&
-        (motion === 'hf' || Boolean(state.hs))
+        (motion === 'hf' || Boolean(state.hs) || Boolean(state.fastBypass)) &&
+        (!isHardMode || loadT < 35)
       ) {
         setPathState('dbControlFast', !cmdBlocked, cmdBlocked);
       }
@@ -486,7 +510,7 @@ export function initOemControlSheets(): void {
     const target = e.target as HTMLElement | null;
     if (
       target?.closest(
-        '#craneSelector,#safetyReset,#safetyRestore,[data-safety-fault],#bPow,#bEs,#bRst,#hardCraneSelector,#hardSafetyReset,#hardSafetyRestore,#hardPowerRequest,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst,[data-op-mode-btn]'
+        '#craneSelector,#safetyReset,#safetyRestore,[data-safety-fault],#bPow,#bEs,#bRst,#hardCraneSelector,#hardSafetyReset,#hardSafetyRestore,[data-hard-safety-fault],#hardPow,#hardMotorOff,#hardStartPermBtn,#hardFastBypass,#hardHs,#hardMode,#hardStowJib,#hardEs,#hardRst,[data-op-mode-btn]'
       )
     ) {
       setTimeout(refresh, 0);

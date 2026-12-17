@@ -9,10 +9,12 @@ import { simulatorStore } from './store/simulatorStore';
 import { initModernThreeBridge } from './simulator/crane3d';
 import { initMaintenanceModule } from './modules/maintenance';
 import { initTroubleshootingModule } from './modules/troubleshooting';
+import { initAssessmentModule } from './modules/assessment';
 import { initSimulatorEngine } from './simulator/simulatorEngine';
 import { initSchematicPanzoom } from './schematics/panzoomController';
 import { initSchematicTooltips } from './schematics/schematicTooltips';
 import { initOemControlSheets } from './schematics/oemControlController';
+import { initHardModeSchematics } from './schematics/hardModeSchematics';
 
 function bootstrap(): void {
   // 1. Register modern Three.js ESM + OrbitControls + GLTFLoader bridge
@@ -21,6 +23,7 @@ function bootstrap(): void {
   // 2. Initialize learning modules
   initMaintenanceModule();
   initTroubleshootingModule();
+  initAssessmentModule();
 
   // 3. Initialize core 3D crane simulator, navigation, parts explorer,
   //    drafting board, live schematics, and OEM safety/relay engines
@@ -30,6 +33,7 @@ function bootstrap(): void {
   //    zoom/pan controls, and @floating-ui/dom IEC component popovers
   const bindInteractiveSchematics = (): void => {
     initOemControlSheets();
+    initHardModeSchematics();
     initSchematicPanzoom();
     initSchematicTooltips();
   };
