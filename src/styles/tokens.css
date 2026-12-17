@@ -1,0 +1,65 @@
+/* ==========================================================================
+   NMF DKII Marine Crane ETO Simulator — Design Tokens
+   Industrial Marine Control-Room Aesthetic (Dark Navy / Slate + Cyan Accent)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg: #050b14;
+  --bg-elevated: #081322;
+  --surface: rgba(10, 22, 36, 0.86);
+  --surface-solid: #0a1726;
+  --surface-raised: #0f2236;
+  --surface-inset: #040c16;
+  --panel: var(--surface);
+
+  /* Borders & Hairlines */
+  --line: rgba(53, 224, 255, 0.22);
+  --line-subtle: rgba(127, 157, 176, 0.18);
+  --line-strong: rgba(53, 224, 255, 0.45);
+
+  /* Typography Ink */
+  --ink: #e8f5fa;
+  --ink-secondary: #b5cddb;
+  --dim: #83a2b5;
+
+  /* Single Primary Accent + Semantic Status Colors */
+  --cy: #35e0ff;
+  --blu: #35e0ff;
+  --cy-soft: rgba(53, 224, 255, 0.14);
+  --grn: #3ee38a;
+  --grn-soft: rgba(62, 227, 138, 0.16);
+  --amb: #ffb84a;
+  --amb-soft: rgba(255, 184, 74, 0.16);
+  --red: #ff4d5a;
+  --red-soft: rgba(255, 77, 90, 0.18);
+
+  /* Typography Families */
+  --font-display: "Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Radii Scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Shadows (hue-tinted to marine navy) */
+  --shadow-sm: 0 4px 12px rgba(2, 10, 22, 0.35);
+  --shadow-md: 0 10px 28px rgba(2, 10, 22, 0.5);
+  --shadow-lg: 0 18px 48px rgba(2, 10, 22, 0.68);
+  --glow-cy: 0 0 14px rgba(53, 224, 255, 0.28);
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-overlay: 10;
+  --z-nav: 30;
+  --z-drawer: 1000;
+  --z-skip: 2000;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+}

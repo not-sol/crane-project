@@ -1,0 +1,424 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2105 1488" width="2105" height="1488">
+  <defs>
+    <style>
+      .bg { fill: #06243d; }
+      .frame-outer { fill: none; stroke: #cce6f5; stroke-width: 2.2; }
+      .frame-inner { fill: none; stroke: #cce6f5; stroke-width: 1.6; }
+      .wire { fill: none; stroke: #d8effb; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+      .box { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .thin { fill: none; stroke: #9fc6dc; stroke-width: 1.2; }
+      .dot { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .t-grid { font-family: "Courier New", Consolas, monospace; font-size: 19px; fill: #d4ecf8; text-anchor: middle; }
+      .t-mono { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e6f5fc; }
+      .t-sm { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; }
+      .t-xs { font-family: "Courier New", Consolas, monospace; font-size: 14px; fill: #cde7f5; }
+      .t-dev { font-family: "Courier New", Consolas, monospace; font-size: 27px; font-weight: 700; fill: #f0f9ff; }
+      .t-plc { font-family: "Courier New", Consolas, monospace; font-size: 19px; fill: #e2f3fb; text-anchor: middle; }
+      .t-plc-bold { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 600; fill: #f0f9ff; text-anchor: middle; }
+      .t-card-title { font-family: Arial, Helvetica, sans-serif; font-size: 23px; font-weight: 700; fill: #f0f9ff; letter-spacing: 0.6px; }
+      .t-card-sub { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 600; fill: #cde7f5; letter-spacing: 0.4px; }
+      .t-tb-lg { font-family: Arial, Helvetica, sans-serif; font-size: 38px; font-weight: 700; fill: #f0f9ff; letter-spacing: 6px; text-anchor: middle; }
+      .t-tb-md { font-family: "Courier New", Consolas, monospace; font-size: 23px; fill: #e6f5fc; }
+      .t-tb-sm { font-family: "Courier New", Consolas, monospace; font-size: 17px; fill: #cde7f5; }
+      .t-tb-hd { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #f0f9ff; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Crisp white CAD sheet background -->
+  <rect class="bg" x="0" y="0" width="2105" height="1488"/>
+
+  <!-- Outer & inner DIN drawing border -->
+  <rect class="frame-outer" x="26" y="24" width="2053" height="1440"/>
+  <rect class="frame-inner" x="54" y="54" width="1997" height="1380"/>
+
+  <!-- Top & bottom zone dividers (1..8) -->
+  <g class="thin">
+    <line x1="303" y1="24" x2="303" y2="54"/><line x1="303" y1="1434" x2="303" y2="1464"/>
+    <line x1="553" y1="24" x2="553" y2="54"/><line x1="553" y1="1434" x2="553" y2="1464"/>
+    <line x1="803" y1="24" x2="803" y2="54"/><line x1="803" y1="1434" x2="803" y2="1464"/>
+    <line x1="1052" y1="24" x2="1052" y2="54"/><line x1="1052" y1="1434" x2="1052" y2="1464"/>
+    <line x1="1302" y1="24" x2="1302" y2="54"/><line x1="1302" y1="1434" x2="1302" y2="1464"/>
+    <line x1="1552" y1="24" x2="1552" y2="54"/><line x1="1552" y1="1434" x2="1552" y2="1464"/>
+    <line x1="1801" y1="24" x2="1801" y2="54"/><line x1="1801" y1="1434" x2="1801" y2="1464"/>
+  </g>
+  <g class="t-grid">
+    <text x="178" y="45">1</text><text x="178" y="1456">1</text>
+    <text x="428" y="45">2</text><text x="428" y="1456">2</text>
+    <text x="678" y="45">3</text><text x="678" y="1456">3</text>
+    <text x="927" y="45">4</text><text x="927" y="1456">4</text>
+    <text x="1177" y="45">5</text><text x="1177" y="1456">5</text>
+    <text x="1427" y="45">6</text><text x="1427" y="1456">6</text>
+    <text x="1676" y="45">7</text><text x="1676" y="1456">7</text>
+    <text x="1926" y="45">8</text><text x="1926" y="1456">8</text>
+  </g>
+
+  <!-- Left & right zone dividers (A..F) -->
+  <g class="thin">
+    <line x1="26" y1="284" x2="54" y2="284"/><line x1="2051" y1="284" x2="2079" y2="284"/>
+    <line x1="26" y1="514" x2="54" y2="514"/><line x1="2051" y1="514" x2="2079" y2="514"/>
+    <line x1="26" y1="744" x2="54" y2="744"/><line x1="2051" y1="744" x2="2079" y2="744"/>
+    <line x1="26" y1="974" x2="54" y2="974"/><line x1="2051" y1="974" x2="2079" y2="974"/>
+    <line x1="26" y1="1204" x2="54" y2="1204"/><line x1="2051" y1="1204" x2="2079" y2="1204"/>
+  </g>
+  <g class="t-grid">
+    <text x="40" y="176">A</text><text x="2065" y="176">A</text>
+    <text x="40" y="406">B</text><text x="2065" y="406">B</text>
+    <text x="40" y="636">C</text><text x="2065" y="636">C</text>
+    <text x="40" y="866">D</text><text x="2065" y="866">D</text>
+    <text x="40" y="1096">E</text><text x="2065" y="1096">E</text>
+    <text x="40" y="1326">F</text><text x="2065" y="1326">F</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- TOP SUPPLY RAILS (+ 1A3.1 24 VDC & - 1A3.1)                           -->
+  <!-- ===================================================================== -->
+  <text x="108" y="95" class="t-sm">35.8A &gt;</text>
+  <text x="180" y="88" class="t-sm">+ 1A3.1  24 VDC</text>
+  <text x="108" y="131" class="t-sm">35.8A &gt;</text>
+  <text x="180" y="123" class="t-sm">- 1A3.1</text>
+
+  <!-- +24 VDC top bus feeding 1Q2.1, 1Q2.2, 1Q2.3 and terminal 76 -->
+  <path class="wire" d="M170 89 H713 V245"/>
+  <path class="wire" d="M416 89 V245"/>
+  <path class="wire" d="M562 89 V245"/>
+  <!-- Diagonal tap ticks on +24 VDC bus -->
+  <path class="wire" d="M416 99 L426 89 M562 99 L572 89"/>
+
+  <!-- - 1A3.1 bus down to terminal 75 -->
+  <path class="wire" d="M170 125 H248 V162 H108 V520"/>
+  <!-- 76 branch down from +24 VDC -->
+  <path class="wire" d="M144 520 V460 H108"/>
+
+  <!-- ===================================================================== -->
+  <!-- 1S36.1 ALARM STOP PUSHBUTTON (terminals 13-14 -> 68 & 51)             -->
+  <!-- ===================================================================== -->
+  <path class="wire" d="M302 520 V196 H196 V245"/>
+  <path class="wire" d="M196 286 V520"/>
+  <!-- Pushbutton NO contact symbol 1S36.1 -->
+  <path class="wire" d="M196 286 L181 248"/>
+  <path class="thin" stroke-dasharray="5 4" d="M188 267 H168"/>
+  <path class="wire" d="M168 256 V278 M168 267 H160"/>
+  <text x="144" y="265" class="t-dev" transform="rotate(-90 144 265)" text-anchor="middle">1S36.1</text>
+  <text x="204" y="238" class="t-sm">13</text>
+  <text x="204" y="294" class="t-sm">14</text>
+  <text x="186" y="498" class="t-sm" transform="rotate(-90 186 498)">ALARM STOP</text>
+
+  <!-- ===================================================================== -->
+  <!-- THERMAL / COOLER FAULT CONTACTS: 1Q2.1, 1Q2.2, 1Q2.3                  -->
+  <!-- ===================================================================== -->
+  <!-- 1Q2.1 (Oil cooler 1 failure -> terminal 52, x=416) -->
+  <path class="wire" d="M416 282 V520"/>
+  <path class="wire" d="M416 282 L428 245"/>
+  <text x="322" y="270" class="t-dev">1Q2.1</text>
+  <text x="362" y="294" class="t-sm">2.2B</text>
+  <text x="425" y="238" class="t-sm">21</text>
+  <text x="425" y="294" class="t-sm">22</text>
+  <text x="404" y="498" class="t-sm" transform="rotate(-90 404 498)">OIL COOLER 1 FAILURE</text>
+
+  <!-- 1Q2.2 (Oil cooler 2 failure -> terminal 53, x=562) -->
+  <path class="wire" d="M562 282 V520"/>
+  <path class="wire" d="M562 282 L574 245"/>
+  <text x="470" y="270" class="t-dev">1Q2.2</text>
+  <text x="508" y="294" class="t-sm">2.3B</text>
+  <text x="571" y="238" class="t-sm">21</text>
+  <text x="571" y="294" class="t-sm">22</text>
+  <text x="550" y="498" class="t-sm" transform="rotate(-90 550 498)">OIL COOLER 2 FAILURE</text>
+
+  <!-- 1Q2.3 (Gear oil cooler failure -> terminal 54, x=713) -->
+  <path class="wire" d="M713 282 V520"/>
+  <path class="wire" d="M713 282 L725 245"/>
+  <text x="618" y="270" class="t-dev">1Q2.3</text>
+  <text x="640" y="294" class="t-sm">2.5B</text>
+  <text x="722" y="238" class="t-sm">21</text>
+  <text x="722" y="294" class="t-sm">22</text>
+  <text x="701" y="498" class="t-sm" transform="rotate(-90 701 498)">GEAR OIL COOLER FAILURE</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP ROW PLC 1A25.1 DIGITAL OUTPUT BLOCKS (terminals 55..59)           -->
+  <!-- ===================================================================== -->
+  <g id="topPlcBlocks">
+    <!-- Outer container for 5 PLC output blocks -->
+    <rect class="box" x="838" y="304" width="1162" height="128"/>
+    <line class="wire" x1="838" y1="340" x2="2000" y2="340"/>
+    <line class="wire" x1="838" y1="396" x2="2000" y2="396"/>
+    <!-- Vertical dividers -->
+    <line class="wire" x1="1070" y1="304" x2="1070" y2="432"/>
+    <line class="wire" x1="1302" y1="304" x2="1302" y2="432"/>
+    <line class="wire" x1="1534" y1="304" x2="1534" y2="432"/>
+    <line class="wire" x1="1766" y1="304" x2="1766" y2="432"/>
+
+    <!-- Block 1: E-Motor (Q1.1.2.0.4 -> x=956, term 55) -->
+    <text x="954" y="284" class="t-plc">1A25.1</text>
+    <text x="954" y="329" class="t-plc-bold">Digital Output</text>
+    <text x="954" y="366" class="t-plc-bold">Electric Motor</text>
+    <text x="954" y="388" class="t-xs" text-anchor="middle">Fault / Overload</text>
+    <text x="860" y="421" class="t-sm">25.3C</text>
+    <text x="964" y="412" class="t-sm">Q1.1.2.0.4</text>
+    <circle class="dot" cx="956" cy="414" r="6"/>
+    <path class="wire" d="M956 420 V520"/>
+    <text x="964" y="451" class="t-sm">.4</text>
+
+    <!-- Block 2: Oil Temp 85°C (Q1.1.2.0.5 -> x=1188, term 56) -->
+    <text x="1186" y="284" class="t-plc">1A25.1</text>
+    <text x="1186" y="329" class="t-plc-bold">Digital Output</text>
+    <text x="1186" y="366" class="t-plc-bold">Oil Temp. 85°C</text>
+    <text x="1186" y="388" class="t-xs" text-anchor="middle">High Hydraulic Oil Temp.</text>
+    <text x="1092" y="421" class="t-sm">25.3C</text>
+    <text x="1196" y="412" class="t-sm">Q1.1.2.0.5</text>
+    <circle class="dot" cx="1188" cy="414" r="6"/>
+    <path class="wire" d="M1188 420 V520"/>
+    <text x="1196" y="451" class="t-sm">.5</text>
+
+    <!-- Block 3: Oil Level Too Low (Q1.1.2.0.6 -> x=1418, term 57) -->
+    <text x="1418" y="284" class="t-plc">1A25.1</text>
+    <text x="1418" y="329" class="t-plc-bold">Digital Output</text>
+    <text x="1418" y="366" class="t-plc-bold">Oil Level Too Low</text>
+    <text x="1418" y="388" class="t-xs" text-anchor="middle">Low Tank Level Switch</text>
+    <text x="1324" y="421" class="t-sm">25.3C</text>
+    <text x="1426" y="412" class="t-sm">Q1.1.2.0.6</text>
+    <circle class="dot" cx="1418" cy="414" r="6"/>
+    <path class="wire" d="M1418 420 V520"/>
+    <text x="1426" y="451" class="t-sm">.6</text>
+
+    <!-- Block 4: Hydr. Hose Rupture (Q1.1.2.0.7 -> x=1641, term 58) -->
+    <text x="1650" y="284" class="t-plc">1A25.1</text>
+    <text x="1650" y="329" class="t-plc-bold">Digital Output</text>
+    <text x="1650" y="366" class="t-plc-bold">Hydr. Hose Damage</text>
+    <text x="1650" y="388" class="t-xs" text-anchor="middle">Hose Rupture Sensor</text>
+    <text x="1556" y="421" class="t-sm">25.3C</text>
+    <text x="1650" y="412" class="t-sm">Q1.1.2.0.7</text>
+    <circle class="dot" cx="1641" cy="414" r="6"/>
+    <path class="wire" d="M1641 420 V520"/>
+    <text x="1650" y="451" class="t-sm">.7</text>
+
+    <!-- Block 5: Gear Oil Temp (Q1.1.2.1.0 -> x=1885, term 59) -->
+    <text x="1882" y="284" class="t-plc">1A25.1</text>
+    <text x="1882" y="329" class="t-plc-bold">Digital Output</text>
+    <text x="1882" y="366" class="t-plc-bold">Gear Oil Temp.</text>
+    <text x="1882" y="388" class="t-xs" text-anchor="middle">Gearbox Over-Temp.</text>
+    <text x="1788" y="421" class="t-sm">25.3C</text>
+    <text x="1893" y="412" class="t-sm">Q1.1.2.1.0</text>
+    <circle class="dot" cx="1885" cy="414" r="6"/>
+    <path class="wire" d="M1885 420 V520"/>
+    <text x="1893" y="451" class="t-sm">.8</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN 1A36.1 INTERFERENCE PILOT PRINT CARD MODULE                      -->
+  <!-- ===================================================================== -->
+  <rect class="box" x="90" y="520" width="1918" height="200"/>
+
+  <!-- Top terminal labels -->
+  <g class="t-sm" text-anchor="middle">
+    <text x="108" y="556">75</text>
+    <text x="144" y="556">76</text>
+    <text x="196" y="556">68</text>
+    <text x="302" y="556">51</text>
+    <text x="416" y="556">52</text>
+    <text x="562" y="556">53</text>
+    <text x="713" y="556">54</text>
+    <text x="956" y="556">55</text>
+    <text x="1188" y="556">56</text>
+    <text x="1418" y="556">57</text>
+    <text x="1641" y="556">58</text>
+    <text x="1885" y="556">59</text>
+  </g>
+
+  <!-- Internal output relay contacts 69-70 and 73-74 -->
+  <g>
+    <path class="wire" d="M340 648 V592 H412 V612 M412 648 L398 612"/>
+    <text x="304" y="648" class="t-mono">69</text>
+    <text x="428" y="648" class="t-mono">70</text>
+
+    <path class="wire" d="M518 648 V592 H590 V612 M590 648 L576 612"/>
+    <text x="484" y="648" class="t-mono">73</text>
+    <text x="606" y="648" class="t-mono">74</text>
+  </g>
+
+  <!-- Card Title (100% English) -->
+  <text x="795" y="628" class="t-card-title">FAULT INDICATION CARD</text>
+  <text x="1110" y="628" class="t-card-sub">INTERFERENCE PILOT PRINT CARD · NMF No. 1810 PR 018</text>
+
+  <!-- Card designation & bottom terminal numbers -->
+  <text x="104" y="700" class="t-dev">1A36.1</text>
+  <g class="t-sm" text-anchor="middle">
+    <text x="250" y="702">60</text>
+    <text x="490" y="702">61</text>
+    <text x="730" y="702">62</text>
+    <text x="965" y="702">63</text>
+    <text x="1195" y="702">64</text>
+    <text x="1425" y="702">65</text>
+    <text x="1655" y="702">66</text>
+    <text x="1885" y="702">67</text>
+  </g>
+
+  <!-- Unused terminal stubs 66 & 67 -->
+  <path class="wire" d="M1655 720 V742 M1885 720 V742"/>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM ROW PLC 1A25.1 DIGITAL OUTPUT BLOCKS (terminals 60..65)        -->
+  <!-- ===================================================================== -->
+  <g id="bottomPlcBlocks">
+    <rect class="box" x="135" y="810" width="1405" height="128"/>
+    <line class="wire" x1="135" y1="846" x2="1540" y2="846"/>
+    <line class="wire" x1="135" y1="902" x2="1540" y2="902"/>
+    <!-- Vertical dividers -->
+    <line class="wire" x1="369" y1="810" x2="369" y2="938"/>
+    <line class="wire" x1="603" y1="810" x2="603" y2="938"/>
+    <line class="wire" x1="837" y1="810" x2="837" y2="938"/>
+    <line class="wire" x1="1071" y1="810" x2="1071" y2="938"/>
+    <line class="wire" x1="1305" y1="810" x2="1305" y2="938"/>
+
+    <!-- Block 6: Hoist Gear Brake (Q1.1.2.1.1 -> x=250, term 60) -->
+    <path class="wire" d="M250 720 V822"/>
+    <circle class="dot" cx="250" cy="828" r="6"/>
+    <text x="260" y="803" class="t-sm">.9</text>
+    <text x="155" y="833" class="t-sm">25.3C</text>
+    <text x="262" y="840" class="t-sm">Q1.1.2.1.1</text>
+    <text x="252" y="871" class="t-plc-bold">Hoist Gear Brake</text>
+    <text x="252" y="893" class="t-xs" text-anchor="middle">Brake Hoisting Gear</text>
+    <text x="252" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="252" y="966" class="t-plc">1A25.1</text>
+
+    <!-- Block 7: Jib Brake (Q1.1.2.1.2 -> x=490, term 61) -->
+    <path class="wire" d="M490 720 V822"/>
+    <circle class="dot" cx="490" cy="828" r="6"/>
+    <text x="500" y="803" class="t-sm">.10</text>
+    <text x="389" y="833" class="t-sm">25.3C</text>
+    <text x="500" y="840" class="t-sm">Q1.1.2.1.2</text>
+    <text x="486" y="871" class="t-plc-bold">Jib / Boom Brake</text>
+    <text x="486" y="893" class="t-xs" text-anchor="middle">Brake Jib</text>
+    <text x="486" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="486" y="966" class="t-plc">1A25.1</text>
+
+    <!-- Block 8: Slewing Gear Brake (Q1.1.2.1.3 -> x=730, term 62) -->
+    <path class="wire" d="M730 720 V822"/>
+    <circle class="dot" cx="730" cy="828" r="6"/>
+    <text x="740" y="803" class="t-sm">.11</text>
+    <text x="623" y="833" class="t-sm">25.3C</text>
+    <text x="740" y="840" class="t-sm">Q1.1.2.1.3</text>
+    <text x="720" y="871" class="t-plc-bold">Slewing Gear Brake</text>
+    <text x="720" y="893" class="t-xs" text-anchor="middle">Brake Turning Gear</text>
+    <text x="720" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="720" y="966" class="t-plc">1A25.1</text>
+
+    <!-- Block 9: Hoist Pulse Counter (Q1.1.2.1.4 -> x=965, term 63) -->
+    <path class="wire" d="M965 720 V822"/>
+    <circle class="dot" cx="965" cy="828" r="6"/>
+    <text x="975" y="803" class="t-sm">.12</text>
+    <text x="857" y="833" class="t-sm">25.3C</text>
+    <text x="975" y="840" class="t-sm">Q1.1.2.1.4</text>
+    <text x="954" y="871" class="t-plc-bold">Hoist Pulse Counter</text>
+    <text x="954" y="893" class="t-xs" text-anchor="middle">Hoist Gear Encoder</text>
+    <text x="954" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="954" y="966" class="t-plc">1A25.1</text>
+
+    <!-- Block 10: Jib Pulse Counter (Q1.1.2.1.5 -> x=1195, term 64) -->
+    <path class="wire" d="M1195 720 V822"/>
+    <circle class="dot" cx="1195" cy="828" r="6"/>
+    <text x="1205" y="803" class="t-sm">.13</text>
+    <text x="1091" y="833" class="t-sm">25.3C</text>
+    <text x="1205" y="840" class="t-sm">Q1.1.2.1.5</text>
+    <text x="1188" y="871" class="t-plc-bold">Jib Pulse Counter</text>
+    <text x="1188" y="893" class="t-xs" text-anchor="middle">Jib / Boom Encoder</text>
+    <text x="1188" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="1188" y="966" class="t-plc">1A25.1</text>
+
+    <!-- Block 11: Load Pin Failure (Q1.1.2.1.6 -> x=1425, term 65) -->
+    <path class="wire" d="M1425 720 V822"/>
+    <circle class="dot" cx="1425" cy="828" r="6"/>
+    <text x="1435" y="803" class="t-sm">.14</text>
+    <text x="1325" y="833" class="t-sm">25.3C</text>
+    <text x="1435" y="840" class="t-sm">Q1.1.2.1.6</text>
+    <text x="1422" y="871" class="t-plc-bold">Load Pin Failure</text>
+    <text x="1422" y="893" class="t-xs" text-anchor="middle">Load Sensing Bolt Fault</text>
+    <text x="1422" y="927" class="t-plc-bold">Digital Output</text>
+    <text x="1422" y="966" class="t-plc">1A25.1</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- CONTACT CROSS-REFERENCE TABLE (30.4B 69/70, 19.8B 73/74)              -->
+  <!-- ===================================================================== -->
+  <g>
+    <text x="942" y="1084" class="t-sm">30.4B</text>
+    <text x="1024" y="1074" class="t-sm">69</text>
+    <text x="1068" y="1084" class="t-sm">70</text>
+    <path class="wire" d="M1018 1080 H1060"/>
+
+    <text x="942" y="1116" class="t-sm">19.8B</text>
+    <text x="1008" y="1106" class="t-sm">73</text>
+    <text x="1062" y="1106" class="t-sm">74</text>
+    <path class="wire" d="M1016 1114 H1036 L1056 1104 M1056 1114 H1072"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- OEM TITLE BLOCK (100% ENGLISH)                                        -->
+  <!-- ===================================================================== -->
+  <g id="titleBlock">
+    <rect class="box" x="54" y="1326" width="1997" height="108"/>
+    <!-- Horizontal rows on left revision table -->
+    <line class="thin" x1="54" y1="1353" x2="538" y2="1353"/>
+    <line class="thin" x1="54" y1="1380" x2="538" y2="1380"/>
+    <line class="thin" x1="54" y1="1407" x2="538" y2="1407"/>
+    <!-- Vertical cols on left revision table -->
+    <line class="thin" x1="106" y1="1326" x2="106" y2="1434"/>
+    <line class="thin" x1="230" y1="1326" x2="230" y2="1434"/>
+    <line class="thin" x1="286" y1="1326" x2="286" y2="1434"/>
+    <line class="thin" x1="340" y1="1326" x2="340" y2="1434"/>
+    <line class="thin" x1="412" y1="1326" x2="412" y2="1434"/>
+    <line class="wire" x1="538" y1="1326" x2="538" y2="1434"/>
+
+    <!-- Revision labels (English) -->
+    <text x="62" y="1426" class="t-sm">Rev.</text>
+    <text x="118" y="1426" class="t-sm">Change</text>
+    <text x="236" y="1426" class="t-sm">Date</text>
+    <text x="292" y="1426" class="t-sm">Name</text>
+
+    <text x="348" y="1346" class="t-sm">Date</text>
+    <text x="420" y="1346" class="t-xs">19.05.05</text>
+    <text x="348" y="1373" class="t-sm">Drawn</text>
+    <text x="420" y="1373" class="t-xs">Riis</text>
+    <text x="348" y="1400" class="t-sm">Chkd.</text>
+    <text x="420" y="1400" class="t-xs">Schmidt</text>
+    <text x="348" y="1426" class="t-sm">Std.</text>
+
+    <!-- Drawing number & Origin/Replaces -->
+    <line class="thin" x1="538" y1="1407" x2="932" y2="1407"/>
+    <line class="thin" x1="734" y1="1407" x2="734" y2="1434"/>
+    <line class="wire" x1="932" y1="1326" x2="932" y2="1434"/>
+    <text x="552" y="1378" class="t-tb-md">824-0700-141 (4)</text>
+    <text x="546" y="1426" class="t-sm">Origin</text>
+    <text x="742" y="1426" class="t-sm">Replaces</text>
+
+    <!-- NMF Logo & Manufacturer -->
+    <line class="thin" x1="932" y1="1407" x2="1164" y2="1407"/>
+    <line class="wire" x1="1164" y1="1326" x2="1164" y2="1434"/>
+    <text x="1048" y="1364" class="t-tb-lg">N M F</text>
+    <text x="1048" y="1384" class="t-xs" text-anchor="middle">NEUENFELDER MASCHINENFABRIK</text>
+    <text x="1048" y="1400" class="t-xs" text-anchor="middle">Hamburg</text>
+    <text x="940" y="1426" class="t-sm">Replaced by</text>
+
+    <!-- Crane serial / drawing series -->
+    <line class="wire" x1="1500" y1="1326" x2="1500" y2="1434"/>
+    <text x="1176" y="1354" class="t-tb-sm">80228/230/232/234/236</text>
+    <text x="1176" y="1378" class="t-tb-sm">80238/240/242/244/246</text>
+    <text x="1176" y="1402" class="t-tb-sm">80248/250</text>
+
+    <!-- Document Title (English) -->
+    <line class="thin" x1="1500" y1="1380" x2="2051" y2="1380"/>
+    <line class="wire" x1="1858" y1="1326" x2="1858" y2="1380"/>
+    <line class="wire" x1="1946" y1="1380" x2="1946" y2="1434"/>
+    <text x="1679" y="1352" class="t-tb-hd">Electrical Schematic</text>
+    <text x="1679" y="1374" class="t-tb-hd">Wiring Diagram</text>
+
+    <!-- = / + designation -->
+    <line class="thin" x1="1858" y1="1353" x2="2051" y2="1353"/>
+    <text x="1868" y="1346" class="t-sm">=</text>
+    <text x="1868" y="1373" class="t-sm">+</text>
+
+    <!-- Sheet number (English) -->
+    <line class="thin" x1="1946" y1="1407" x2="2051" y2="1407"/>
+    <text x="1956" y="1400" class="t-sm">Sheet 36</text>
+    <text x="1956" y="1426" class="t-sm">of 62</text>
+  </g>
+</svg>

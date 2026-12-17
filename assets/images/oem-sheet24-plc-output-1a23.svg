@@ -1,0 +1,431 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2105 1488" width="2105" height="1488">
+  <defs>
+    <style>
+      .bg { fill: #06243d; }
+      .frame-outer { fill: none; stroke: #cce6f5; stroke-width: 2.2; }
+      .frame-inner { fill: none; stroke: #cce6f5; stroke-width: 1.6; }
+      .wire { fill: none; stroke: #d8effb; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+      .wire-dash { fill: none; stroke: #9bc4da; stroke-width: 1.4; stroke-dasharray: 7 5; }
+      .box { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .thin { fill: none; stroke: #9fc6dc; stroke-width: 1.2; }
+      .dot { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .t-grid { font-family: "Courier New", Consolas, monospace; font-size: 19px; fill: #d4ecf8; text-anchor: middle; }
+      .t-mono { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e6f5fc; }
+      .t-mono-c { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e6f5fc; text-anchor: middle; }
+      .t-sm { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; }
+      .t-sm-c { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; text-anchor: middle; }
+      .t-xs { font-family: "Courier New", Consolas, monospace; font-size: 14px; fill: #cde7f5; }
+      .t-xs-c { font-family: "Courier New", Consolas, monospace; font-size: 14px; fill: #cde7f5; text-anchor: middle; }
+      .t-dev { font-family: "Courier New", Consolas, monospace; font-size: 24px; font-weight: 700; fill: #f0f9ff; text-anchor: end; }
+      .t-plc { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; text-anchor: middle; }
+      .t-plc-bold { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 600; fill: #f0f9ff; text-anchor: middle; }
+      .t-plc-sub { font-family: Arial, Helvetica, sans-serif; font-size: 15px; fill: #cde7f5; text-anchor: middle; }
+      .t-tb-lg { font-family: Arial, Helvetica, sans-serif; font-size: 38px; font-weight: 700; fill: #f0f9ff; letter-spacing: 6px; text-anchor: middle; }
+      .t-tb-md { font-family: "Courier New", Consolas, monospace; font-size: 23px; fill: #e6f5fc; }
+      .t-tb-sm { font-family: "Courier New", Consolas, monospace; font-size: 17px; fill: #cde7f5; }
+      .t-tb-hd { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #f0f9ff; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Dark blueprint CAD sheet background -->
+  <rect class="bg" x="0" y="0" width="2105" height="1488"/>
+
+  <!-- Outer & inner DIN drawing border -->
+  <rect class="frame-outer" x="26" y="24" width="2053" height="1440"/>
+  <rect class="frame-inner" x="54" y="54" width="1997" height="1380"/>
+
+  <!-- Top & bottom zone dividers (1..8) -->
+  <g class="thin">
+    <line x1="303" y1="24" x2="303" y2="54"/><line x1="303" y1="1434" x2="303" y2="1464"/>
+    <line x1="553" y1="24" x2="553" y2="54"/><line x1="553" y1="1434" x2="553" y2="1464"/>
+    <line x1="803" y1="24" x2="803" y2="54"/><line x1="803" y1="1434" x2="803" y2="1464"/>
+    <line x1="1052" y1="24" x2="1052" y2="54"/><line x1="1052" y1="1434" x2="1052" y2="1464"/>
+    <line x1="1302" y1="24" x2="1302" y2="54"/><line x1="1302" y1="1434" x2="1302" y2="1464"/>
+    <line x1="1552" y1="24" x2="1552" y2="54"/><line x1="1552" y1="1434" x2="1552" y2="1464"/>
+    <line x1="1801" y1="24" x2="1801" y2="54"/><line x1="1801" y1="1434" x2="1801" y2="1464"/>
+  </g>
+  <g class="t-grid">
+    <text x="178" y="45">1</text><text x="178" y="1456">1</text>
+    <text x="428" y="45">2</text><text x="428" y="1456">2</text>
+    <text x="678" y="45">3</text><text x="678" y="1456">3</text>
+    <text x="927" y="45">4</text><text x="927" y="1456">4</text>
+    <text x="1177" y="45">5</text><text x="1177" y="1456">5</text>
+    <text x="1427" y="45">6</text><text x="1427" y="1456">6</text>
+    <text x="1676" y="45">7</text><text x="1676" y="1456">7</text>
+    <text x="1926" y="45">8</text><text x="1926" y="1456">8</text>
+  </g>
+
+  <!-- Left & right zone dividers (A..F) -->
+  <g class="thin">
+    <line x1="26" y1="284" x2="54" y2="284"/><line x1="2051" y1="284" x2="2079" y2="284"/>
+    <line x1="26" y1="514" x2="54" y2="514"/><line x1="2051" y1="514" x2="2079" y2="514"/>
+    <line x1="26" y1="744" x2="54" y2="744"/><line x1="2051" y1="744" x2="2079" y2="744"/>
+    <line x1="26" y1="974" x2="54" y2="974"/><line x1="2051" y1="974" x2="2079" y2="974"/>
+    <line x1="26" y1="1204" x2="54" y2="1204"/><line x1="2051" y1="1204" x2="2079" y2="1204"/>
+  </g>
+  <g class="t-grid">
+    <text x="40" y="176">A</text><text x="2065" y="176">A</text>
+    <text x="40" y="406">B</text><text x="2065" y="406">B</text>
+    <text x="40" y="636">C</text><text x="2065" y="636">C</text>
+    <text x="40" y="866">D</text><text x="2065" y="866">D</text>
+    <text x="40" y="1096">E</text><text x="2065" y="1096">E</text>
+    <text x="40" y="1326">F</text><text x="2065" y="1326">F</text>
+  </g>
+
+  <!-- NMF DIN Title Block -->
+  <g id="titleBlock">
+    <rect class="box" x="54" y="1324" width="1997" height="110"/>
+    <line class="thin" x1="108" y1="1324" x2="108" y2="1434"/>
+    <line class="thin" x1="230" y1="1324" x2="230" y2="1434"/>
+    <line class="thin" x1="286" y1="1324" x2="286" y2="1434"/>
+    <line class="thin" x1="336" y1="1324" x2="336" y2="1434"/>
+    <line class="thin" x1="406" y1="1324" x2="406" y2="1434"/>
+    <line class="thin" x1="530" y1="1324" x2="530" y2="1434"/>
+    <line class="thin" x1="918" y1="1324" x2="918" y2="1434"/>
+    <line class="thin" x1="1148" y1="1324" x2="1148" y2="1434"/>
+    <line class="thin" x1="1484" y1="1324" x2="1484" y2="1434"/>
+    <line class="thin" x1="1836" y1="1324" x2="1836" y2="1434"/>
+    <line class="thin" x1="54" y1="1352" x2="530" y2="1352"/>
+    <line class="thin" x1="54" y1="1380" x2="530" y2="1380"/>
+    <line class="thin" x1="54" y1="1407" x2="1484" y2="1407"/>
+    <line class="thin" x1="1484" y1="1380" x2="2051" y2="1380"/>
+    <line class="thin" x1="1836" y1="1352" x2="2051" y2="1352"/>
+    <line class="thin" x1="1926" y1="1380" x2="1926" y2="1434"/>
+    <line class="thin" x1="1926" y1="1407" x2="2051" y2="1407"/>
+    <line class="thin" x1="1626" y1="1380" x2="1626" y2="1434"/>
+
+    <text x="60" y="1427" class="t-sm">Zust.</text>
+    <text x="122" y="1427" class="t-sm">Änderung</text>
+    <text x="234" y="1427" class="t-sm">Datum</text>
+    <text x="290" y="1427" class="t-sm">Name</text>
+    <text x="342" y="1345" class="t-sm">Datum</text>
+    <text x="414" y="1345" class="t-xs">19.05.05</text>
+    <text x="342" y="1373" class="t-sm">Bearb.</text>
+    <text x="414" y="1373" class="t-xs">Riis</text>
+    <text x="342" y="1400" class="t-sm">Gepr.</text>
+    <text x="414" y="1400" class="t-xs">Schmidt</text>
+    <text x="342" y="1427" class="t-sm">Norm</text>
+
+    <text x="546" y="1382" class="t-tb-md">824-0700-141 (4)</text>
+    <text x="538" y="1427" class="t-sm">Urspr.</text>
+    <text x="734" y="1427" class="t-sm">Ers. f.</text>
+    <text x="926" y="1427" class="t-sm">Ers. d.</text>
+
+    <text x="1033" y="1364" class="t-tb-lg">N M F</text>
+    <text x="1033" y="1385" class="t-xs-c">NEUENFELDER MASCHINENFABRIK</text>
+    <text x="1033" y="1401" class="t-xs-c">Hamburg</text>
+
+    <text x="1158" y="1352" class="t-tb-sm">80228/230/232/234/236</text>
+    <text x="1158" y="1376" class="t-tb-sm">80238/240/242/244/246</text>
+    <text x="1158" y="1400" class="t-tb-sm">80248/250</text>
+
+    <text x="1660" y="1350" class="t-tb-hd">E-Schaltplan</text>
+    <text x="1660" y="1374" class="t-tb-hd">Wiring Diagram</text>
+    <text x="1844" y="1345" class="t-sm">=</text>
+    <text x="1844" y="1373" class="t-sm">+</text>
+    <text x="1934" y="1401" class="t-sm">Blatt  24</text>
+    <text x="1934" y="1427" class="t-sm">von 62Bl.</text>
+  </g>
+
+  <!-- Top Supply Rails (+ 1A3_1 24 VDC & - 1A3_1) -->
+  <text x="106" y="98" class="t-sm">23.8A &gt;</text>
+  <text x="182" y="86" class="t-sm">+ 1A3_1   24 VDC</text>
+  <line class="wire" x1="172" y1="92" x2="1910" y2="92"/>
+  <text x="1824" y="86" class="t-sm">+ 1A3_1</text>
+  <text x="1920" y="98" class="t-sm">25.1A</text>
+
+  <text x="106" y="134" class="t-sm">23.8A &gt;</text>
+  <text x="182" y="122" class="t-sm">- 1A3_1</text>
+  <line class="wire" x1="172" y1="128" x2="1910" y2="128"/>
+  <text x="1824" y="122" class="t-sm">- 1A3_1</text>
+  <text x="1920" y="134" class="t-sm">25.1A</text>
+
+  <!-- Common 0 V (-1A3_1) return bus routing to right margin and under coils 1K24.1..1K24.8 -->
+  <polyline class="wire" points="1812,128 1812,198 1988,198 1988,898 242,898"/>
+
+  <!-- PLC Output Module 1A23.1 (8 Digital Outputs: Q1.1.1.0.0 .. Q1.1.1.0.7) -->
+  <g id="plc1A23Module">
+    <rect class="box" x="128" y="324" width="1824" height="126"/>
+    <!-- Horizontal internal dividers -->
+    <line class="wire" x1="128" y1="358" x2="1952" y2="358"/>
+    <line class="wire" x1="128" y1="414" x2="1952" y2="414"/>
+    <!-- Vertical channel dividers -->
+    <line class="wire" x1="356" y1="324" x2="356" y2="450"/>
+    <line class="wire" x1="584" y1="324" x2="584" y2="450"/>
+    <line class="wire" x1="812" y1="324" x2="812" y2="450"/>
+    <line class="wire" x1="1040" y1="324" x2="1040" y2="450"/>
+    <line class="wire" x1="1268" y1="324" x2="1268" y2="450"/>
+    <line class="wire" x1="1496" y1="324" x2="1496" y2="450"/>
+    <line class="wire" x1="1724" y1="324" x2="1724" y2="450"/>
+
+    <!-- Channel 0: Q1.1.1.0.0 -> 1K24.1 -->
+    <text x="242" y="304" class="t-plc">1A23.1</text>
+    <text x="242" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="242" y="381" class="t-plc-sub">Bremse Hubwerk</text>
+    <text x="242" y="405" class="t-plc-bold">Brake hoisting gear</text>
+    <text x="148" y="440" class="t-xs">23.3C</text>
+    <text x="252" y="431" class="t-xs">Q1.1.1.0.0</text>
+    <text x="254" y="468" class="t-xs">.0</text>
+
+    <!-- Channel 1: Q1.1.1.0.1 -> 1K24.2 -->
+    <text x="470" y="304" class="t-plc">1A23.1</text>
+    <text x="470" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="470" y="381" class="t-plc-sub">Bremse Ausleger</text>
+    <text x="470" y="405" class="t-plc-bold">Brake jib</text>
+    <text x="376" y="440" class="t-xs">23.3C</text>
+    <text x="480" y="431" class="t-xs">Q1.1.1.0.1</text>
+    <text x="482" y="468" class="t-xs">.1</text>
+
+    <!-- Channel 2: Q1.1.1.0.2 -> 1K24.3 -->
+    <text x="698" y="304" class="t-plc">1A23.1</text>
+    <text x="698" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="698" y="381" class="t-plc-sub">Bremse Drehwerk</text>
+    <text x="698" y="405" class="t-plc-bold">Brake turning gear</text>
+    <text x="604" y="440" class="t-xs">23.3C</text>
+    <text x="708" y="431" class="t-xs">Q1.1.1.0.2</text>
+    <text x="710" y="468" class="t-xs">.2</text>
+
+    <!-- Channel 3: Q1.1.1.0.3 -> 1K24.4 -->
+    <text x="926" y="304" class="t-plc">1A23.1</text>
+    <text x="926" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="926" y="381" class="t-plc-sub">Bremse Hubwerk 2</text>
+    <text x="926" y="405" class="t-plc-bold">Brake hoisting gear 2</text>
+    <text x="832" y="440" class="t-xs">23.3C</text>
+    <text x="936" y="431" class="t-xs">Q1.1.1.0.3</text>
+    <text x="938" y="468" class="t-xs">.3</text>
+
+    <!-- Channel 4: Q1.1.1.0.4 -> 1K24.5 -->
+    <text x="1154" y="304" class="t-plc">1A23.1</text>
+    <text x="1154" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="1154" y="381" class="t-plc-sub">Bremse Ausleger 2</text>
+    <text x="1154" y="405" class="t-plc-bold">Brake jib 2</text>
+    <text x="1060" y="440" class="t-xs">23.3C</text>
+    <text x="1164" y="431" class="t-xs">Q1.1.1.0.4</text>
+    <text x="1166" y="468" class="t-xs">.4</text>
+
+    <!-- Channel 5: Q1.1.1.0.5 -> 1K24.6 -->
+    <text x="1382" y="304" class="t-plc">1A23.1</text>
+    <text x="1382" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="1382" y="381" class="t-plc-sub">0-16t heben</text>
+    <text x="1382" y="405" class="t-plc-bold">0-16t hoisting</text>
+    <text x="1288" y="440" class="t-xs">23.3C</text>
+    <text x="1392" y="431" class="t-xs">Q1.1.1.0.5</text>
+    <text x="1394" y="468" class="t-xs">.5</text>
+
+    <!-- Channel 6: Q1.1.1.0.6 -> 1K24.7 -->
+    <text x="1610" y="304" class="t-plc">1A23.1</text>
+    <text x="1610" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="1610" y="381" class="t-plc-sub">Startanforderung</text>
+    <text x="1610" y="405" class="t-plc-bold">Power request signal</text>
+    <text x="1516" y="440" class="t-xs">23.3C</text>
+    <text x="1620" y="431" class="t-xs">Q1.1.1.0.6</text>
+    <text x="1622" y="468" class="t-xs">.6</text>
+
+    <!-- Channel 7: Q1.1.1.0.7 -> 1K24.8 -->
+    <text x="1838" y="304" class="t-plc">1A23.1</text>
+    <text x="1838" y="347" class="t-plc-bold">Digitaler Ausgang</text>
+    <text x="1838" y="381" class="t-plc-sub">Kran in Betrieb</text>
+    <text x="1838" y="405" class="t-plc-bold">Crane in operation</text>
+    <text x="1744" y="440" class="t-xs">23.3C</text>
+    <text x="1848" y="431" class="t-xs">Q1.1.1.0.7</text>
+    <text x="1850" y="468" class="t-xs">.7</text>
+  </g>
+
+  <!-- Output drops, terminal circles, relay coils 1K24.1..1K24.8, and return drops to 0 V bus -->
+  <g id="relayCoils">
+    <!-- 1K24.1 -->
+    <line class="wire" x1="242" y1="434" x2="242" y2="772"/>
+    <circle class="dot" cx="242" cy="434" r="6"/>
+    <rect class="box" x="220" y="772" width="44" height="22"/>
+    <text x="206" y="791" class="t-dev">1K24.1</text>
+    <text x="250" y="762" class="t-xs">A1</text>
+    <text x="250" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="242" y1="794" x2="242" y2="898"/>
+
+    <!-- 1K24.2 -->
+    <line class="wire" x1="470" y1="434" x2="470" y2="772"/>
+    <circle class="dot" cx="470" cy="434" r="6"/>
+    <rect class="box" x="448" y="772" width="44" height="22"/>
+    <text x="434" y="791" class="t-dev">1K24.2</text>
+    <text x="478" y="762" class="t-xs">A1</text>
+    <text x="478" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="470" y1="794" x2="470" y2="898"/>
+
+    <!-- 1K24.3 -->
+    <line class="wire" x1="698" y1="434" x2="698" y2="772"/>
+    <circle class="dot" cx="698" cy="434" r="6"/>
+    <rect class="box" x="676" y="772" width="44" height="22"/>
+    <text x="662" y="791" class="t-dev">1K24.3</text>
+    <text x="706" y="762" class="t-xs">A1</text>
+    <text x="706" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="698" y1="794" x2="698" y2="898"/>
+
+    <!-- 1K24.4 -->
+    <line class="wire" x1="926" y1="434" x2="926" y2="772"/>
+    <circle class="dot" cx="926" cy="434" r="6"/>
+    <rect class="box" x="904" y="772" width="44" height="22"/>
+    <text x="890" y="791" class="t-dev">1K24.4</text>
+    <text x="934" y="762" class="t-xs">A1</text>
+    <text x="934" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="926" y1="794" x2="926" y2="898"/>
+
+    <!-- 1K24.5 -->
+    <line class="wire" x1="1154" y1="434" x2="1154" y2="772"/>
+    <circle class="dot" cx="1154" cy="434" r="6"/>
+    <rect class="box" x="1132" y="772" width="44" height="22"/>
+    <text x="1118" y="791" class="t-dev">1K24.5</text>
+    <text x="1162" y="762" class="t-xs">A1</text>
+    <text x="1162" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="1154" y1="794" x2="1154" y2="898"/>
+
+    <!-- 1K24.6 -->
+    <line class="wire" x1="1382" y1="434" x2="1382" y2="772"/>
+    <circle class="dot" cx="1382" cy="434" r="6"/>
+    <rect class="box" x="1360" y="772" width="44" height="22"/>
+    <text x="1346" y="791" class="t-dev">1K24.6</text>
+    <text x="1390" y="762" class="t-xs">A1</text>
+    <text x="1390" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="1382" y1="794" x2="1382" y2="898"/>
+
+    <!-- 1K24.7 -->
+    <line class="wire" x1="1610" y1="434" x2="1610" y2="772"/>
+    <circle class="dot" cx="1610" cy="434" r="6"/>
+    <rect class="box" x="1588" y="772" width="44" height="22"/>
+    <text x="1574" y="791" class="t-dev">1K24.7</text>
+    <text x="1618" y="762" class="t-xs">A1</text>
+    <text x="1618" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="1610" y1="794" x2="1610" y2="898"/>
+
+    <!-- 1K24.8 -->
+    <line class="wire" x1="1838" y1="434" x2="1838" y2="772"/>
+    <circle class="dot" cx="1838" cy="434" r="6"/>
+    <rect class="box" x="1816" y="772" width="44" height="22"/>
+    <text x="1802" y="791" class="t-dev">1K24.8</text>
+    <text x="1846" y="762" class="t-xs">A1</text>
+    <text x="1846" y="814" class="t-xs">A2</text>
+    <line class="wire" x1="1838" y1="794" x2="1838" y2="898"/>
+  </g>
+
+  <!-- Zone E: Relay Contact Cross-Reference Mirrors -->
+  <g id="contactCrossRefs">
+    <!-- 1K24.1 contacts: 31.5B (14/12/11) & 12.7B (24/22/21) -->
+    <g transform="translate(242, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.5B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+    <g transform="translate(242, 1138)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">12.7B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">24</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">22</text>
+      <text x="20" y="-8" class="t-xs">21</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.2 contacts: 31.4B (14/12/11) & 12.8B (24/22/21) -->
+    <g transform="translate(470, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.4B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+    <g transform="translate(470, 1138)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">12.8B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">24</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">22</text>
+      <text x="20" y="-8" class="t-xs">21</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.3 contacts: 31.5B (14/12/11) & 13.1B (24/22/21) -->
+    <g transform="translate(698, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.5B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+    <g transform="translate(698, 1138)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">13.1B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">24</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">22</text>
+      <text x="20" y="-8" class="t-xs">21</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.4 contacts: 31.5B (14/12/11) & 13.2B (24/22/21) -->
+    <g transform="translate(926, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.5B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+    <g transform="translate(926, 1138)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">13.2B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">24</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">22</text>
+      <text x="20" y="-8" class="t-xs">21</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.5 contacts: 31.4B (14/12/11) & 13.3B (24/22/21) -->
+    <g transform="translate(1154, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.4B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+    <g transform="translate(1154, 1138)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">13.3B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">24</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">22</text>
+      <text x="20" y="-8" class="t-xs">21</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.6 contact: 31.6B (14/12/11) -->
+    <g transform="translate(1382, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">31.6B</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.7 contact: 40.7C (14/12/11) -->
+    <g transform="translate(1610, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">40.7C</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+
+    <!-- 1K24.8 contact: 40.8C (14/12/11) -->
+    <g transform="translate(1838, 1080)">
+      <text x="-46" y="10" class="t-xs" text-anchor="end">40.8C</text>
+      <text x="-14" y="-8" class="t-xs" text-anchor="end">14</text>
+      <text x="-14" y="26" class="t-xs" text-anchor="end">12</text>
+      <text x="20" y="-8" class="t-xs">11</text>
+      <polyline class="wire" points="-12,-2 0,-2 0,24 -12,24"/>
+      <polyline class="wire" points="28,-2 14,-2 0,18"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,799 @@
+/* ==========================================================================
+   Crane Operation Simulator Workspace (#operationPage, CC3000, Levers, Safety, Drawer)
+   ========================================================================== */
+
+#operationPage.active {
+  display: grid !important;
+  grid-template-columns: 336px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "modebar modebar"
+    "controls viewport";
+  gap: 10px 14px;
+  padding: 10px 16px 16px;
+  max-width: 100%;
+  min-height: calc(100dvh - 118px);
+  align-items: start;
+}
+
+/* Easy / Hard Operation Mode Switcher Bar */
+.op-mode-bar {
+  grid-area: modebar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-subtle);
+  background: rgba(6, 18, 30, 0.92);
+}
+.op-mode-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.op-mode-bar__label {
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  margin-right: 4px;
+}
+.op-mode-btn {
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-subtle);
+  background: rgba(9, 24, 38, 0.9);
+  color: var(--txt);
+  font: 700 12px/1.1 var(--font-display, var(--font-body));
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.op-mode-btn.active[data-op-mode-btn="easy"] {
+  background: rgba(53, 224, 255, 0.18);
+  border-color: var(--cy);
+  color: #e6fbff;
+  box-shadow: 0 0 10px rgba(53, 224, 255, 0.35);
+}
+.op-mode-btn.active[data-op-mode-btn="hard"] {
+  background: rgba(255, 132, 62, 0.2);
+  border-color: #ff8e4a;
+  color: #fff0e4;
+  box-shadow: 0 0 10px rgba(255, 132, 62, 0.38);
+}
+.op-mode-bar__meta {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.op-controls-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.op-controls-wrap[hidden] {
+  display: none !important;
+}
+.hard-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: rgba(255, 142, 74, 0.45) !important;
+  background: rgba(44, 20, 8, 0.55) !important;
+}
+.hard-mode-banner b {
+  display: block;
+  font-size: 11.5px;
+  color: #ffc59e;
+}
+.hard-mode-banner small {
+  display: block;
+  font-size: 10.5px;
+  color: #c9a790;
+}
+.hard-mode-pill {
+  padding: 2px 9px;
+  border-radius: 99px;
+  font: 700 10px/1.2 var(--font-mono);
+  background: #ff8e4a;
+  color: #1f0d02;
+}
+.hard-log {
+  max-height: 140px;
+  overflow-y: auto;
+  font: 11px/1.45 var(--font-mono);
+  color: #b7d2e0;
+  background: rgba(3, 10, 18, 0.85);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-xs);
+  padding: 6px 8px;
+}
+.hard-log .w { color: var(--amb); }
+.hard-log .e { color: var(--red); }
+.hard-log .k { color: var(--grn); }
+
+/* Hard-Mode-only Electrical Live tabs/panels hidden in Easy Mode */
+#nmfDraftingBoard:not([data-board-mode="hard"]) [data-hard-only="true"] {
+  display: none !important;
+}
+
+#operationPage > aside {
+  grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-height: calc(100dvh - 134px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+#operationPage > section {
+  grid-area: viewport;
+  min-width: 0;
+  min-height: 0;
+}
+
+#operationPage .frame {
+  position: relative;
+  height: clamp(500px, calc(100dvh - 186px), 860px);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line-subtle);
+  background: #04080e;
+}
+
+#operationPage .frame::before,
+#operationPage .frame::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--cy);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 0 4px rgba(53, 224, 255, 0.7));
+}
+#operationPage .frame::before {
+  left: 6px;
+  top: 6px;
+  border-right: 0;
+  border-bottom: 0;
+}
+#operationPage .frame::after {
+  right: 6px;
+  bottom: 6px;
+  border-left: 0;
+  border-top: 0;
+}
+
+#operationPage .frame canvas {
+  height: 100%;
+  width: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+#operationPage .frame #gl {
+  object-fit: fill;
+}
+
+#operationPage .frame #sigMini {
+  width: 192px !important;
+  height: auto !important;
+  border: 1.5px solid rgba(53, 224, 255, 0.7) !important;
+  border-radius: 10px !important;
+  background: rgba(6, 20, 34, 0.92) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+#ov {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  font: 12px/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cy);
+  background: rgba(2, 10, 18, 0.76);
+  backdrop-filter: blur(6px);
+  border-left: 2px solid var(--cy);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  padding: 5px 10px;
+  pointer-events: none;
+  text-shadow: 0 0 6px rgba(53, 224, 255, 0.45);
+}
+
+/* CC3000 Telemetry Display */
+.disp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.m {
+  background: rgba(3, 10, 18, 0.88);
+  border: 1px solid var(--line-subtle);
+  border-left: 2.5px solid var(--cy);
+  border-radius: var(--radius-xs);
+  padding: 4px 8px;
+}
+
+.m small {
+  display: block;
+  color: var(--dim);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.m b {
+  font: 600 17px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cy);
+  text-shadow: 0 0 8px rgba(53, 224, 255, 0.4);
+}
+
+.m.w {
+  border-left-color: var(--red);
+  background: rgba(42, 10, 16, 0.65);
+}
+.m.w b {
+  color: var(--red);
+  text-shadow: 0 0 8px rgba(255, 77, 90, 0.5);
+}
+
+.lamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 2px;
+}
+
+.lamp {
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line-subtle);
+  background: rgba(6, 16, 26, 0.85);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.lamp.on {
+  color: #02140d;
+  background: var(--grn);
+  border-color: var(--grn);
+  box-shadow: 0 0 10px rgba(62, 227, 138, 0.55);
+}
+.lamp.al {
+  color: #fff;
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 10px rgba(255, 77, 90, 0.65);
+}
+.lamp.am {
+  color: #1c1100;
+  background: var(--amb);
+  border-color: var(--amb);
+  box-shadow: 0 0 10px rgba(255, 184, 74, 0.55);
+}
+
+/* OEM Sheet 16 & 56 Luffing Limit Switch Strip (WW0–WW7 / 1A14.1) */
+.ww-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 4px;
+  font-size: 9.5px;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+}
+.ww-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.ww-pill {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 5px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(62, 227, 138, 0.35);
+  background: rgba(6, 26, 20, 0.72);
+  font-family: var(--font-mono);
+  line-height: 1.15;
+}
+.ww-pill b {
+  font-size: 10px;
+  color: var(--grn);
+}
+.ww-pill small {
+  font-size: 8.5px;
+  color: #9dc5b3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ww-pill.open {
+  border-color: rgba(140, 165, 180, 0.3);
+  background: rgba(8, 16, 26, 0.8);
+}
+.ww-pill.open b {
+  color: var(--dim);
+}
+.ww-pill.warn {
+  border-color: var(--amb);
+  background: rgba(46, 30, 6, 0.82);
+}
+.ww-pill.warn b,
+.ww-pill.warn small {
+  color: var(--amb);
+}
+.ww-pill.trip {
+  border-color: var(--red);
+  background: rgba(54, 10, 16, 0.88);
+  box-shadow: 0 0 8px rgba(255, 77, 90, 0.35);
+}
+.ww-pill.trip b,
+.ww-pill.trip small {
+  color: #ff8e96;
+}
+
+/* Control Levers */
+.sticks {
+  display: flex;
+  gap: 12px;
+  justify-content: space-around;
+}
+.sticks > div {
+  min-width: 0;
+}
+.sticks h3 {
+  font-size: 12px;
+  color: var(--dim);
+  margin: 0 0 4px;
+  text-align: center;
+  font-weight: 600;
+}
+#stL,
+#stR {
+  display: flex;
+  justify-content: center;
+}
+.sb {
+  fill: #030a12;
+  stroke: rgba(53, 224, 255, 0.42);
+  stroke-width: 2;
+}
+.sl {
+  stroke: #9fb6c4;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.kn {
+  fill: var(--cy);
+  stroke: #0a6a80;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px var(--cy));
+}
+.st {
+  fill: #89a8ba;
+  font: 9px var(--font-body);
+  text-anchor: middle;
+}
+
+.keys {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--dim);
+  line-height: 1.75;
+}
+
+/* Mission Log */
+#log {
+  height: 145px;
+  overflow: auto;
+  font: 12px/1.45 var(--font-mono);
+  background: rgba(3, 10, 18, 0.88);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+#log div {
+  margin-bottom: 3px;
+}
+#log .w { color: var(--amb); }
+#log .e { color: var(--red); }
+#log .k { color: var(--grn); }
+
+/* Safety Interlocks & Pre-Start Checks Panel */
+.safety-panel {
+  margin-top: 10px;
+  border: 1px solid rgba(53, 224, 255, 0.34);
+  background: linear-gradient(155deg, rgba(11, 36, 56, 0.92), rgba(7, 21, 35, 0.96));
+}
+
+.safety-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.safety-head h2 {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+}
+.safety-head p {
+  margin: 0;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.safety-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 184, 74, 0.6);
+  background: var(--amb-soft);
+  color: #ffd485;
+  white-space: nowrap;
+}
+.safety-badge.ready {
+  color: #7df5b6;
+  border-color: rgba(62, 227, 138, 0.6);
+  background: var(--grn-soft);
+}
+.safety-badge.tripped {
+  color: #ff9ba3;
+  border-color: rgba(255, 77, 90, 0.7);
+  background: var(--red-soft);
+}
+
+.safety-status {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(8, 38, 56, 0.85);
+  color: #dff4fc;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  border-left: 3px solid var(--amb);
+}
+.safety-status.ready { border-color: var(--grn); }
+.safety-status.tripped { border-color: var(--red); }
+
+.safety-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 8px 0;
+}
+.safety-controls button,
+.safety-fault-grid button {
+  min-height: 34px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+
+.safety-toggle {
+  background: #123c57;
+  border-color: #2e8eb3;
+  color: #e7f8ff;
+}
+.safety-reset {
+  background: #15583f;
+  border-color: #36bf83;
+  color: #e8fff3;
+}
+.safety-restore {
+  grid-column: 1 / -1;
+  background: #52411b;
+  border-color: #b38b36;
+  color: #fff0c4;
+}
+
+.safety-fault-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.safety-fault-grid button {
+  background: #132838;
+  border-color: #335368;
+  color: #cfe1eb;
+}
+.safety-fault-grid button.active {
+  background: #5e2229;
+  border-color: #ff6873;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 77, 90, 0.35);
+}
+
+.safety-diagram-wrap {
+  margin-top: 10px;
+  padding: 8px;
+  background: #061522;
+  border: 1px solid #1d526d;
+  border-radius: var(--radius-sm);
+}
+.safety-diagram-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #8be7ff;
+  margin-bottom: 5px;
+}
+
+#safetyLadder {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#safetyLadder .sd-wire {
+  fill: none;
+  stroke: #35627c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke 0.18s ease, filter 0.18s ease;
+}
+#safetyLadder .sd-contact path {
+  fill: none;
+  stroke: #b6d0df;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke 0.18s ease, filter 0.18s ease;
+}
+#safetyLadder .sd-contact text {
+  font-size: 10px;
+  text-anchor: middle;
+  fill: #d5eaf4;
+  font-weight: 700;
+}
+#safetyLadder .sd-relay rect {
+  fill: #0b3047;
+  stroke: #5b92ae;
+  stroke-width: 2;
+}
+#safetyLadder .sd-relay text {
+  fill: #c7e7f4;
+  text-anchor: middle;
+  font-size: 10px;
+  font-weight: 700;
+}
+#safetyLadder .sd-small-contact path {
+  fill: none;
+  stroke: #b6d0df;
+  stroke-width: 2;
+}
+#safetyLadder .sd-small-contact text {
+  fill: #b9d4e2;
+  text-anchor: middle;
+  font-size: 9px;
+}
+#safetyLadder .sd-note {
+  fill: #78a8c0;
+  font-size: 10px;
+  font-weight: 700;
+}
+#safetyLadder .sd-smalltext {
+  fill: #a8c4d2;
+  font-size: 9px;
+}
+#safetyLadder .healthy path,
+#safetyLadder .healthy rect {
+  stroke: var(--grn) !important;
+  filter: drop-shadow(0 0 3px var(--grn));
+}
+#safetyLadder .tripped path,
+#safetyLadder .tripped rect {
+  stroke: #ff5964 !important;
+  filter: drop-shadow(0 0 3px #ff5964);
+}
+#safetyLadder .tripped text {
+  fill: #ff9ca3 !important;
+}
+#safetyLadder .energized {
+  stroke: var(--cy) !important;
+  filter: drop-shadow(0 0 4px var(--cy));
+}
+#safetyLadder .sd-wire.tripped {
+  stroke: #ff5964 !important;
+  filter: drop-shadow(0 0 4px #ff5964);
+}
+
+.safety-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  color: #9db8c8;
+  font-size: 10.5px;
+}
+.safety-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.safety-legend .healthy { background: var(--grn); }
+.safety-legend .tripped { background: #ff5964; }
+.safety-legend .latched { background: var(--amb); }
+
+.safety-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 8px;
+}
+.safety-inputs div {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  color: #a9c5d4;
+  padding: 5px 7px;
+  border: 1px solid #1a4056;
+  border-radius: var(--radius-xs);
+  background: rgba(4, 14, 24, 0.7);
+}
+.safety-inputs b { color: #dff7ff; }
+.safety-inputs .bad { color: #ff8b8b; }
+.safety-inputs .good { color: #74efb0; }
+
+.safety-footnote {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #8fa8b7;
+  margin: 8px 0 0;
+}
+
+/* Emergency Stop Sequence Box */
+.estop-sequence {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 184, 74, 0.55);
+  border-radius: var(--radius-md);
+  background: linear-gradient(140deg, rgba(28, 38, 48, 0.94), rgba(14, 26, 38, 0.96));
+}
+.estop-sequence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #ffe2a3;
+}
+.estop-sequence-head b {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.estop-sequence-head small {
+  display: block;
+  color: #a9c2d0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  margin-top: 3px;
+}
+#seqBadge {
+  border: 1px solid #b88b35;
+  color: #ffd16b;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.seq-progress {
+  height: 6px;
+  background: #233848;
+  border-radius: 99px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.seq-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cy), var(--grn));
+  transition: width 0.22s var(--ease-out);
+}
+.seq-instruction {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: #e1f1f7;
+  min-height: 38px;
+  padding: 8px 10px;
+  background: #0a3045;
+  border-left: 3px solid var(--cy);
+  border-radius: var(--radius-xs);
+}
+.seq-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+.seq-actions button {
+  min-height: 38px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.seq-actions button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+.seq-feedback {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: #a9c5d4;
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+/* Live Electrical inline tab panel inside Crane Operation viewport */
+#liveElectricalPane {
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-subtle);
+  background: #061d30;
+  overflow: hidden;
+}
+#liveElectricalPane .led-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #0b3655;
+  border-bottom: 1px solid #358eb3;
+  color: #e8f8ff;
+  font: 700 12.5px var(--font-display);
+  letter-spacing: 0.04em;
+}
+#liveElectricalPane #ledCommand {
+  color: #8ee7ff;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* Responsive Simulator Breakpoints */
+@media (max-width: 1120px) {
+  #operationPage.active {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "modebar"
+      "viewport"
+      "controls";
+    height: auto;
+    min-height: 0;
+  }
+  #operationPage > aside {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .seq-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .safety-fault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sticks {
+    gap: 6px;
+  }
+}

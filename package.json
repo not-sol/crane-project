@@ -1,0 +1,26 @@
+{
+  "name": "nmf-dkii-eto-simulator",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NMF DKII Marine Crane ETO Training Simulator — Vite + TypeScript + Three.js + Zustand",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.0",
+    "@panzoom/panzoom": "^4.6.0",
+    "three": "^0.174.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

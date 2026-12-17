@@ -1,0 +1,442 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2105 1488" width="2105" height="1488">
+  <defs>
+    <style>
+      .bg { fill: #06243d; }
+      .frame-outer { fill: none; stroke: #cce6f5; stroke-width: 2.2; }
+      .frame-inner { fill: none; stroke: #cce6f5; stroke-width: 1.6; }
+      .wire { fill: none; stroke: #d8effb; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+      .wire-dash { fill: none; stroke: #9bc4da; stroke-width: 1.4; stroke-dasharray: 7 5; }
+      .box { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .thin { fill: none; stroke: #9fc6dc; stroke-width: 1.2; }
+      .dot { fill: #06243d; stroke: #d8effb; stroke-width: 1.8; }
+      .t-grid { font-family: "Courier New", Consolas, monospace; font-size: 19px; fill: #d4ecf8; text-anchor: middle; }
+      .t-mono { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e6f5fc; }
+      .t-mono-c { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e6f5fc; text-anchor: middle; }
+      .t-sm { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; }
+      .t-sm-c { font-family: "Courier New", Consolas, monospace; font-size: 16px; fill: #e2f3fb; text-anchor: middle; }
+      .t-xs { font-family: "Courier New", Consolas, monospace; font-size: 14px; fill: #cde7f5; }
+      .t-xs-c { font-family: "Courier New", Consolas, monospace; font-size: 14px; fill: #cde7f5; text-anchor: middle; }
+      .t-dev { font-family: "Courier New", Consolas, monospace; font-size: 27px; font-weight: 700; fill: #f0f9ff; }
+      .t-dev-md { font-family: "Courier New", Consolas, monospace; font-size: 23px; font-weight: 700; fill: #f0f9ff; }
+      .t-ctrl { font-family: Arial, Helvetica, sans-serif; font-size: 32px; font-weight: 600; fill: #f0f9ff; }
+      .t-ctrl-c { font-family: Arial, Helvetica, sans-serif; font-size: 32px; font-weight: 600; fill: #f0f9ff; text-anchor: middle; }
+      .t-plc { font-family: "Courier New", Consolas, monospace; font-size: 18px; fill: #e2f3fb; text-anchor: middle; }
+      .t-plc-bold { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 600; fill: #f0f9ff; text-anchor: middle; }
+      .t-label { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #cde7f5; }
+      .t-label-c { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #cde7f5; text-anchor: middle; }
+      .t-tb-lg { font-family: Arial, Helvetica, sans-serif; font-size: 38px; font-weight: 700; fill: #f0f9ff; letter-spacing: 6px; text-anchor: middle; }
+      .t-tb-md { font-family: "Courier New", Consolas, monospace; font-size: 23px; fill: #e6f5fc; }
+      .t-tb-sm { font-family: "Courier New", Consolas, monospace; font-size: 17px; fill: #cde7f5; }
+      .t-tb-hd { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #f0f9ff; text-anchor: middle; }
+    </style>
+  </defs>
+  <!-- Crisp white CAD sheet background -->
+  <rect class="bg" x="0" y="0" width="2105" height="1488"/>
+
+  <!-- Outer & inner DIN drawing border -->
+  <rect class="frame-outer" x="26" y="24" width="2053" height="1440"/>
+  <rect class="frame-inner" x="54" y="54" width="1997" height="1380"/>
+
+  <!-- Top & bottom zone dividers (1..8) -->
+  <g class="thin">
+    <line x1="303" y1="24" x2="303" y2="54"/><line x1="303" y1="1434" x2="303" y2="1464"/>
+    <line x1="553" y1="24" x2="553" y2="54"/><line x1="553" y1="1434" x2="553" y2="1464"/>
+    <line x1="803" y1="24" x2="803" y2="54"/><line x1="803" y1="1434" x2="803" y2="1464"/>
+    <line x1="1052" y1="24" x2="1052" y2="54"/><line x1="1052" y1="1434" x2="1052" y2="1464"/>
+    <line x1="1302" y1="24" x2="1302" y2="54"/><line x1="1302" y1="1434" x2="1302" y2="1464"/>
+    <line x1="1552" y1="24" x2="1552" y2="54"/><line x1="1552" y1="1434" x2="1552" y2="1464"/>
+    <line x1="1801" y1="24" x2="1801" y2="54"/><line x1="1801" y1="1434" x2="1801" y2="1464"/>
+  </g>
+  <g class="t-grid">
+    <text x="178" y="45">1</text><text x="178" y="1456">1</text>
+    <text x="428" y="45">2</text><text x="428" y="1456">2</text>
+    <text x="678" y="45">3</text><text x="678" y="1456">3</text>
+    <text x="927" y="45">4</text><text x="927" y="1456">4</text>
+    <text x="1177" y="45">5</text><text x="1177" y="1456">5</text>
+    <text x="1427" y="45">6</text><text x="1427" y="1456">6</text>
+    <text x="1676" y="45">7</text><text x="1676" y="1456">7</text>
+    <text x="1926" y="45">8</text><text x="1926" y="1456">8</text>
+  </g>
+
+  <!-- Left & right zone dividers (A..F) -->
+  <g class="thin">
+    <line x1="26" y1="284" x2="54" y2="284"/><line x1="2051" y1="284" x2="2079" y2="284"/>
+    <line x1="26" y1="514" x2="54" y2="514"/><line x1="2051" y1="514" x2="2079" y2="514"/>
+    <line x1="26" y1="744" x2="54" y2="744"/><line x1="2051" y1="744" x2="2079" y2="744"/>
+    <line x1="26" y1="974" x2="54" y2="974"/><line x1="2051" y1="974" x2="2079" y2="974"/>
+    <line x1="26" y1="1204" x2="54" y2="1204"/><line x1="2051" y1="1204" x2="2079" y2="1204"/>
+  </g>
+  <g class="t-grid">
+    <text x="40" y="176">A</text><text x="2065" y="176">A</text>
+    <text x="40" y="406">B</text><text x="2065" y="406">B</text>
+    <text x="40" y="636">C</text><text x="2065" y="636">C</text>
+    <text x="40" y="866">D</text><text x="2065" y="866">D</text>
+    <text x="40" y="1096">E</text><text x="2065" y="1096">E</text>
+    <text x="40" y="1326">F</text><text x="2065" y="1326">F</text>
+  </g>
+
+  <!-- Cable note above title block -->
+  <text x="90" y="1308" class="t-sm">Leitung zu den poti's : Liycy-o 2x2x0,75</text>
+
+  <!-- NMF DIN Title Block -->
+  <g id="titleBlock">
+    <rect class="box" x="54" y="1324" width="1997" height="110"/>
+    <!-- Vertical dividers -->
+    <line class="thin" x1="108" y1="1324" x2="108" y2="1434"/>
+    <line class="thin" x1="230" y1="1324" x2="230" y2="1434"/>
+    <line class="thin" x1="286" y1="1324" x2="286" y2="1434"/>
+    <line class="thin" x1="336" y1="1324" x2="336" y2="1434"/>
+    <line class="thin" x1="406" y1="1324" x2="406" y2="1434"/>
+    <line class="thin" x1="530" y1="1324" x2="530" y2="1434"/>
+    <line class="thin" x1="918" y1="1324" x2="918" y2="1434"/>
+    <line class="thin" x1="1148" y1="1324" x2="1148" y2="1434"/>
+    <line class="thin" x1="1484" y1="1324" x2="1484" y2="1434"/>
+    <line class="thin" x1="1836" y1="1324" x2="1836" y2="1434"/>
+    <!-- Horizontal dividers -->
+    <line class="thin" x1="54" y1="1352" x2="530" y2="1352"/>
+    <line class="thin" x1="54" y1="1380" x2="530" y2="1380"/>
+    <line class="thin" x1="54" y1="1407" x2="1484" y2="1407"/>
+    <line class="thin" x1="1484" y1="1380" x2="2051" y2="1380"/>
+    <line class="thin" x1="1836" y1="1352" x2="2051" y2="1352"/>
+    <line class="thin" x1="1926" y1="1380" x2="1926" y2="1434"/>
+    <line class="thin" x1="1926" y1="1407" x2="2051" y2="1407"/>
+    <line class="thin" x1="1626" y1="1380" x2="1626" y2="1434"/>
+
+    <!-- Left revision / date labels -->
+    <text x="60" y="1427" class="t-sm">Zust.</text>
+    <text x="122" y="1427" class="t-sm">Änderung</text>
+    <text x="234" y="1427" class="t-sm">Datum</text>
+    <text x="290" y="1427" class="t-sm">Name</text>
+    <text x="342" y="1345" class="t-sm">Datum</text>
+    <text x="414" y="1345" class="t-xs">19.05.05</text>
+    <text x="342" y="1373" class="t-sm">Bearb.</text>
+    <text x="414" y="1373" class="t-xs">Riis</text>
+    <text x="342" y="1400" class="t-sm">Gepr.</text>
+    <text x="414" y="1400" class="t-xs">Schmidt</text>
+    <text x="342" y="1427" class="t-sm">Norm</text>
+
+    <!-- Drawing number -->
+    <text x="546" y="1382" class="t-tb-md">824-0700-141 (4)</text>
+    <text x="538" y="1427" class="t-sm">Urspr.</text>
+    <text x="734" y="1427" class="t-sm">Ers. f.</text>
+    <text x="926" y="1427" class="t-sm">Ers. d.</text>
+
+    <!-- NMF Logo & Address -->
+    <text x="1033" y="1364" class="t-tb-lg">N M F</text>
+    <text x="1033" y="1385" class="t-xs-c">NEUENFELDER MASCHINENFABRIK</text>
+    <text x="1033" y="1401" class="t-xs-c">Hamburg</text>
+
+    <!-- Crane serial list -->
+    <text x="1158" y="1352" class="t-tb-sm">80228/230/232/234/236</text>
+    <text x="1158" y="1376" class="t-tb-sm">80238/240/242/244/246</text>
+    <text x="1158" y="1400" class="t-tb-sm">80248/250</text>
+
+    <!-- Title & Sheet number -->
+    <text x="1660" y="1350" class="t-tb-hd">E-Schaltplan</text>
+    <text x="1660" y="1374" class="t-tb-hd">Wiring Diagram</text>
+    <text x="1844" y="1345" class="t-sm">=</text>
+    <text x="1844" y="1373" class="t-sm">+</text>
+    <text x="1934" y="1401" class="t-sm">Blatt  33</text>
+    <text x="1934" y="1427" class="t-sm">von 62Bl.</text>
+  </g>
+  <!-- Top Supply Rails (+ 1A3_1 24 VDC & - 1A3_1) -->
+  <text x="108" y="98" class="t-sm">32.8A &gt;</text>
+  <text x="180" y="86" class="t-sm">+ 1A3_1  24 VDC</text>
+  <text x="108" y="134" class="t-sm">32.8A &gt;</text>
+  <text x="180" y="122" class="t-sm">- 1A3_1</text>
+
+  <text x="1820" y="86" class="t-sm">+ 1A3_1</text>
+  <text x="1914" y="98" class="t-sm">&gt; 34.1A</text>
+  <text x="1820" y="122" class="t-sm">- 1A3_1</text>
+  <text x="1914" y="134" class="t-sm">&gt; 34.1A</text>
+
+  <!-- Main horizontal rails -->
+  <path class="wire" d="M172 92 H1910"/>
+  <path class="wire" d="M172 128 H1910"/>
+
+  <!-- +24 VDC feed drop from upper rail to controller terminal 87 (left perimeter route) -->
+  <path class="wire" d="M266 92 V180 H72 V1024 H248 V862"/>
+  <path class="wire" d="M266 102 L276 92"/>
+
+  <!-- 0 V (- 1A3_1) return drop to terminals 89, 90, 92 -->
+  <path class="wire" d="M1730 128 V716"/>
+  <path class="wire" d="M1730 138 L1740 128"/>
+  <path class="wire" d="M1730 556 H1960 V716"/>
+  <path class="wire" d="M1906 556 V716"/>
+  <path class="wire" d="M1906 566 L1916 556"/>
+  <path class="wire" d="M1730 566 L1740 556"/>
+  <!-- Potentiometer Control Panel (3A1- 3R33.1) -->
+  <text x="98" y="252" class="t-xs">POTI STEUERPULT</text>
+  <text x="98" y="270" class="t-xs">POTI CONTROL PANEL</text>
+  <text x="328" y="260" class="t-dev-md">3A1-</text>
+  <text x="378" y="286" class="t-dev-md">3R33.1</text>
+
+  <!-- Potentiometer resistor body & wiper -->
+  <path class="wire" d="M214 356 V286 H270"/>
+  <rect class="box" x="270" y="279" width="54" height="14"/>
+  <path class="wire" d="M324 286 H390 V356"/>
+  <!-- Wiper diagonal arrow -->
+  <path class="wire" d="M284 356 V308 L314 264"/>
+  <path class="wire" d="M306 260 L318 272"/>
+  <!-- Top loop from wiper to pin 2 -->
+  <path class="wire" d="M297 279 V234 H478 V356"/>
+
+  <!-- Plug pins 4, 1, 3, 2 -->
+  <g class="wire">
+    <path d="M209 360 A5 5 0 0 1 219 360"/>
+    <path d="M279 360 A5 5 0 0 1 289 360"/>
+    <path d="M385 360 A5 5 0 0 1 395 360"/>
+    <path d="M473 360 A5 5 0 0 1 483 360"/>
+  </g>
+  <text x="220" y="378" class="t-xs">4</text>
+  <text x="290" y="378" class="t-xs">1</text>
+  <text x="396" y="378" class="t-xs">3</text>
+  <text x="484" y="378" class="t-xs">2</text>
+
+  <!-- 4 vertical conductors from plug through terminal strips to controller -->
+  <path class="wire" d="M214 356 V656 H236 V716"/>
+  <path class="wire" d="M284 356 V656 H306 V716"/>
+  <path class="wire" d="M390 356 V656 H372 V716"/>
+  <path class="wire" d="M478 356 V656 H440 V716"/>
+
+  <!-- Shield drain conductor & 3 dashed shield ovals -->
+  <path class="wire" d="M142 393 V716"/>
+  <path class="wire" d="M142 393 H190"/>
+  <path class="wire" d="M142 486 L154 479 H190"/>
+  <path class="wire" d="M142 572 L154 565 H190"/>
+  <g class="wire-dash">
+    <rect x="190" y="382" width="306" height="22" rx="11"/>
+    <rect x="190" y="468" width="306" height="22" rx="11"/>
+    <rect x="190" y="554" width="306" height="22" rx="11"/>
+  </g>
+
+  <!-- Terminal strip 3X1 -->
+  <text x="84" y="453" class="t-dev-md">3X1</text>
+  <circle class="dot" cx="142" cy="446" r="5.5"/>
+  <text x="150" y="462" class="t-xs">25</text>
+  <circle class="dot" cx="214" cy="446" r="5.5"/>
+  <text x="222" y="462" class="t-xs">26</text>
+  <circle class="dot" cx="284" cy="446" r="5.5"/>
+  <text x="292" y="462" class="t-xs">27</text>
+  <circle class="dot" cx="390" cy="446" r="5.5"/>
+  <text x="398" y="462" class="t-xs">28</text>
+  <circle class="dot" cx="478" cy="446" r="5.5"/>
+  <text x="486" y="462" class="t-xs">29</text>
+  <!-- Terminal strip 1X5 -->
+  <text x="84" y="539" class="t-dev-md">1X5</text>
+  <circle class="dot" cx="142" cy="532" r="5.5"/>
+  <text x="150" y="548" class="t-xs">25</text>
+  <circle class="dot" cx="214" cy="532" r="5.5"/>
+  <text x="222" y="548" class="t-xs">26</text>
+  <circle class="dot" cx="284" cy="532" r="5.5"/>
+  <text x="292" y="548" class="t-xs">27</text>
+  <circle class="dot" cx="390" cy="532" r="5.5"/>
+  <text x="398" y="548" class="t-xs">28</text>
+  <circle class="dot" cx="478" cy="532" r="5.5"/>
+  <text x="486" y="548" class="t-xs">29</text>
+  <text x="188" y="648" class="t-xs" transform="rotate(-90 188 648)">WEISS</text>
+  <text x="204" y="648" class="t-xs" transform="rotate(-90 204 648)">WHITE</text>
+  <text x="258" y="648" class="t-xs" transform="rotate(-90 258 648)">BRAUN</text>
+  <text x="274" y="648" class="t-xs" transform="rotate(-90 274 648)">BROWN</text>
+  <text x="364" y="648" class="t-xs" transform="rotate(-90 364 648)">GELB</text>
+  <text x="380" y="648" class="t-xs" transform="rotate(-90 380 648)">YELLOW</text>
+  <text x="452" y="648" class="t-xs" transform="rotate(-90 452 648)">GRÜN</text>
+  <text x="468" y="648" class="t-xs" transform="rotate(-90 468 648)">GREEN</text>
+  <!-- Enable / Ready Contact 1K5.4 (73-74) -> terminal 82 -->
+  <path class="wire" d="M604 92 V258"/>
+  <path class="wire" d="M604 102 L614 92"/>
+  <path class="wire" d="M604 304 L591 260"/>
+  <path class="wire" d="M604 304 V716"/>
+  <text x="506" y="286" class="t-dev-md">1K5.4</text>
+  <text x="536" y="310" class="t-xs">5.4D</text>
+  <text x="612" y="264" class="t-xs">73</text>
+  <text x="612" y="312" class="t-xs">74</text>
+  <text x="592" y="672" class="t-xs" transform="rotate(-90 592 672)">FREIGABE/READY FOR OPERATION</text>
+  <!-- PLC Digital Output Blocks -->
+  <text x="813" y="270" class="t-sm-c">1A23.1</text>
+  <rect class="box" x="698" y="288" width="230" height="124"/>
+  <line class="thin" x1="698" y1="324" x2="928" y2="324"/>
+  <line class="thin" x1="698" y1="376" x2="928" y2="376"/>
+  <text x="813" y="313" class="t-plc-bold">Digitaler Ausgang</text>
+  <text x="813" y="344" class="t-plc">Endschalter</text>
+  <text x="813" y="369" class="t-plc">Limit switch</text>
+  <text x="722" y="402" class="t-sm">23.3C</text>
+  <text x="821" y="390" class="t-xs">Q1.1.1.1.0</text>
+  <path class="wire" d="M813 394 V716"/>
+  <circle class="dot" cx="813" cy="394" r="5.5"/>
+  <text x="821" y="430" class="t-xs">.8</text>
+  <text x="1043" y="270" class="t-sm-c">1A23.1</text>
+  <rect class="box" x="928" y="288" width="230" height="124"/>
+  <line class="thin" x1="928" y1="324" x2="1158" y2="324"/>
+  <line class="thin" x1="928" y1="376" x2="1158" y2="376"/>
+  <text x="1043" y="313" class="t-plc-bold">Digitaler Ausgang</text>
+  <text x="1043" y="344" class="t-plc">Druckkontakt</text>
+  <text x="1043" y="369" class="t-plc">Pressure high</text>
+  <text x="952" y="402" class="t-sm">23.3C</text>
+  <text x="1051" y="390" class="t-xs">Q1.1.1.1.1</text>
+  <path class="wire" d="M1043 394 V716"/>
+  <circle class="dot" cx="1043" cy="394" r="5.5"/>
+  <text x="1051" y="430" class="t-xs">.9</text>
+  <text x="1273" y="270" class="t-sm-c">1A23.1</text>
+  <rect class="box" x="1158" y="288" width="230" height="124"/>
+  <line class="thin" x1="1158" y1="324" x2="1388" y2="324"/>
+  <line class="thin" x1="1158" y1="376" x2="1388" y2="376"/>
+  <text x="1273" y="313" class="t-plc-bold">Digitaler Ausgang</text>
+  <text x="1273" y="344" class="t-plc">Schleichgang 1</text>
+  <text x="1273" y="369" class="t-plc">Slow 1</text>
+  <text x="1182" y="402" class="t-sm">23.3C</text>
+  <text x="1281" y="390" class="t-xs">Q1.1.1.1.2</text>
+  <path class="wire" d="M1273 394 V716"/>
+  <circle class="dot" cx="1273" cy="394" r="5.5"/>
+  <text x="1281" y="430" class="t-xs">.10</text>
+  <text x="1503" y="270" class="t-sm-c">1A23.1</text>
+  <rect class="box" x="1388" y="288" width="230" height="124"/>
+  <line class="thin" x1="1388" y1="324" x2="1618" y2="324"/>
+  <line class="thin" x1="1388" y1="376" x2="1618" y2="376"/>
+  <text x="1503" y="313" class="t-plc-bold">Digitaler Ausgang</text>
+  <text x="1503" y="344" class="t-plc">Schleichgang 2</text>
+  <text x="1503" y="369" class="t-plc">Slow 2</text>
+  <text x="1412" y="402" class="t-sm">23.3C</text>
+  <text x="1511" y="390" class="t-xs">Q1.1.1.1.3</text>
+  <path class="wire" d="M1503 394 V716"/>
+  <circle class="dot" cx="1503" cy="394" r="5.5"/>
+  <text x="1511" y="430" class="t-xs">.11</text>
+  <!-- Hoist Controller Board 1A33.1 (Hubwerk) -->
+  <rect class="box" x="106" y="716" width="1890" height="146"/>
+  <text x="142" y="748" class="t-sm-c">115</text>
+  <text x="236" y="748" class="t-sm-c">111</text>
+  <text x="306" y="748" class="t-sm-c">113</text>
+  <text x="372" y="748" class="t-sm-c">114</text>
+  <text x="440" y="748" class="t-sm-c">112</text>
+  <text x="604" y="748" class="t-sm-c">82</text>
+  <text x="813" y="748" class="t-sm-c">83</text>
+  <text x="1043" y="748" class="t-sm-c">84</text>
+  <text x="1273" y="748" class="t-sm-c">85</text>
+  <text x="1503" y="748" class="t-sm-c">86</text>
+  <text x="116" y="844" class="t-dev-md">1A33.1</text>
+  <text x="248" y="844" class="t-sm-c">87</text>
+  <text x="990" y="806" class="t-ctrl-c">Hubwerk</text>
+  <text x="990" y="828" class="t-xs-c">HOIST CONTROLLER · 1A33.1</text>
+
+  <!-- PUMPE 1 & PUMPE 2 sub-headers inside 1A33.1 -->
+  <text x="560" y="788" class="t-label-c">PUMPE 1</text>
+  <line class="thin" x1="230" y1="806" x2="880" y2="806"/>
+  <text x="1426" y="788" class="t-label-c">PUMPE 2</text>
+  <line class="thin" x1="1110" y1="806" x2="1748" y2="806"/>
+
+  <!-- Right-side top terminal labels 89, 90, 92 -->
+  <text x="1730" y="748" class="t-sm-c">89</text>
+  <text x="1906" y="748" class="t-sm-c">90</text>
+  <text x="1960" y="748" class="t-sm-c">92</text>
+  <text x="442" y="1056" class="t-dev-md">1X4</text>
+  <text x="442" y="1196" class="t-dev-md">1X4</text>
+  <!-- Solenoid valve 2.1.1a (HOOK UP) -->
+  <text x="494" y="844" class="t-sm-c">21</text>
+  <text x="618" y="844" class="t-sm-c">22</text>
+  <path class="wire" d="M494 862 V1094"/>
+  <path class="wire" d="M494 1118 V1218 H618 V862"/>
+  <circle class="dot" cx="494" cy="1044" r="5.5"/>
+  <text x="506" y="1062" class="t-xs">15</text>
+  <circle class="dot" cx="494" cy="1184" r="5.5"/>
+  <text x="506" y="1202" class="t-xs">16</text>
+  <!-- Solenoid coil & proportional valve actuator symbol -->
+  <rect class="box" x="476" y="1094" width="36" height="24"/>
+  <line class="wire" x1="512" y1="1106" x2="530" y2="1106"/>
+  <polygon class="box" points="530,1086 542,1086 536,1106"/>
+  <polygon class="box" points="530,1126 542,1126 536,1106"/>
+  <!-- Oval tag 2.1.1a -->
+  <rect class="box" x="374" y="1122" width="102" height="36" rx="18"/>
+  <text x="425" y="1147" class="t-dev-md" text-anchor="middle">2.1.1a</text>
+  <text x="556" y="1244" class="t-xs-c">HEBEN</text>
+  <text x="556" y="1264" class="t-xs-c">HOOK UP</text>
+  <!-- Solenoid valve 2.1.1b (HOOK DOWN) -->
+  <text x="742" y="844" class="t-sm-c">23</text>
+  <text x="866" y="844" class="t-sm-c">24</text>
+  <path class="wire" d="M742 862 V1094"/>
+  <path class="wire" d="M742 1118 V1218 H866 V862"/>
+  <circle class="dot" cx="742" cy="1044" r="5.5"/>
+  <text x="754" y="1062" class="t-xs">17</text>
+  <circle class="dot" cx="742" cy="1184" r="5.5"/>
+  <text x="754" y="1202" class="t-xs">18</text>
+  <!-- Solenoid coil & proportional valve actuator symbol -->
+  <rect class="box" x="724" y="1094" width="36" height="24"/>
+  <line class="wire" x1="760" y1="1106" x2="778" y2="1106"/>
+  <polygon class="box" points="778,1086 790,1086 784,1106"/>
+  <polygon class="box" points="778,1126 790,1126 784,1106"/>
+  <!-- Oval tag 2.1.1b -->
+  <rect class="box" x="622" y="1122" width="102" height="36" rx="18"/>
+  <text x="673" y="1147" class="t-dev-md" text-anchor="middle">2.1.1b</text>
+  <text x="804" y="1244" class="t-xs-c">SENKEN</text>
+  <text x="804" y="1264" class="t-xs-c">HOOK DOWN</text>
+  <rect class="box" x="646" y="1226" width="68" height="36" rx="18"/>
+  <text x="680" y="1251" class="t-mono-c">3</text>
+  <!-- Fast-Speed Branch (1K26.1 contacts + Solenoid 3.10 + PLC DO 1A23.1 Q1.1.1.1.4) -->
+  <text x="1130" y="844" class="t-sm-c">25</text>
+  <text x="1254" y="844" class="t-sm-c">26</text>
+  <text x="1378" y="844" class="t-sm-c">27</text>
+  <text x="1502" y="844" class="t-sm-c">28</text>
+  <text x="1678" y="844" class="t-sm-c">88</text>
+
+  <!-- Wires from 25, 26, 27, 28 into 1K26.1 changeover contacts -->
+  <path class="wire" d="M1130 862 V994"/>
+  <path class="wire" d="M1378 862 V934 H1096 V994"/>
+  <path class="wire" d="M1254 862 V994"/>
+  <path class="wire" d="M1502 862 V952 H1290 V994"/>
+
+  <!-- 1K26.1 contact 1 (12/14 -> 11) -->
+  <path class="wire" d="M1130 1034 L1116 994"/>
+  <path class="wire" d="M1096 994 H1116"/>
+  <path class="wire" d="M1130 1034 V1164"/>
+  <text x="1002" y="1024" class="t-dev-md">1K26.1</text>
+  <text x="1044" y="1046" class="t-xs">26.7D</text>
+  <text x="1102" y="988" class="t-xs">12</text>
+  <text x="1136" y="988" class="t-xs">14</text>
+  <text x="1136" y="1048" class="t-xs">11</text>
+
+  <!-- 1K26.1 contact 2 (22/24 -> 21) -->
+  <path class="wire" d="M1290 1034 L1276 994"/>
+  <path class="wire" d="M1254 994 H1276"/>
+  <path class="wire" d="M1290 1034 V1218 H1130 V1188"/>
+  <text x="1160" y="1024" class="t-dev-md">1K26.1</text>
+  <text x="1202" y="1046" class="t-xs">26.7D</text>
+  <text x="1260" y="988" class="t-xs">22</text>
+  <text x="1296" y="988" class="t-xs">24</text>
+  <text x="1296" y="1048" class="t-xs">21</text>
+
+  <!-- 1X4 terminals 19 & 20 and solenoid 3.10 -->
+  <circle class="dot" cx="1130" cy="1096" r="5.5"/>
+  <text x="1066" y="1108" class="t-dev-md">1X4</text>
+  <text x="1140" y="1116" class="t-xs">19</text>
+  <circle class="dot" cx="1290" cy="1096" r="5.5"/>
+  <text x="1300" y="1116" class="t-xs">20</text>
+  <rect class="box" x="1112" y="1164" width="36" height="24"/>
+  <line class="wire" x1="1148" y1="1176" x2="1166" y2="1176"/>
+  <polygon class="box" points="1166,1156 1178,1156 1172,1176"/>
+  <polygon class="box" points="1166,1196 1178,1196 1172,1176"/>
+  <rect class="box" x="1030" y="1158" width="70" height="36" rx="18"/>
+  <text x="1065" y="1183" class="t-dev-md" text-anchor="middle">3.10</text>
+  <text x="1216" y="1238" class="t-xs-c">Schnellgang</text>
+  <text x="1216" y="1256" class="t-xs-c">Fast speed</text>
+  <text x="1378" y="1218" class="t-xs">Schnellgang geregelt</text>
+
+  <!-- PLC DO 1A23.1 Q1.1.1.1.4 (.12) from terminal 88 -->
+  <path class="wire" d="M1678 862 V1082"/>
+  <rect class="box" x="1564" y="1058" width="228" height="124"/>
+  <line class="thin" x1="1564" y1="1094" x2="1792" y2="1094"/>
+  <line class="thin" x1="1564" y1="1146" x2="1792" y2="1146"/>
+  <circle class="dot" cx="1678" cy="1082" r="5.5"/>
+  <text x="1688" y="1052" class="t-xs">.12</text>
+  <text x="1584" y="1084" class="t-sm">23.3C</text>
+  <text x="1690" y="1086" class="t-xs">Q1.1.1.1.4</text>
+  <text x="1678" y="1116" class="t-plc">Ventil Schnellgang</text>
+  <text x="1678" y="1140" class="t-plc">Valve fast speed</text>
+  <text x="1678" y="1172" class="t-plc-bold">Digitaler Ausgang</text>
+  <text x="1678" y="1216" class="t-sm-c">1A23.1</text>
+  <!-- Protective Earth (PE) -->
+  <text x="1854" y="844" class="t-sm-c">106/116</text>
+  <path class="wire" d="M1854 862 V1042"/>
+  <text x="1822" y="1034" class="t-xs">PE</text>
+  <line class="wire" x1="1840" y1="1042" x2="1868" y2="1042"/>
+  <line class="wire" x1="1845" y1="1048" x2="1863" y2="1048"/>
+  <line class="wire" x1="1850" y1="1054" x2="1858" y2="1054"/>
+</svg>
