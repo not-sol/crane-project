@@ -623,9 +623,9 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
       (window as unknown as { S: { start: number } }).S.start = 0;
     });
     await page.keyboard.down('ArrowUp');
-    await page.waitForTimeout(150);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.keyboard.up('ArrowUp');
-    await page.waitForTimeout(150);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardBrakes"]').click();
     await page.locator('#dbHardSubtabs [data-hard-blatt="24"]').click();
     await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-24\.png$/);
