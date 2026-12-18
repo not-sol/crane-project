@@ -5,9 +5,8 @@
 #operationPage.active {
   display: grid !important;
   grid-template-columns: 336px minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   grid-template-areas:
-    "modebar modebar"
     "controls viewport";
   gap: 10px 14px;
   padding: 10px 16px 16px;
@@ -16,58 +15,6 @@
   align-items: start;
 }
 
-/* Easy / Hard Operation Mode Switcher Bar */
-.op-mode-bar {
-  grid-area: modebar;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 7px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line-subtle);
-  background: rgba(6, 18, 30, 0.92);
-}
-.op-mode-bar__left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.op-mode-bar__label {
-  font: 700 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  color: var(--dim);
-  margin-right: 4px;
-}
-.op-mode-btn {
-  padding: 5px 14px;
-  border-radius: 99px;
-  border: 1px solid var(--line-subtle);
-  background: rgba(9, 24, 38, 0.9);
-  color: var(--txt);
-  font: 700 12px/1.1 var(--font-display, var(--font-body));
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.op-mode-btn.active[data-op-mode-btn="easy"] {
-  background: rgba(53, 224, 255, 0.18);
-  border-color: var(--cy);
-  color: #e6fbff;
-  box-shadow: 0 0 10px rgba(53, 224, 255, 0.35);
-}
-.op-mode-btn.active[data-op-mode-btn="hard"] {
-  background: rgba(255, 132, 62, 0.2);
-  border-color: #ff8e4a;
-  color: #fff0e4;
-  box-shadow: 0 0 10px rgba(255, 132, 62, 0.38);
-}
-.op-mode-bar__meta {
-  font-size: 11.5px;
-  color: var(--dim);
-}
 .op-controls-wrap {
   display: flex;
   flex-direction: column;
@@ -114,11 +61,6 @@
 .hard-log .w { color: var(--amb); }
 .hard-log .e { color: var(--red); }
 .hard-log .k { color: var(--grn); }
-
-/* Hard-Mode-only Electrical Live tabs/panels hidden in Easy Mode */
-#nmfDraftingBoard:not([data-board-mode="hard"]) [data-hard-only="true"] {
-  display: none !important;
-}
 
 /* Hard Mode NMF DK II Left & Right Control Consoles (Sheet 61) */
 .hard-consoles-panel {
@@ -232,9 +174,14 @@
   min-width: 0;
   transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
-.nmf-ctrl-btn:hover {
+.nmf-ctrl-btn:hover:not(:disabled) {
   border-color: #5cd7ff;
   background: rgba(20, 58, 88, 0.95);
+}
+.nmf-ctrl-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
 }
 .nmf-ctrl-btn.active {
   background: rgba(24, 134, 96, 0.35);
@@ -304,6 +251,99 @@
   background: #ff5464;
   box-shadow: 0 0 8px #ff5464;
 }
+@keyframes nmfLampBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.2; }
+}
+.nmf-lamp.on.blink i {
+  animation: nmfLampBlink 0.65s steps(2, start) infinite;
+}
+.nmf-lamp--amb.on.blink {
+  background: rgba(255, 200, 74, 0.22);
+  border-color: rgba(255, 200, 74, 0.9);
+  color: #ffe39b;
+  box-shadow: 0 0 10px rgba(255, 200, 74, 0.35);
+  animation: nmfLampBlink 0.65s steps(2, start) infinite;
+}
+.nmf-lamp--red.on.blink {
+  background: rgba(255, 84, 100, 0.26);
+  border-color: rgba(255, 84, 100, 0.95);
+  color: #ffd0d5;
+  box-shadow: 0 0 12px rgba(255, 84, 100, 0.45);
+  animation: nmfLampBlink 0.55s steps(2, start) infinite;
+}
+.sea-wave-bar {
+  margin-top: 7px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(53, 224, 255, 0.28);
+  background: rgba(5, 18, 30, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sea-wave-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.sea-wave-bar__top small {
+  color: var(--dim);
+  font-weight: 400;
+}
+.sea-wave-bar__input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sea-wave-bar__input input[type="range"] {
+  width: 92px;
+  accent-color: #35e0ff;
+}
+.sea-wave-bar__input input[type="number"] {
+  width: 46px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line-subtle);
+  background: #081826;
+  color: #e8f8ff;
+  font: 700 11px var(--font-mono);
+  text-align: right;
+}
+.sea-wave-bar__heel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 600 10.5px/1.2 var(--font-mono);
+  color: #b7d8eb;
+}
+.heel-sensor-tag {
+  color: var(--dim);
+  font-size: 9.5px;
+}
+.heel-badge {
+  padding: 2px 6px;
+  border-radius: 99px;
+  font: 700 9.5px/1 var(--font-mono);
+  background: rgba(46, 204, 113, 0.16);
+  color: #6df0a6;
+  border: 1px solid rgba(46, 204, 113, 0.4);
+}
+.heel-badge.warn {
+  background: rgba(255, 196, 77, 0.2);
+  color: #ffd37a;
+  border-color: rgba(255, 196, 77, 0.65);
+  animation: nmfLampBlink 0.65s steps(2, start) infinite;
+}
+.heel-badge.alarm {
+  background: rgba(255, 79, 90, 0.22);
+  color: #ff8e96;
+  border-color: rgba(255, 79, 90, 0.75);
+  animation: nmfLampBlink 0.55s steps(2, start) infinite;
+}
 .nmf-spare-slot {
   display: flex;
   align-items: center;
@@ -328,6 +368,143 @@
   color: #dff4ff;
   font: 700 10px/1.2 var(--font-mono);
   cursor: pointer;
+}
+
+/* Separate Power Request Controller (Sheet 58 · SR10–SR15) */
+.power-req-panel {
+  padding: 8px 10px;
+  border-color: rgba(53, 224, 255, 0.36);
+}
+.power-req-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.power-req-head h2 {
+  margin: 0;
+  font-size: 11px;
+  color: #e6f8ff;
+}
+.power-req-head p {
+  margin: 2px 0 0;
+  font: 10px/1.2 var(--font-mono);
+  color: #93bbd1;
+}
+.power-avail-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(7, 20, 32, 0.92);
+  border: 1px solid rgba(108, 152, 178, 0.42);
+  font: 700 10px/1.1 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: #8ab0c4;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.power-avail-lamp i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 10px;
+  background: #23384a;
+  border: 1px solid rgba(154, 194, 218, 0.45);
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+.power-avail-lamp.pending {
+  color: #ffe39e;
+  border-color: rgba(255, 196, 68, 0.7);
+  background: rgba(64, 46, 12, 0.55);
+}
+.power-avail-lamp.pending i {
+  background: #ffc84a;
+  box-shadow: 0 0 9px #ffc84a;
+}
+.power-avail-lamp.on {
+  color: #e8fff5;
+  border-color: rgba(61, 240, 158, 0.8);
+  background: rgba(14, 72, 48, 0.65);
+  box-shadow: 0 0 12px rgba(61, 240, 158, 0.28);
+}
+.power-avail-lamp.on i {
+  background: #3df09e;
+  box-shadow: 0 0 10px #3df09e;
+}
+.power-req-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.pwr-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(112, 168, 200, 0.48);
+  background: rgba(13, 39, 62, 0.94);
+  color: #e2f5ff;
+  font: 700 11px/1.2 var(--font-mono);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+}
+.pwr-btn small {
+  font: 600 9px/1.1 var(--font-mono);
+  color: #93bbd1;
+}
+.pwr-btn--req:hover {
+  border-color: #5ee2ff;
+  background: rgba(18, 62, 96, 0.96);
+}
+.pwr-btn--req.pressed,
+.pwr-btn--req:active {
+  background: rgba(22, 124, 194, 0.72);
+  border-color: #6df0ff;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(94, 226, 255, 0.55);
+  transform: translateY(1px);
+}
+.pwr-btn--off {
+  border-color: rgba(224, 112, 86, 0.55);
+  background: rgba(58, 22, 26, 0.82);
+}
+.pwr-btn--off:hover {
+  border-color: #ff7a6b;
+  background: rgba(84, 28, 34, 0.9);
+}
+.pwr-btn--off.active {
+  background: #c92d3a;
+  border-color: #ff9ca4;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 76, 92, 0.62);
+}
+.pwr-btn--off.active small {
+  color: #ffdce0;
+}
+.pwr-btn--thermo {
+  grid-column: 1 / -1;
+  border-color: rgba(240, 185, 58, 0.48);
+  background: rgba(24, 42, 58, 0.9);
+}
+.pwr-btn--thermo:hover {
+  border-color: #ffd166;
+  background: rgba(34, 56, 76, 0.94);
+}
+.pwr-btn--thermo.active {
+  background: rgba(186, 114, 18, 0.52);
+  border-color: #ffc84a;
+  color: #fff6dc;
+  box-shadow: 0 0 10px rgba(255, 200, 74, 0.45);
+}
+.pwr-btn--thermo.active small {
+  color: #ffe8ad;
 }
 
 #operationPage > aside {
@@ -983,7 +1160,6 @@
   #operationPage.active {
     grid-template-columns: 1fr;
     grid-template-areas:
-      "modebar"
       "viewport"
       "controls";
     height: auto;

@@ -169,6 +169,13 @@ declare global {
       craneOn?: boolean;
       relayLatched?: boolean;
       powerRequested?: boolean;
+      startPermitted?: boolean;
+      powerRequestOff?: boolean;
+      powerRequestPending?: boolean;
+      powerReqPressed?: boolean;
+      roomThermostat?: boolean;
+      roomFanTimerDone?: boolean;
+      roomFanTimerRemaining?: number;
     };
   }
 }
@@ -262,13 +269,6 @@ export function initOemControlSheets(): void {
   };
 
   const refresh = (): void => {
-    const board = $('nmfDraftingBoard');
-    const isHardMode = board?.dataset.boardMode === 'hard';
-    if (activeSheet === 'plc1a23' && !isHardMode) {
-      setSheet('hoist');
-      return;
-    }
-
     let motion: string | null = null;
     try {
       motion = typeof window.activeMotion === 'function' ? window.activeMotion() : null;
@@ -292,23 +292,19 @@ export function initOemControlSheets(): void {
     const sm = window.getSafetyModel?.();
     const stopped = Boolean(window.elecStopped);
     const safetyFault = Boolean(
-      sm?.fault || document.querySelector('[data-safety-fault].active')
+      sm?.fault || document.querySelector('[data-hard-safety-fault].active')
     );
     const limitInhibit = Boolean(
       state.block && String(state.block).toLowerCase().includes('limit')
     );
-    // In Hard Mode, Power Available energizes 1K8.6 (Sheet 8) -> 1K5.4 (Sheet 5),
+    // Power Available energizes 1K8.6 (Sheet 8) -> 1K5.4 (Sheet 5),
     // closing all 1K5.4 Ready contacts across Hoist (33), Jib (34), and Slew (35).
-    // In Easy Mode, Crane Selector ON closes 1K5.4.
-    const craneSelectorOn = Boolean(sm?.craneOn);
-    const ready = isHardMode
-      ? Boolean(sm?.powerRequested && !state.es && !safetyFault && !stopped)
-      : Boolean(craneSelectorOn && !state.es && !safetyFault && !stopped);
+    const ready = Boolean(sm?.powerRequested && !state.es && !safetyFault && !stopped);
     const blocked = !ready;
 
     const spec = SHEET_GEOMETRY[activeSheet];
 
-    const hardPowerOff = isHardMode && !sm?.powerRequested;
+    const hardPowerOff = !sm?.powerRequested;
 
     if (activeSheet === 'plc1a23') {
       const busLive = Boolean(!hardPowerOff && !state.es && !stopped);
@@ -438,7 +434,6 @@ export function initOemControlSheets(): void {
     const cmdBlocked = blocked || limitInhibit;
     const loadT = state.c?.m ?? 0;
     const hardFastOn =
-      isHardMode &&
       activeSheet === 'hoist' &&
       !hardPowerOff &&
       !cmdBlocked &&
@@ -455,7 +450,7 @@ export function initOemControlSheets(): void {
         activeSheet === 'hoist' &&
         direction === 'up' &&
         (motion === 'hf' || Boolean(state.hs) || Boolean(state.fastBypass)) &&
-        (!isHardMode || loadT < 35)
+        loadT < 35
       ) {
         setPathState('dbControlFast', !cmdBlocked, cmdBlocked);
       }
@@ -510,7 +505,7 @@ export function initOemControlSheets(): void {
     const target = e.target as HTMLElement | null;
     if (
       target?.closest(
-        '#craneSelector,#safetyReset,#safetyRestore,[data-safety-fault],#bPow,#bEs,#bRst,#hardCraneSelector,#hardSafetyReset,#hardSafetyRestore,[data-hard-safety-fault],#hardPow,#hardMotorOff,#hardStartPermBtn,#hardFastBypass,#hardHs,#hardMode,#hardStowJib,#hardEs,#hardRst,[data-op-mode-btn]'
+        '#hardCraneSelector,#hardSafetyReset,#hardSafetyRestore,[data-hard-safety-fault],#hardPow,#hardMotorOff,#hardStartPermBtn,#hardPowerReqBtn,#hardPowerReqOffBtn,#hardFastBypass,#hardHs,#hardMode,#hardStowJib,#hardEs,#hardRst'
       )
     ) {
       setTimeout(refresh, 0);

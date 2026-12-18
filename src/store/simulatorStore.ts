@@ -29,7 +29,7 @@ const initialCraneState: CraneTelemetryState = {
 export const simulatorStore = createStore<SimulatorStoreState>((set) => ({
   activePage: 'homePage',
   electricalTab: 'control',
-  operationMode: 'easy',
+  operationMode: 'hard',
   drawerOpen: false,
   gltfStatus: 'procedural',
   crane: { ...initialCraneState },

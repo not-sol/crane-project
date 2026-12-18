@@ -118,160 +118,14 @@
   <p id="answerFeedback" class="assessment-summary"></p>
  </div>
 </section>
-<main id="operationPage" class="appPage" data-op-mode="easy">
-<div class="op-mode-bar" id="opModeBar" role="tablist" aria-label="Crane operation difficulty mode">
- <div class="op-mode-bar__left">
-  <span class="op-mode-bar__label">OPERATION MODE</span>
-  <button type="button" class="op-mode-btn active" role="tab" aria-selected="true" data-op-mode-btn="easy">EASY MODE</button>
-  <button type="button" class="op-mode-btn" role="tab" aria-selected="false" data-op-mode-btn="hard">HARD MODE</button>
- </div>
- <span class="op-mode-bar__meta" id="opModeMeta">Easy Mode · Standard controls &amp; OEM circuits (independent state)</span>
-</div>
+<main id="operationPage" class="appPage" data-op-mode="hard">
 <section>
- <div class="panel"><div class="btns" style="margin-bottom:6px;align-items:center"><button id="vGL" class="act">3D view</button><button id="liveElectricalTab" type="button">⚡ Electrical live</button><button id="vSide">Side view</button><button id="vSig">Signalman</button><button id="bLive" title="A signalman guides you through the task">Live signalman</button><span id="camBtns" class="btns" style="margin-left:10px"><button data-v="orbit">Orbit</button><button data-v="top">Top</button><button data-v="cabin">Cabin</button><button id="bNight">Night</button><button id="bHolo" class="act">Overlay</button></span><span id="orbitHint" style="color:var(--dim);font-size:12px">Drag to orbit, wheel to zoom</span></div><div class="frame"><canvas id="gl" width="700" height="520" style="cursor:grab;touch-action:none"></canvas><canvas id="side" width="700" height="520" style="display:none"></canvas><canvas id="sig" width="700" height="520" style="display:none"></canvas><div id="ov"></div><canvas id="sigMini" width="215" height="240" style="position:absolute;right:10px;top:10px;width:150px;height:auto;display:none;border:2px solid #f2b134;border-radius:6px;background:#1b2a36;pointer-events:none"></canvas></div><div id="liveElectricalPane" aria-label="Live electrical schematic" hidden><div class="led-head"><strong id="ledPaneTitle">NMF DKII · LIVE ELECTRICAL SCHEMATIC</strong><span id="ledCommand">NEUTRAL · NO OUTPUT</span></div><div id="ledBoardMount"></div></div><div id="sigBtns" class="btns" style="display:none;margin-top:8px"></div></div>
+ <div class="panel"><div class="btns" style="margin-bottom:6px;align-items:center"><button id="vGL" class="act">3D view</button><button id="liveElectricalTab" type="button">⚡ Electrical live</button><button id="vSide">Side view</button><button id="vSig">Signalman</button><button id="bLive" title="A signalman guides you through the task">Live signalman</button><span id="camBtns" class="btns" style="margin-left:10px"><button data-v="orbit">Orbit</button><button data-v="top">Top</button><button data-v="cabin">Cabin</button><button id="bNight">Night</button><button id="bHolo" class="act">Overlay</button></span><span id="orbitHint" style="color:var(--dim);font-size:12px">Drag to orbit, wheel to zoom</span></div><div class="frame"><canvas id="gl" width="700" height="520" style="cursor:grab;touch-action:none"></canvas><canvas id="side" width="700" height="520" style="display:none"></canvas><canvas id="sig" width="700" height="520" style="display:none"></canvas><div id="ov"></div><canvas id="sigMini" width="215" height="240" style="position:absolute;right:10px;top:10px;width:150px;height:auto;display:none;border:2px solid #f2b134;border-radius:6px;background:#1b2a36;pointer-events:none"></canvas></div><div id="liveElectricalPane" aria-label="Live electrical schematic" hidden><div class="led-head"><strong id="ledPaneTitle">NMF DKII · LIVE ELECTRICAL SCHEMATIC (HARD MODE)</strong><span id="ledCommand">NEUTRAL · NO OUTPUT</span></div><div id="ledBoardMount"></div></div><div id="sigBtns" class="btns" style="display:none;margin-top:8px"></div></div>
 </section>
 <aside style="display:flex;flex-direction:column;gap:10px">
-<div id="easyControlsWrap" class="op-controls-wrap">
- <div class="panel" style="padding:6px 8px"><h2 style="font-size:11px;margin:0 0 4px">Crane display (CC3000 style)</h2>
-  <div class="disp" id="disp"></div><div class="lamps" id="lamps"></div>
-  <div class="ww-head"><span>Luffing limits WW0–WW7 · 1A14.1 (Sheet 16 / 56)</span><span>45t: 4.0–26.5m · 40t: 3.5–29.5m</span></div>
-  <div class="ww-strip" id="wwStrip" aria-label="Luffing limit switches WW0 to WW7"></div></div>
- <div class="panel"><h2>Operation</h2>
-  <div class="btns">
-   <button id="bPow">Start motor (P)</button>
-   <button id="bEs" class="estop">Emergency stop (Esc)</button>
-   <button id="bHs">Speed: high (H)</button>
-   <button id="bMode">Mode: hook</button>
-   <button id="bAtt">Attach / release (Space)</button>
-   <button id="bRst">Reset</button>
-   <select id="sp" aria-label="Simulation speed"><option value="1">Time ×1</option><option value="2">Time ×2</option><option value="4">Time ×4</option></select>
-  </div></div>
- <div class="panel"><h2>Control levers (drag; they spring back to neutral)</h2>
-  <div class="sticks"><div><h3>Left lever: slew / hoist</h3><div id="stL"></div></div><div><h3>Right lever: luffing</h3><div id="stR"></div></div></div>
-  <div class="keys" style="margin-top:8px"><kbd>←</kbd><kbd>→</kbd> slew &nbsp;<kbd>↑</kbd><kbd>↓</kbd> hoist &nbsp;<kbd>W</kbd><kbd>S</kbd> luff in/out &nbsp;<kbd>Space</kbd> attach</div>
- <div class="panel safety-panel" id="safetyPanel">
-  <div class="safety-head"><div><h2>Safety interlocks & pre-start checks</h2><p>OEM-based training simulation · sheets 4, 5, 7, 8, 12, 18, 36</p></div><span id="safetyLamp" class="safety-badge waiting">RESET REQUIRED</span></div>
-  <div class="safety-status" id="safetyStatus">Safety chain healthy. Press the safety reset before starting.</div>
-  <div class="safety-controls">
-   <button class="safety-toggle" id="craneSelector">Crane selector: OFF</button>
-   <button class="safety-reset" id="safetyReset">Safety reset (1S7.4)</button>
-   <button class="safety-restore" id="safetyRestore">Restore selected fault</button>
-  </div>
-  <div class="safety-fault-grid">
-   <button data-safety-fault="estop-panel">Panel E-stop</button>
-   <button data-safety-fault="estop-ladder">Ladder E-stop</button>
-   <button data-safety-fault="estop-switchboard">Switchboard E-stop</button>
-   <button data-safety-fault="estop-deck">Deck E-stop</button>
-   <button data-safety-fault="motor-overload">Motor overload</button>
-   <button data-safety-fault="hoist-overspeed">Hoist overspeed</button>
-   <button data-safety-fault="jib-overspeed">Jib overspeed</button>
-   <button data-safety-fault="load-pin-failure">Load pin fault</button>
-   <button data-safety-fault="oil-temp-85">Oil temperature 85°C</button>
-  </div>
-  <div class="safety-diagram-wrap exact-oem-wrap">
-   <div class="safety-diagram-title">OEM SAFETY CIRCUIT · SHEET 4 · ORIGINAL WIRING GEOMETRY PRESERVED</div>
-   <div class="exact-sheet-shell" id="exactSafetySheet">
-    <div class="exact-sheet-bar"><b>ELC 824-0700-141 (4) · SHEET 4 / 62</b><span>230 V AC · 60 Hz · Emergency-stop circuit</span></div>
-    <div class="exact-sheet-canvas">
-     <img alt="NMF OEM Sheet 4 emergency-stop safety circuit (1A4.1 / 1K4.1) CAD schematic with English labels" src="assets/images/oem-safety-sheet4-en.svg">
-     <svg id="exactSafetyOverlay" viewBox="0 0 2105 1488" preserveAspectRatio="none" aria-label="Animated electrical flow overlay on the NMF sheet 4 drawing">
-      <defs><filter id="exactFlowGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="2105" height="1488"><feGaussianBlur stdDeviation="5" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <!-- Exact wire-aligned paths following the Sheet 4 series E-stop loop (S33 -> 1K4.1 13-14 -> 2S4.1 -> 1S4.2 -> 1S4.3 -> S12/S22). -->
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" filter="url(#exactFlowGlow)">
-       <path id="esFlowA" class="exact-flow" d="M762 524 V248 M762 204 V130 H444 V268"/>
-       <path id="esFlowB" class="exact-flow" d="M444 312 V496"/>
-       <path id="esFlowC" class="exact-flow" d="M444 540 V636"/>
-       <path id="esFlowD" class="exact-flow" d="M444 680 V734 H532 V432 H692 V524 M622 432 V524"/>
-      </g>
-      <g id="esContactIndicators" fill="none" stroke-width="7">
-       <circle id="esIndPanel" cx="444" cy="290" r="22"/>
-       <circle id="esIndLadder" cx="444" cy="518" r="22"/>
-       <circle id="esIndBoard" cx="444" cy="658" r="22"/>
-      </g>
-      <!-- Separate deck E-stop slip-ring / relay path: 1L1-1T3 -> 1X2:17 -> SR8 -> NC 21-22 -> SR9 -> 1X2:18 -> 1K4.1 -> 1L2-1T3. -->
-      <path id="esDeckFlow" class="exact-flow" d="M1538 92 V384 M1538 428 V752 M1538 774 V896"/>
-      <circle id="esIndDeck" cx="1538" cy="406" r="24" fill="none" stroke-width="7"/>
-     </svg>
-    </div>
-    <div class="exact-sheet-legend"><span><i class="flow-cyan"></i> Energized path</span><span><i class="flow-green"></i> Closed / healthy contact</span><span><i class="flow-red"></i> Open / tripped contact</span><span>Static base drawing: OEM sheet unchanged</span></div>
-   </div>
-   <div class="exact-translation"><b>English reference (German wording retained on the original drawing):</b> NOT AUS = Emergency stop · STEUERPULT = Control panel · AUFSTIEG = Access ladder · SCHALTSCHRANK = Control cabinet · SCHLEIFRING = Slip ring · NOT AUS STEUERPULT = Control-panel emergency stop · NOT AUS AUFSTIEG = Access-ladder emergency stop · NOT AUS SCHALTSCHRANK = Control-cabinet emergency stop · BETRIEBSSTUNDENZÄHLER = Service-hour counter · LÜFTER = Fan · NOT-AUS-RELAIS = Emergency-stop relay.</div>
-   <div class="exact-safety-readout" id="exactSafetyReadout">Safety loop state is waiting for reset. The three NC emergency-stop contacts are monitored in series by safety relay 1A4.1.</div>
-  </div>
-
-  <div class="pilot-card-panel" id="pilotCardPanel">
-   <div class="pilot-card-head"><div><b>INTERFERENCE PILOT PRINT CARD · 1A36.1</b><small>OEM sheet 36 · NMF No. 1810 PR 018 · English CAD schematic</small></div><span id="pilotCardState" class="pilot-card-state">NO ACTIVE CARD ALARMS</span></div>
-   <div class="exact-sheet-shell">
-    <div class="exact-sheet-bar"><b>ELC 824-0700-141 (4) · SHEET 36 / 62</b><span>Alarm / fault indication interface · English edition</span></div>
-    <div class="exact-sheet-canvas pilot-canvas">
-     <img alt="NMF sheet 36 interference pilot print card 1A36.1 CAD schematic with English labels" src="assets/images/oem-pilot-card-en.svg">
-     <svg id="pilotCardOverlay" viewBox="0 0 2105 1488" preserveAspectRatio="none" aria-label="Animated fault indication overlay on NMF pilot print card schematic">
-      <defs><filter id="pilotGlow"><feGaussianBlur stdDeviation="4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <g fill="none" stroke-width="8" stroke-linecap="round" filter="url(#pilotGlow)">
-       <path id="pilotSupply24vFlow" class="pilot-flow" d="M170 89 H713 V245 M416 89 V245 M562 89 V245"/>
-       <path id="pilotAlarmStopFlow" class="pilot-flow" d="M196 286 V520"/>
-       <path id="pilotCooler1Flow" class="pilot-flow" d="M416 282 V520"/>
-       <path id="pilotCooler2Flow" class="pilot-flow" d="M562 282 V520"/>
-       <path id="pilotGearCoolerFlow" class="pilot-flow" d="M713 282 V520"/>
-       <path id="pilotEMotorFlow" class="pilot-flow" d="M956 420 V520"/>
-       <path id="pilotOilTempFlow" class="pilot-flow" d="M1188 420 V520"/>
-       <path id="pilotOilLowFlow" class="pilot-flow" d="M1418 420 V520"/>
-       <path id="pilotHoseFlow" class="pilot-flow" d="M1641 420 V520"/>
-       <path id="pilotGearTempFlow" class="pilot-flow" d="M1885 420 V520"/>
-       <path id="pilotHoistBrakeFlow" class="pilot-flow" d="M250 720 V822"/>
-       <path id="pilotJibBrakeFlow" class="pilot-flow" d="M490 720 V822"/>
-       <path id="pilotSlewBrakeFlow" class="pilot-flow" d="M730 720 V822"/>
-       <path id="pilotHoistPulseFlow" class="pilot-flow" d="M965 720 V822"/>
-       <path id="pilotJibPulseFlow" class="pilot-flow" d="M1195 720 V822"/>
-       <path id="pilotLoadPinFlow" class="pilot-flow" d="M1425 720 V822"/>
-      </g>
-      <g id="pilotStatusDots" fill="#ffffff" stroke-width="7">
-       <circle id="pdAlarm" cx="196" cy="520" r="15"/><circle id="pdCooler1" cx="416" cy="520" r="15"/><circle id="pdCooler2" cx="562" cy="520" r="15"/><circle id="pdGearCooler" cx="713" cy="520" r="15"/>
-       <circle id="pdEMotor" cx="956" cy="520" r="15"/><circle id="pdOilTemp" cx="1188" cy="520" r="15"/><circle id="pdOilLow" cx="1418" cy="520" r="15"/><circle id="pdHose" cx="1641" cy="520" r="15"/><circle id="pdGearTemp" cx="1885" cy="520" r="15"/>
-       <circle id="pdHoistBrake" cx="250" cy="828" r="15"/><circle id="pdJibBrake" cx="490" cy="828" r="15"/><circle id="pdSlewBrake" cx="730" cy="828" r="15"/><circle id="pdHoistPulse" cx="965" cy="828" r="15"/><circle id="pdJibPulse" cx="1195" cy="828" r="15"/><circle id="pdLoadPin" cx="1425" cy="828" r="15"/>
-      </g>
-     </svg>
-    </div>
-    <div class="exact-sheet-legend"><span><i class="flow-amber"></i> Active alarm / fault indication</span><span><i class="flow-cyan"></i> Live signal path</span><span>Clean English CAD schematic · OEM device references and terminal numbers retained</span></div>
-   </div>
-   <div class="pilot-translation"><b>English schematic note:</b> All OEM German terms on Sheet 36 (1A36.1 Fault Indication / Interference Pilot Print Card) are translated directly into English while preserving exact terminal numbers (51–76), PLC module 1A25.1 outputs (Q1.1.2.0.4–Q1.1.2.1.6), and relay contact references (69–70 / 73–74).</div>
-   <div class="pilot-fault-controls">
-    <button data-pilot-fault="alarmStop">Alarm stop · 1S36.1</button>
-    <button data-pilot-fault="cooler1">Oil cooler 1 failure · 1Q2.1</button>
-    <button data-pilot-fault="cooler2">Oil cooler 2 failure · 1Q2.2</button>
-    <button data-pilot-fault="gearCooler">Gear-oil cooler failure · 1Q2.3</button>
-    <button data-pilot-fault="oilTemp">Oil temperature 85°C</button>
-    <button data-pilot-fault="oilLow">Low oil level</button>
-    <button data-pilot-fault="hose">Hydraulic hose damage</button>
-    <button data-pilot-fault="gearTemp">Gear-oil temperature</button>
-    <button data-pilot-fault="hoistBrake">Hoisting brake indication</button>
-    <button data-pilot-fault="jibBrake">Jib brake indication</button>
-    <button data-pilot-fault="slewBrake">Slewing brake indication</button>
-    <button data-pilot-fault="hoistPulse">Hoist pulse-counter fault</button>
-    <button data-pilot-fault="jibPulse">Jib pulse-counter fault</button>
-    <button data-pilot-fault="loadPin">Load-pin failure</button>
-    <button id="pilotClearAll" class="pilot-clear">Clear pilot-card test faults</button>
-   </div>
-   <div id="pilotCardReadout" class="pilot-card-readout">The card is clear. Activate a test fault to observe the corresponding indication path.</div>
-   <p class="safety-footnote">The pilot print card sheet identifies alarm inputs and digital indications. Its outputs are shown as indications; this diagram alone does not prove that every alarm stops the crane. Only the E-stop chain is treated as the hardwired safety loop here. Actual alarm response and trip class must be confirmed from the PLC program and OEM documentation.</p>
-  </div>
-  <div class="estop-sequence" id="estopSequence">
-   <div class="estop-sequence-head"><div><b>GUIDED EMERGENCY-STOP SEQUENCE</b><small>Follow the operating sequence and observe the actual training schematic below.</small></div><span id="seqBadge">STEP 0 / 7</span></div>
-   <div class="seq-progress"><i id="seqProgress"></i></div>
-   <div id="seqInstruction" class="seq-instruction">Begin with a healthy, reset safety chain. This guided exercise uses the control-panel emergency stop 2S4.1.</div>
-   <div class="seq-actions">
-    <button id="seqPrepare">1 · Prepare crane</button><button id="seqStart">2 · Start motor</button><button id="seqTrip" class="estop">3 · Trigger E-stop</button><button id="seqVerify">4 · Verify shutdown</button><button id="seqRestore">5 · Release E-stop</button><button id="seqReset">6 · Safety reset</button><button id="seqRestart">7 · Restart test</button>
-   </div>
-   <div id="seqFeedback" class="seq-feedback">The sequence will check selector state, safety relay state, auxiliary contacts, motor starter outputs and brake-release outputs.</div>
-  </div>
-  <div class="safety-inputs" id="safetyInputs"></div>
-  <p class="safety-footnote">The emergency-stop loop and device references follow the NMF drawing and supplied training slides. Overload, overspeed, load-pin and 85°C oil-temperature conditions are represented as PLC monitoring inhibits; the exact PLC response sequence is not fully defined by the wiring drawing. Training only — never bypass a safety device.</p>
- </div>
-</div>
-</div>
-<div id="hardControlsWrap" class="op-controls-wrap" hidden>
+<div id="hardControlsWrap" class="op-controls-wrap">
  <div class="panel hard-mode-banner">
-  <div><b>HARD MODE · INDEPENDENT CRANE CONSOLE</b><small>Separate crane state, controls &amp; Electrical Live circuits</small></div>
+  <div><b>HARD MODE · NMF DK II CRANE CONSOLE</b><small>Full OEM controls, safety interlocks &amp; Electrical Live circuits</small></div>
   <span class="hard-mode-pill">HARD</span>
  </div>
  <div class="panel" style="padding:6px 8px"><h2 style="font-size:11px;margin:0 0 4px">Hard Mode display (CC3000 style)</h2>
@@ -296,8 +150,8 @@
      <button type="button" id="hardStartPermBtn" class="nmf-ctrl-btn nmf-ctrl-btn--blue" title="Start Permission Request (U / Numpad 7)"><span>Start Perm</span><kbd>U/7</kbd></button>
      <div class="nmf-lamp nmf-lamp--amb" id="hmLampWaitStart"><i></i><span>Wait Start</span></div>
      <div class="nmf-lamp nmf-lamp--grn" id="hmLampStartRel"><i></i><span>Start Rel</span></div>
-     <div class="nmf-lamp nmf-lamp--amb" id="hmLampHeel3"><i></i><span>Heel 3°</span></div>
-     <div class="nmf-lamp nmf-lamp--amb" id="hmLampHeel5"><i></i><span>Heel 5°</span></div>
+     <div class="nmf-lamp nmf-lamp--amb" id="hmLampHeel3" title="Heeling 3 degrees alarm (Sheet 28 · 2H28.3)"><i></i><span>Heel 3 degrees</span></div>
+     <div class="nmf-lamp nmf-lamp--red" id="hmLampHeel5" title="Heeling 5 degrees alarm &amp; siren (Sheet 29 1K29.1 → Sheet 30 2H30.1/2H30.2)"><i></i><span>Heel 5 degrees</span></div>
      <div class="nmf-lamp nmf-lamp--red" id="hmLampFault"><i></i><span>Fault</span></div>
      <div class="nmf-lamp nmf-lamp--red" id="hmLampOverload"><i></i><span>Overload</span></div>
      <button type="button" id="hardMotorOff" class="nmf-ctrl-btn nmf-ctrl-btn--off" title="Motor Off (O / Numpad 9)"><span>Motor Off</span><kbd>O/9</kbd></button>
@@ -334,12 +188,51 @@
    <button type="button" id="hardRst">Reset Hard Mode</button>
    <select id="hardSp" aria-label="Hard mode simulation speed"><option value="1">Time ×1</option><option value="2">Time ×2</option><option value="4">Time ×4</option></select>
   </div>
+  <div class="sea-wave-bar" id="seaWaveBar" aria-label="Sea waves and crane heeling sensor 1A7.1">
+   <div class="sea-wave-bar__top">
+    <label for="seaWaveSlider"><b>Sea Waves</b> <small>(affects crane heeling)</small></label>
+    <div class="sea-wave-bar__input">
+     <input type="range" id="seaWaveSlider" min="0" max="7" step="0.5" value="0" aria-label="Sea wave level slider">
+     <input type="number" id="seaWaveInput" min="0" max="7" step="0.5" value="0" aria-label="Sea wave level degrees">
+     <span>°</span>
+    </div>
+   </div>
+   <div class="sea-wave-bar__heel" id="hardHeelIndicator" role="status" aria-live="polite">
+    <span class="heel-sensor-tag">1A7.1 HEEL SENSOR (Sheet 7)</span>
+    <b id="hardHeelValue">0.0° · 0.0 V</b>
+   </div>
+  </div>
+ </div>
+ <div class="panel power-req-panel" id="hardPowerReqPanel" aria-label="Power Request Controller — Sheet 58">
+  <div class="power-req-head">
+   <div>
+    <h2>Power Request Controller (Sheet 58)</h2>
+    <p>SR14–SR15 Power Request · SR12–SR13 Ready for Start · SR10–SR11 Power Available</p>
+   </div>
+   <div class="power-avail-lamp" id="hardPowerAvailLamp" role="status" aria-live="polite">
+    <i aria-hidden="true"></i>
+    <span id="hardPowerAvailText">POWER NOT AVAILABLE</span>
+   </div>
+  </div>
+  <div class="power-req-controls">
+   <button type="button" id="hardPowerReqBtn" class="pwr-btn pwr-btn--req" title="Non-latching push button (Sheet 58 · SR14–SR15): Press to request ship power (1 s delay)">
+    <span>Power Request</span>
+    <small>Non-latching · SR14–SR15</small>
+   </button>
+   <button type="button" id="hardPowerReqOffBtn" class="pwr-btn pwr-btn--off" aria-pressed="false" title="Latching push button (1S18.5): Latch ON to cut/block power request">
+    <span>Power Request OFF</span>
+    <small>Latching · 1S18.5</small>
+   </button>
+   <button type="button" id="hardRoomThermostatBtn" class="pwr-btn pwr-btn--thermo" aria-pressed="false" title="Room Thermostat 1B39.1 (Sheet 39): Simulate sudden ambient temp change to energize 1K39.1, Room Heater 1E41.1, and 5 s timer 1K39.3 -> Fan 1M41.1">
+    <span>Thermostat 1B39.1: NORMAL</span>
+    <small>Sheet 39/41 · Ambient Temp Change</small>
+   </button>
+  </div>
  </div>
  <div class="panel safety-panel" id="hardSafetyPanel">
   <div class="safety-head"><div><h2>Safety interlocks &amp; pre-start checks</h2><p>Hard Mode independent interlocks &amp; power request</p></div><span id="hardSafetyLamp" class="safety-badge waiting">RESET REQUIRED</span></div>
-  <div class="safety-status" id="hardSafetyStatus">Safety chain healthy. Request power, select CRANE ON, and press safety reset before starting.</div>
+  <div class="safety-status" id="hardSafetyStatus">Safety chain healthy. Press Power Request and reset safety before starting.</div>
   <div class="safety-controls">
-   <button class="safety-toggle" id="hardCraneSelector">Crane selector: OFF</button>
    <button class="safety-reset" id="hardSafetyReset">Safety reset (1S7.4)</button>
    <button class="safety-restore" id="hardSafetyRestore">Restore selected fault</button>
   </div>
@@ -428,18 +321,18 @@
  <div class="module-title"><h2>Live electrical diagram explorer</h2><span class="translation">NMF DK II · functional wiring diagrams based on ELC 824-0700-141 (4)</span></div>
  
 
-<div id="nmfDraftingBoard">
+<div id="nmfDraftingBoard" data-board-mode="hard">
  <div class="db-head"><b>NMF DKII · ELECTRICAL SCHEMATIC</b><span class="translation">OEM wiring diagrams · English translation references</span></div>
  <div class="db-tabs">
   <button class="selected" data-dbtab="control">CONTROL CIRCUIT · OEM SHEETS 33–35</button>
   <button data-dbtab="safety">SAFETY CIRCUIT · OEM SHEET 4</button>
   <button data-dbtab="power">MAIN MOTOR / POWER CIRCUIT · OEM SHEET 1</button>
-  <button data-dbtab="hardPower" data-hard-only="true">POWER &amp; COILS · 2, 3, 5</button>
-  <button data-dbtab="hardPlcCore" data-hard-only="true">PLC CORE &amp; SENSORS · 7–10</button>
-  <button data-dbtab="hardPlcIn" data-hard-only="true">PLC INPUTS · 12–22</button>
-  <button data-dbtab="hardBrakes" data-hard-only="true">BRAKES &amp; VALVES · 24, 26, 31</button>
-  <button data-dbtab="hardMonitors" data-hard-only="true">LAMPS &amp; MONITORS · 28–32</button>
-  <button data-dbtab="hardAux" data-hard-only="true">AUX, LIGHTS &amp; HEATERS · 37–41</button>
+  <button data-dbtab="hardPower">POWER &amp; COILS · 2, 3, 5, 58</button>
+  <button data-dbtab="hardPlcCore">PLC CORE &amp; SENSORS · 7–10</button>
+  <button data-dbtab="hardPlcIn">PLC INPUTS · 12–22</button>
+  <button data-dbtab="hardBrakes">BRAKES &amp; VALVES · 24, 26, 31</button>
+  <button data-dbtab="hardMonitors">LAMPS &amp; MONITORS · 28–32</button>
+  <button data-dbtab="hardAux">AUX, LIGHTS &amp; HEATERS · 37–41</button>
  </div>
  <div class="db-meta"><span id="dbCircuitName">HOISTING CONTROL · HOIST</span><span id="dbMotionLabel">COMMAND: NEUTRAL</span><span id="dbSupplyLabel">SUPPLY: +24 V DC / 0 V</span></div>
  <svg id="dbControl" viewBox="0 0 1800 1220" role="img" aria-label="NMF crane electrical control schematic with potentiometers, terminal strips, PLC outputs, relay contacts and solenoid valve coils">
@@ -581,7 +474,7 @@
    <button type="button" class="active" role="tab" aria-selected="true" data-oem-control="hoist">HOISTING · SHEET 33</button>
    <button type="button" role="tab" aria-selected="false" data-oem-control="jib">JIB · SHEET 34</button>
    <button type="button" role="tab" aria-selected="false" data-oem-control="slew">SLEWING · SHEET 35</button>
-   <button type="button" role="tab" aria-selected="false" data-oem-control="plc1a23" data-hard-only="true">1A23.1 PLC Output</button>
+   <button type="button" role="tab" aria-selected="false" data-oem-control="plc1a23">1A23.1 PLC Output</button>
   </div>
   <div class="db-oem-sheet-canvas db-control-canvas" id="dbOemControlCanvas">
    <img class="db-oem-sheet-img" id="dbOemControlImage" alt="NMF OEM hoisting control schematic sheet 33 (Hubwerk 1A33.1)" src="assets/images/oem-sheet33-hoist-control.svg">
@@ -640,6 +533,62 @@
    <button type="button" class="active" role="tab" aria-selected="true" data-safety-subtab="pilot">PILOT PRINT CARD 1A36.1 · SHEET 36</button>
    <button type="button" role="tab" aria-selected="false" data-safety-subtab="estop">EMERGENCY STOP CIRCUIT · SHEET 4</button>
    <button type="button" role="tab" aria-selected="false" data-safety-subtab="jiblimit">LIMIT SWITCH JIB · SHEET 16</button>
+  </div>
+  <div class="pilot-card-panel" id="pilotCardPanel" role="tabpanel">
+   <div class="pilot-card-head"><div><b>INTERFERENCE PILOT PRINT CARD · 1A36.1</b><small>OEM sheet 36 · NMF No. 1810 PR 018 · English CAD schematic</small></div><span id="pilotCardState" class="pilot-card-state">NO ACTIVE CARD ALARMS</span></div>
+   <div class="exact-sheet-shell">
+    <div class="exact-sheet-bar"><b>ELC 824-0700-141 (4) · SHEET 36 / 62</b><span>Alarm / fault indication interface · English edition</span></div>
+    <div class="exact-sheet-canvas pilot-canvas">
+     <img alt="NMF sheet 36 interference pilot print card 1A36.1 CAD schematic with English labels" src="assets/images/oem-pilot-card-en.svg">
+     <svg id="pilotCardOverlay" viewBox="0 0 2105 1488" preserveAspectRatio="none" aria-label="Animated fault indication overlay on NMF pilot print card schematic">
+      <defs><filter id="pilotGlow"><feGaussianBlur stdDeviation="4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <g fill="none" stroke-width="8" stroke-linecap="round" filter="url(#pilotGlow)">
+       <path id="pilotSupply24vFlow" class="pilot-flow" d="M170 89 H713 V245 M416 89 V245 M562 89 V245"/>
+       <path id="pilotAlarmStopFlow" class="pilot-flow" d="M196 286 V520"/>
+       <path id="pilotCooler1Flow" class="pilot-flow" d="M416 282 V520"/>
+       <path id="pilotCooler2Flow" class="pilot-flow" d="M562 282 V520"/>
+       <path id="pilotGearCoolerFlow" class="pilot-flow" d="M713 282 V520"/>
+       <path id="pilotEMotorFlow" class="pilot-flow" d="M956 420 V520"/>
+       <path id="pilotOilTempFlow" class="pilot-flow" d="M1188 420 V520"/>
+       <path id="pilotOilLowFlow" class="pilot-flow" d="M1418 420 V520"/>
+       <path id="pilotHoseFlow" class="pilot-flow" d="M1641 420 V520"/>
+       <path id="pilotGearTempFlow" class="pilot-flow" d="M1885 420 V520"/>
+       <path id="pilotHoistBrakeFlow" class="pilot-flow" d="M250 720 V822"/>
+       <path id="pilotJibBrakeFlow" class="pilot-flow" d="M490 720 V822"/>
+       <path id="pilotSlewBrakeFlow" class="pilot-flow" d="M730 720 V822"/>
+       <path id="pilotHoistPulseFlow" class="pilot-flow" d="M965 720 V822"/>
+       <path id="pilotJibPulseFlow" class="pilot-flow" d="M1195 720 V822"/>
+       <path id="pilotLoadPinFlow" class="pilot-flow" d="M1425 720 V822"/>
+      </g>
+      <g id="pilotStatusDots" fill="#ffffff" stroke-width="7">
+       <circle id="pdAlarm" cx="196" cy="520" r="15"/><circle id="pdCooler1" cx="416" cy="520" r="15"/><circle id="pdCooler2" cx="562" cy="520" r="15"/><circle id="pdGearCooler" cx="713" cy="520" r="15"/>
+       <circle id="pdEMotor" cx="956" cy="520" r="15"/><circle id="pdOilTemp" cx="1188" cy="520" r="15"/><circle id="pdOilLow" cx="1418" cy="520" r="15"/><circle id="pdHose" cx="1641" cy="520" r="15"/><circle id="pdGearTemp" cx="1885" cy="520" r="15"/>
+       <circle id="pdHoistBrake" cx="250" cy="828" r="15"/><circle id="pdJibBrake" cx="490" cy="828" r="15"/><circle id="pdSlewBrake" cx="730" cy="828" r="15"/><circle id="pdHoistPulse" cx="965" cy="828" r="15"/><circle id="pdJibPulse" cx="1195" cy="828" r="15"/><circle id="pdLoadPin" cx="1425" cy="828" r="15"/>
+      </g>
+     </svg>
+    </div>
+    <div class="exact-sheet-legend"><span><i class="flow-amber"></i> Active alarm / fault indication</span><span><i class="flow-cyan"></i> Live signal path</span><span>Clean English CAD schematic · OEM device references and terminal numbers retained</span></div>
+   </div>
+   <div class="pilot-translation"><b>English schematic note:</b> All OEM German terms on Sheet 36 (1A36.1 Fault Indication / Interference Pilot Print Card) are translated directly into English while preserving exact terminal numbers (51–76), PLC module 1A25.1 outputs (Q1.1.2.0.4–Q1.1.2.1.6), and relay contact references (69–70 / 73–74).</div>
+   <div class="pilot-fault-controls">
+    <button data-pilot-fault="alarmStop">Alarm stop · 1S36.1</button>
+    <button data-pilot-fault="cooler1">Oil cooler 1 failure · 1Q2.1</button>
+    <button data-pilot-fault="cooler2">Oil cooler 2 failure · 1Q2.2</button>
+    <button data-pilot-fault="gearCooler">Gear-oil cooler failure · 1Q2.3</button>
+    <button data-pilot-fault="oilTemp">Oil temperature 85°C</button>
+    <button data-pilot-fault="oilLow">Low oil level</button>
+    <button data-pilot-fault="hose">Hydraulic hose damage</button>
+    <button data-pilot-fault="gearTemp">Gear-oil temperature</button>
+    <button data-pilot-fault="hoistBrake">Hoisting brake indication</button>
+    <button data-pilot-fault="jibBrake">Jib brake indication</button>
+    <button data-pilot-fault="slewBrake">Slewing brake indication</button>
+    <button data-pilot-fault="hoistPulse">Hoist pulse-counter fault</button>
+    <button data-pilot-fault="jibPulse">Jib pulse-counter fault</button>
+    <button data-pilot-fault="loadPin">Load-pin failure</button>
+    <button id="pilotClearAll" class="pilot-clear">Clear pilot-card test faults</button>
+   </div>
+   <div id="pilotCardReadout" class="pilot-card-readout">The card is clear. Activate a test fault to observe the corresponding indication path.</div>
+   <p class="safety-footnote">The pilot print card sheet identifies alarm inputs and digital indications. Its outputs are shown as indications; this diagram alone does not prove that every alarm stops the crane. Only the E-stop chain is treated as the hardwired safety loop here. Actual alarm response and trip class must be confirmed from the PLC program and OEM documentation.</p>
   </div>
   <div id="dbSafetyEstopPanel" class="db-safety-subpanel hidden" role="tabpanel" aria-label="Emergency Stop Circuit Sheet 4">
   <div class="db-oem-sheet-head"><b>EMERGENCY STOP CIRCUIT · OEM DRAWING 824-0700-141 (4) · SHEET 4</b><span>Original emergency-stop wiring geometry and DIN symbols preserved · 230 V AC / 60 Hz</span></div>
@@ -841,7 +790,7 @@
   <div class="db-oem-translation" id="dbMotorTranslation"><b>English translations — OEM Sheet 1:</b> HAUPTEINSPEISUNG = Main supply · SCHLEIFRING = Slip ring · HAUPTMOTOR = Main motor · SCHALTSCHRANK = Control cabinet · DATUM = Date · BEARB. = Drawn by · GEPR. = Checked by · ZUST. ÄNDERUNG = Revision / change · NORM = Standard · URSPR. = Original · ERS. F. = Replaces · ERS. D. = Replaced by · BLATT = Sheet · VON = Of · SCHALTSCHRANK H / B / T = Control cabinet height / width / depth · 185 kW / max. 280 kW = motor rating shown on drawing · 440 V / 60 Hz = supply shown on drawing. Device references 1K5.7, 1K5.8 and 1K5.9 remain unchanged. The drawing shows 1K5.7 as the main contactor, 1K5.8 as the delta contactor and 1K5.9 as the star-point contactor.</div>
   <div class="db-oem-readout" id="dbMotorReadout">Motor stopped · no energized main-motor conductor flow. Start the motor to see the OEM three-phase supply path, main contactor and star/delta stage animate on the original drawing.</div>
  </div>
- <div id="dbHardSheets" class="hidden db-oem-safety" data-hard-only="true" role="group" aria-label="Hard Mode OEM Electrical Sheets 2 to 41">
+ <div id="dbHardSheets" class="hidden db-oem-safety" role="group" aria-label="Hard Mode OEM Electrical Sheets 2 to 41">
   <div class="db-oem-subtabs db-safety-subtabs" id="dbHardSubtabs" role="tablist" aria-label="Hard mode sheet selection"></div>
   <div class="db-oem-sheet-head"><b id="dbHardSheetTitle">HARD MODE OEM SCHEMATIC</b><span id="dbHardSheetMeta">NMF Drawing 824-0700-141 (4)</span></div>
   <div class="db-oem-sheet-canvas" id="dbHardSheetCanvas">

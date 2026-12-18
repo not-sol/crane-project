@@ -508,6 +508,13 @@
   opacity: 1;
   animation: hardLampPulse 1.8s ease-in-out infinite;
 }
+@keyframes dbLampBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.12; }
+}
+#dbHardSheetOverlay .db-es-lamp-glow.live.blink {
+  animation: dbLampBlink 0.65s steps(2, start) infinite;
+}
 #dbHardSheetOverlay .db-es-lamp-glow.off {
   opacity: 0;
   animation: none;

@@ -24,28 +24,19 @@ const initCargo=()=>[
  {n:"Heavy unit",m:45,x:8,y:12,w:4.4,d:3.6,h:2.8,c:"#e6a23c"},
  {n:"Overload test",m:52,x:-4,y:-28,w:5,d:5,h:3,c:"#e5484d"}].map(o=>(o.z=0,o));
 const zones=[[25,-12],[25,0],[25,12]];
-let opMode='easy';
-const makeInitialState=()=>({power:false,start:0,es:false,hs:true,grab:false,park:false,loadStep45:true,fastBypass:false,horn:false,cabinLight:false,wiper:false,jibWarn:false,floodLight:false,leverMoved:false,brakeActive:false,a:55,th:0,z:8,v:{l:0,s:0,h:0},oil:38,hours:0,c:null,kw:0,block:""});
-const modeSnapshots={easy:null,hard:null};
+const makeInitialState=()=>({power:false,start:0,es:false,hs:true,grab:false,park:false,loadStep45:true,fastBypass:false,horn:false,cabinLight:false,wiper:false,jibWarn:false,floodLight:false,leverMoved:false,brakeActive:false,seaWave:0,heel:0,a:55,th:0,z:8,v:{l:0,s:0,h:0},cmd:{l:0,s:0,h:0},oil:38,hours:0,c:null,kw:0,block:""});
 let S,cargo,flags={};
-function cloneModeSnapshot(){
- const cargoCopy=cargo.map(o=>({...o}));
- const attachedIdx=S.c?cargo.indexOf(S.c):-1;
- const sCopy={...S,v:{...S.v},c:attachedIdx>=0?cargoCopy[attachedIdx]:null};
- const curElecTab=elecBoard?.querySelector('[data-dbtab].selected')?.dataset.dbtab||'control';
- const safetyCopy=typeof safetyModel!=='undefined'?{...safetyModel}:{fault:null,latched:true,craneOn:false,relayLatched:true,powerRequested:false};
- return{S:sCopy,cargo:cargoCopy,flags:{...flags},viewMode:typeof mode==='string'?mode:'gl',elecTab:curElecTab,safety:safetyCopy};
-}
-function reset(){S=makeInitialState();window.S=S;cargo=initCargo();flags={};
- const l=document.getElementById(opMode==='hard'?'hardLog':'log');if(l)l.innerHTML='';log((opMode==='hard'?'Hard Mode ready. ':'Ready. ')+"Start the motor (P) to begin.","k");}
-function log(t,k=""){const l=document.getElementById(opMode==='hard'?'hardLog':'log');if(!l)return;const d=document.createElement('div');d.className=k;d.textContent=new Date().toLocaleTimeString()+"  "+t;l.appendChild(d);l.scrollTop=l.scrollHeight}
+function reset(){S=makeInitialState();window.S=S;cargo=initCargo();flags={};setHeelSirenAudio(false);
+ const sl=document.getElementById('seaWaveSlider'),si=document.getElementById('seaWaveInput');if(sl)sl.value='0';if(si)si.value='0';
+ const l=document.getElementById('hardLog');if(l)l.innerHTML='';log("Hard Mode ready. Press Power Request (Sheet 58), wait 1 s for Power Available, press Start Perm (U), then Motor On (I).","k");}
+function log(t,k=""){const l=document.getElementById('hardLog');if(!l)return;const d=document.createElement('div');d.className=k;d.textContent=new Date().toLocaleTimeString()+"  "+t;l.appendChild(d);l.scrollTop=l.scrollHeight}
 function flag(n,c,t,k="w"){if(c&&!flags[n])log(t,k);flags[n]=c}
 // geometry & OEM Sheet 16 / Sheet 56 radius-load envelope
 const R=a=>P.off+P.L*Math.cos(a*D), tipZ=a=>P.piv+P.L*Math.sin(a*D);
 const pos=(r,th)=>[r*Math.sin(th*D),r*Math.cos(th*D)];
 function swlAtRadius(r){
  if(S.grab)return P.swlGrab;
- if(opMode==='hard'&&!S.loadStep45)return P.swl40;
+ if(!S.loadStep45)return P.swl40;
  return(r>=P.rMin45-0.02&&r<=P.rMax45+0.02)?P.swl45:P.swl40;
 }
 function radiusLimitsForLoad(m){
@@ -69,6 +60,17 @@ function wwStates(r,a){
   WW7:r>P.rMin40+0.02?1:0
  };
 }
+// Exact Sheet 56 / Sheet 15 HW1–HW6 cam limit switch states based on jib-tip distance R(a) from crane center & hook height
+function hwStates(r,a,z){
+ return{
+  HW1:r<P.rMax40-0.02?1:0,
+  HW2:a>P.aMin-1.0+0.02?1:0,
+  HW3:r<P.rMax45-0.02?1:0,
+  HW4:r<P.rWW3-0.02?1:0,
+  HW5:z<tipZ(a)-2.55?1:0,
+  HW6:(z>0.6&&a>0.5)?1:0
+ };
+}
 function ground(x,y){if(Math.abs(x)<=14&&Math.abs(y)<=45)return 0;if(x>=16&&x<=34&&Math.abs(y)<=25)return -3;return -6}
 function support(x,y,ex){let g=ground(x,y);for(const k of cargo){if(k===ex)continue;if(Math.abs(x-k.x)<k.w/2&&Math.abs(y-k.y)<k.d/2)g=Math.max(g,k.z+k.h)}return g}
 function floorAt(x,y){return S.c?support(x,y,S.c)+S.c.h+1.5:support(x,y)+0.5}
@@ -76,20 +78,16 @@ function floorAt(x,y){return S.c?support(x,y,S.c)+S.c.h+1.5:support(x,y)+0.5}
 const keys=new Set(),pad={l:0,s:0,h:0};
 function inp(){
  const k=c=>keys.has(c)?1:0;
- if(opMode==='hard'){
-  // NMF DK II Left Console (WASD: W=Luff Down/out, S=Luff Up/in, A=Turn Left, D=Turn Right) + Right Console (ArrowUp/ArrowDown: Hoist)
-  return{
-   l:clamp(k('KeyS')-k('KeyW')+pad.l,-1,1),
-   s:clamp(k('KeyD')-k('KeyA')+pad.s,-1,1),
-   h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)
-  };
- }
- return{l:clamp(k('KeyW')-k('KeyS')+pad.l,-1,1),s:clamp(k('ArrowRight')-k('ArrowLeft')+pad.s,-1,1),h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)};
+ // NMF DK II Left Console (WASD: W=Luff Down/out, S=Luff Up/in, A=Turn Left, D=Turn Right) + Right Console (ArrowUp/ArrowDown: Hoist)
+ return{
+  l:clamp(k('KeyS')-k('KeyW')+pad.l,-1,1),
+  s:clamp(k('KeyD')-k('KeyA')+pad.s,-1,1),
+  h:clamp(k('ArrowUp')-k('ArrowDown')+pad.h,-1,1)
+ };
 }
 function motorOn(){if(!S.power)power();}
 function motorOff(){if(S.power)power();}
 function setFastBypass(on){
- if(opMode!=='hard')return;
  const next=!!on;
  if(S.fastBypass!==next){
   S.fastBypass=next;
@@ -98,7 +96,7 @@ function setFastBypass(on){
 }
 let hornAudioCtx=null,hornAudioNodes=null;
 function setHornAudio(active){
- const shouldPlay=Boolean(active)&&(opMode!=='hard'||Boolean(typeof safetyModel!=='undefined'&&safetyModel?.powerRequested));
+ const shouldPlay=Boolean(active)&&Boolean(typeof safetyModel!=='undefined'&&safetyModel?.powerRequested);
  try{
   if(shouldPlay){
    if(hornAudioNodes)return;
@@ -131,6 +129,42 @@ function triggerHorn(on){
  setHornAudio(S.horn);
  if(on)log("Signal Horn actuated (3S30.1 → 1H30.4).","w");
 }
+let heelSirenNodes=null,heelSirenTimer=null;
+function setHeelSirenAudio(active){
+ const shouldPlay=Boolean(active);
+ try{
+  if(shouldPlay){
+   if(heelSirenNodes)return;
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!hornAudioCtx)hornAudioCtx=new AC();
+   if(hornAudioCtx.state==='suspended')hornAudioCtx.resume().catch(()=>{});
+   const now=hornAudioCtx.currentTime;
+   const osc=hornAudioCtx.createOscillator(),gain=hornAudioCtx.createGain();
+   osc.type='square';
+   osc.frequency.setValueAtTime(740,now);
+   gain.gain.setValueAtTime(0.0001,now);
+   gain.gain.exponentialRampToValueAtTime(0.08,now+0.05);
+   osc.connect(gain);gain.connect(hornAudioCtx.destination);
+   osc.start(now);
+   let hi=true;
+   heelSirenTimer=window.setInterval(()=>{
+    if(!hornAudioCtx||!heelSirenNodes)return;
+    hi=!hi;
+    osc.frequency.setValueAtTime(hi?740:540,hornAudioCtx.currentTime);
+   },325);
+   heelSirenNodes={osc,gain};
+  }else if(heelSirenNodes&&hornAudioCtx){
+   if(heelSirenTimer!==null){window.clearInterval(heelSirenTimer);heelSirenTimer=null;}
+   const{osc,gain}=heelSirenNodes;heelSirenNodes=null;
+   const now=hornAudioCtx.currentTime;
+   gain.gain.cancelScheduledValues(now);
+   gain.gain.setValueAtTime(Math.max(gain.gain.value,0.0001),now);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+0.06);
+   osc.stop(now+0.07);
+  }
+ }catch{}
+}
 function toggleLoadStep(){
  if(S.c){log("Land the cargo before changing Load Selection (40t / 45t).","w");return}
  S.loadStep45=!S.loadStep45;
@@ -148,39 +182,28 @@ function toggleFloodLight(){S.floodLight=!S.floodLight;log("Floodlight: "+(S.flo
 addEventListener('keydown',e=>{
  const tag=(e.target&&e.target.tagName)||'';
  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
- if(opMode==='hard'){
-  if(e.code==='Space'){e.preventDefault();if(!e.repeat)setFastBypass(true);return}
-  if(e.repeat)return;
-  if(e.code==='Escape'||e.code==='Numpad0'){e.preventDefault();estop();return}
-  if(e.code==='KeyU'||e.code==='Numpad7'){e.preventDefault();togglePowerRequest();return}
-  if(e.code==='KeyI'||e.code==='Numpad8'){e.preventDefault();motorOn();return}
-  if(e.code==='KeyO'||e.code==='Numpad9'){e.preventDefault();motorOff();return}
-  if(e.code==='KeyJ'||e.code==='Numpad4'){e.preventDefault();triggerHorn(true);return}
-  if(e.code==='KeyK'||e.code==='Numpad5'){e.preventDefault();toggleLoadStep();return}
-  if(e.code==='KeyL'||e.code==='Numpad6'){e.preventDefault();toggleHs();return}
-  if(e.code==='Numpad1'){e.preventDefault();toggleStowJib();return}
-  if(e.code==='Numpad2'){e.preventDefault();toggleCabinLight();return}
-  if(e.code==='Numpad3'){e.preventDefault();toggleWiper();return}
-  if(e.code==='NumpadDivide'||e.code==='NumpadAdd'){e.preventDefault();toggleJibWarn();return}
-  if(e.code==='NumpadMultiply'||e.code==='NumpadSubtract'){e.preventDefault();toggleFloodLight();return}
-  if(e.code==='KeyE'||e.code==='NumpadEnter'){e.preventDefault();attach();return}
-  if(e.code.startsWith('Arrow'))e.preventDefault();
-  keys.add(e.code);
-  return;
- }
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)setFastBypass(true);return}
  if(e.repeat)return;
- if(e.code=='Space'){e.preventDefault();attach()}
- else if(e.code=='KeyP')power();
- else if(e.code=='KeyH')toggleHs();
- else if(e.code=='Escape')estop();
- else{if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code)}
+ if(e.code==='Escape'||e.code==='Numpad0'){e.preventDefault();estop();return}
+ if(e.code==='KeyU'||e.code==='Numpad7'){e.preventDefault();toggleStartPermission();return}
+ if(e.code==='KeyI'||e.code==='Numpad8'){e.preventDefault();motorOn();return}
+ if(e.code==='KeyO'||e.code==='Numpad9'){e.preventDefault();motorOff();return}
+ if(e.code==='KeyJ'||e.code==='Numpad4'){e.preventDefault();triggerHorn(true);return}
+ if(e.code==='KeyK'||e.code==='Numpad5'){e.preventDefault();toggleLoadStep();return}
+ if(e.code==='KeyL'||e.code==='Numpad6'){e.preventDefault();toggleHs();return}
+ if(e.code==='Numpad1'){e.preventDefault();toggleStowJib();return}
+ if(e.code==='Numpad2'){e.preventDefault();toggleCabinLight();return}
+ if(e.code==='Numpad3'){e.preventDefault();toggleWiper();return}
+ if(e.code==='NumpadDivide'||e.code==='NumpadAdd'){e.preventDefault();toggleJibWarn();return}
+ if(e.code==='NumpadMultiply'||e.code==='NumpadSubtract'){e.preventDefault();toggleFloodLight();return}
+ if(e.code==='KeyE'||e.code==='NumpadEnter'){e.preventDefault();attach();return}
+ if(e.code.startsWith('Arrow'))e.preventDefault();
+ keys.add(e.code);
 });
 addEventListener('keyup',e=>{
  keys.delete(e.code);
- if(opMode==='hard'){
-  if(e.code==='Space')setFastBypass(false);
-  if(e.code==='KeyJ'||e.code==='Numpad4')triggerHorn(false);
- }
+ if(e.code==='Space')setFastBypass(false);
+ if(e.code==='KeyJ'||e.code==='Numpad4')triggerHorn(false);
 });
 addEventListener('blur',()=>{keys.clear();if(S){S.fastBypass=false;triggerHorn(false)}});
 const sticks=[];
@@ -198,10 +221,9 @@ function makeStick(id,ax,map,cfg){
  const up=()=>{svg.style.cursor='grab';map.forEach(m=>{if(m)pad[m]=0})};
  ['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,up));
  sticks.push(I=>{const vx=map[0]?I[map[0]]:0,vy=map[1]?I[map[1]]*ySign:0,x=75+vx*M,y=75-vy*M;ln.setAttribute('x2',x);ln.setAttribute('y2',y);kn.setAttribute('cx',x);kn.setAttribute('cy',y)})}
-makeStick('stL','xy',['s','h']);makeStick('stR','y',[null,'l']);
 if(document.getElementById('hardStL'))makeStick('hardStL','xy',['s','l'],{top:'Luff Dn',bot:'Luff Up',left:'Turn L',right:'Turn R',invertY:true});
 if(document.getElementById('hardStR'))makeStick('hardStR','y',[null,'h'],{top:'Hoist Up',bot:'Hoist Dn'});
-function power(){if(S.es){log("Release the emergency stop first.","e");return}S.power=!S.power;const yDur=opMode==='hard'?1:3;S.start=S.power?yDur:0;log(S.power?"Main motor starting (Y/Δ start, "+yDur+" s)…":"Main motor stopped.",S.power?"":"w")}
+function power(){if(S.es){log("Release the emergency stop first.","e");return}S.power=!S.power;const yDur=1;S.start=S.power?yDur:0;log(S.power?"Main motor starting (Y/Δ start, "+yDur+" s)…":"Main motor stopped.",S.power?"":"w")}
 function estop(){S.es=!S.es;if(S.es){S.power=false;S.start=0;S.v={l:0,s:0,h:0};log("EMERGENCY STOP. Motor off, brakes applied.","e")}else log("Emergency stop released. Restart motor.","k")}
 function toggleHs(){S.hs=!S.hs;log("Hoist speed: "+(S.hs?"high (0–35 t)":"low"))}
 function attach(){
@@ -212,13 +234,11 @@ function attach(){
    if(S.z-(support(hx,hy)+0.5)>0.4){log("Lower the hook onto the "+k.n.toLowerCase()+" first.","w");return}
    S.c=k;log("Slung "+k.n+" ("+k.m+" t).","k");return}}
  log("No cargo under the hook.","w")}
-bPow.onclick=power;bEs.onclick=estop;bHs.onclick=toggleHs;bAtt.onclick=attach;bRst.onclick=reset;
-bMode.onclick=()=>{if(S.c){log("Land the cargo before changing mode.","w");return}S.grab=!S.grab;log("Hook block: "+(S.grab?"light duty, 10 t (second line of the load diagram)":"main, 45 t (4.0–26.5 m) / 40 t (3.5–29.5 m)"))};
 const hardPow=document.getElementById('hardPow'),hardMotorOff=document.getElementById('hardMotorOff'),hardStartPermBtn=document.getElementById('hardStartPermBtn'),hardEs=document.getElementById('hardEs'),hardHs=document.getElementById('hardHs'),hardModeBtn=document.getElementById('hardMode'),hardAtt=document.getElementById('hardAtt'),hardRst=document.getElementById('hardRst'),hardSp=document.getElementById('hardSp');
 const hardFastBypass=document.getElementById('hardFastBypass'),hardHornBtn=document.getElementById('hardHornBtn'),hardStowJib=document.getElementById('hardStowJib'),hardCabinLight=document.getElementById('hardCabinLight'),hardWiper=document.getElementById('hardWiper'),hardJibWarn=document.getElementById('hardJibWarn'),hardFloodLight=document.getElementById('hardFloodLight');
 if(hardPow)hardPow.onclick=motorOn;
 if(hardMotorOff)hardMotorOff.onclick=motorOff;
-if(hardStartPermBtn)hardStartPermBtn.onclick=()=>togglePowerRequest();
+if(hardStartPermBtn)hardStartPermBtn.onclick=()=>toggleStartPermission();
 if(hardEs)hardEs.onclick=estop;
 if(hardHs)hardHs.onclick=toggleHs;
 if(hardAtt)hardAtt.onclick=attach;
@@ -237,13 +257,26 @@ if(hardHornBtn){
  hardHornBtn.addEventListener('pointerdown',e=>{e.preventDefault();triggerHorn(true)});
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>hardHornBtn.addEventListener(ev,()=>triggerHorn(false)));
 }
-const bPark=document.getElementById('bPark');
-if(bPark)bPark.onclick=()=>{if(S.c){log("Land and release cargo before entering Park mode (WW0).","w");return}S.park=!S.park;log(S.park?"Park mode ON: unloaded jib may luff out past WW1 (29.5 m) to WW0 Parkposition (0°).":"Park mode OFF: normal operating limit WW1 (29.5 m) restored.",S.park?"w":"k")};
+const seaWaveSlider=document.getElementById('seaWaveSlider'),seaWaveInput=document.getElementById('seaWaveInput');
+function setSeaWaveLevel(val){
+ const v=clamp(Number(val)||0,0,7);
+ S.seaWave=v;
+ if(seaWaveSlider&&Number(seaWaveSlider.value)!==v)seaWaveSlider.value=String(v);
+ if(seaWaveInput&&Number(seaWaveInput.value)!==v)seaWaveInput.value=String(v);
+}
+if(seaWaveSlider)seaWaveSlider.addEventListener('input',e=>setSeaWaveLevel(e.target.value));
+if(seaWaveInput)seaWaveInput.addEventListener('input',e=>setSeaWaveLevel(e.target.value));
 // simulation
 function ramp(v,t,rate,dt){const mx=rate/1.2*dt;return v+clamp(t-v,-mx,mx)}
 function update(dt){
  if(S.power&&S.start>0)S.start-=dt;
  const ready=S.power&&!S.es&&S.start<=0, I=inp();
+ S.cmd={l:I.l,s:I.s,h:I.h};
+ const wtSec=performance.now()/1000;
+ S.heel=S.seaWave>0?S.seaWave+Math.min(S.seaWave*0.14,0.7)*Math.abs(Math.sin(wtSec*1.15)):0;
+ const pwrAvail=Boolean(typeof safetyModel!=='undefined'&&safetyModel?.powerRequested&&!safetyModel?.powerRequestOff);
+ flag("heel3",pwrAvail&&Math.abs(S.heel)>=3.0&&Math.abs(S.heel)<5.0,"HEELING 3° WARNING (1A7.1 → Sheet 28 2H28.3): crane heeling "+S.heel.toFixed(1)+"°.","w");
+ flag("heel5",pwrAvail&&Math.abs(S.heel)>=5.0,"HEELING 5° ALARM (1A7.1 → Sheet 29 1K29.1 → Sheet 30 2H30.1/2H30.2 siren): crane heeling "+S.heel.toFixed(1)+"°!","e");
  const anyLever=Math.abs(I.l)>0.02||Math.abs(I.s)>0.02||Math.abs(I.h)>0.02;
  if(!ready){S.leverMoved=false;S.brakeActive=false;}
  else if(anyLever){S.leverMoved=true;S.brakeActive=false;}
@@ -252,6 +285,7 @@ function update(dt){
  if(S.c&&S.park)S.park=false;
  const ratio=m/swl, over=m>swl, radiusOverload=!S.grab&&m>P.swl40&&(curR>P.rMax45+0.05||curR<P.rMin45-0.05), cut=ratio>1.1||radiusOverload;
  S.ww=wwStates(curR,S.a);
+ S.hw=hwStates(curR,S.a,S.z);
  if(S.oil>75)flags.oilc=true;if(S.oil<65)flags.oilc=false;
  const hot=flags.oilc;flag("hot",hot,"Cut-out: oil temperature too high. Wait for cooling.","e");
  const slowIn=S.ww.WW5===0&&I.l>0;
@@ -263,7 +297,7 @@ function update(dt){
  flag("ww1",S.ww.WW1===0&&ready,"WW1 (I0.0.4.1.1): 29.5 m max. 40 t limit reached.","w");
  flag("ww0",S.ww.WW0===0&&ready,"WW0 (I0.0.4.1.0): Parkposition (0° / 30.0 m) reached.","k");
  const luffRate=slowIn?P.luff*0.35:P.luff;
- const fastActive=opMode==='hard'?((S.hs||S.fastBypass)&&m<35):S.hs;
+ const fastActive=(S.hs||S.fastBypass)&&m<35;
  const go=ready&&!hot, hs=(fastActive?P.hHi:P.hLo)*(1-0.6*Math.min(1,ratio));
  let tl=go?I.l*luffRate:0,ts=go?I.s*P.slew:0,th=go?I.h*hs:0;
  if(cut){
@@ -352,6 +386,19 @@ function drawSide(){
  c.strokeStyle="#cfd6db";c.lineWidth=4;c.beginPath();c.moveTo(X(0),Y(7.6));c.lineTo(X(P.off+8.5*Math.cos(a*D)),Y(P.piv+8.5*Math.sin(a*D)-0.6));c.stroke();
  // jib
  c.strokeStyle="#f2b134";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(X(P.off),Y(P.piv));c.lineTo(X(tx),Y(tz));c.stroke();c.lineCap="butt";
+ // jib tip warning light (3S38.1 / 1K38.2 · Sheet 38)
+ {
+  const jibWarnOn=Boolean(S.jibWarn&&safetyModel?.powerRequested);
+  const blink=jibWarnOn&&Math.sin(performance.now()/1000*6)>0;
+  const wx=X(tx),wy=Y(tz)-7;
+  if(blink){
+   const rg=c.createRadialGradient(wx,wy,1,wx,wy,14);
+   rg.addColorStop(0,'rgba(255,40,56,0.95)');rg.addColorStop(1,'rgba(255,40,56,0)');
+   c.fillStyle=rg;c.beginPath();c.arc(wx,wy,14,0,Math.PI*2);c.fill();
+  }
+  c.fillStyle=blink?'#ff2436':jibWarnOn?'#7a1820':'#3a2024';
+  c.beginPath();c.arc(wx,wy,3.5,0,Math.PI*2);c.fill();
+ }
  // hoist rope
  c.strokeStyle="#ddd";c.lineWidth=1.5;c.beginPath();c.moveTo(X(tx),Y(tz));c.lineTo(X(tx),Y(S.z));c.stroke();
  // sling + hook
@@ -377,21 +424,17 @@ function drawPlan(){
  c.fillStyle="#fff";c.beginPath();c.arc(ex,ey,4,0,7);c.fill();
  c.fillStyle="#d8dde0";c.beginPath();c.arc(o,o,5,0,7);c.fill();
 }
-const lampDefs=[["POWER",s=>S.power&&S.start<=0?"on":S.power?"am":""],["Brakes set",s=>Math.abs(S.v.l)+Math.abs(S.v.s)+Math.abs(S.v.h)<1e-4?"on":""],["Overload",s=>S.c&&S.c.m>swlAtRadius(R(S.a))?"al":""],["Limit / cut-out",s=>S.block||flags.oilc||flags.cut?"am":""],["E-stop",s=>S.es?"al":""]];
 const hardLampDefs=[
  ["Power",()=>{const sm=window.getSafetyModel?.();return (sm?.powerRequested||(S.power&&S.start<=0))?"on":S.power?"am":"";}],
- ["Start Rel",()=>{const sm=window.getSafetyModel?.();return sm?.powerRequested?"on":"";}],
+ ["Start Rel",()=>{const sm=window.getSafetyModel?.();return sm?.startPermitted?"on":"";}],
  ["Oil cooler",()=>{const sm=window.getSafetyModel?.();return (S.power&&!S.es&&!sm?.fault)?"on":"";}],
  ["Brakes set",()=>Math.abs(S.v.l)+Math.abs(S.v.s)+Math.abs(S.v.h)<1e-4?"on":""],
  ["Overload",()=>S.c&&S.c.m>swlAtRadius(R(S.a))?"al":""],
  ["Limit / cut-out",()=>S.block||flags.oilc||flags.cut?"am":""],
  ["E-stop",()=>S.es?"al":""]
 ];
-const disp=document.getElementById('disp'),lamps=document.getElementById('lamps'),wwStrip=document.getElementById('wwStrip');
 const hardDisp=document.getElementById('hardDisp'),hardLamps=document.getElementById('hardLamps'),hardWwStrip=document.getElementById('hardWwStrip');
 const metricIds=["load","swl","rad","hgt","slew","luff","hspd","moment","oil","kw"];
-disp.innerHTML=metricIds.map(i=>`<div class="m" id="m_${i}"><small></small><b></b></div>`).join('');
-lamps.innerHTML=lampDefs.map(l=>`<span class="lamp">${l[0]}</span>`).join('');
 if(hardDisp)hardDisp.innerHTML=metricIds.map(i=>`<div class="m" id="hm_${i}"><small></small><b></b></div>`).join('');
 if(hardLamps)hardLamps.innerHTML=hardLampDefs.map(l=>`<span class="lamp">${l[0]}</span>`).join('');
 const wwDefs=[
@@ -404,27 +447,22 @@ const wwDefs=[
  ["WW0","Park","I0.0.4.1.0"]
 ];
 const wwHtml=wwDefs.map(([id,desc,addr])=>`<span class="ww-pill" data-ww="${id}" title="${id} · ${addr} · ${desc}"><b>${id}</b><small>${desc}</small></span>`).join('');
-if(wwStrip)wwStrip.innerHTML=wwHtml;
 if(hardWwStrip)hardWwStrip.innerHTML=wwHtml;
 function hud(){
  const I=inp();sticks.forEach(f=>f(I));
  const m=S.c?S.c.m:0,r=R(S.a),swl=swlAtRadius(r),lim=radiusLimitsForLoad(m),mp=m*r/(P.swl45*P.rMax45)*100,hs=S.v.h*60;
- const prefix=opMode==='hard'?'hm_':'m_';
- const set=(i,l,v,w)=>{const e=document.getElementById(prefix+i);if(!e)return;e.children[0].textContent=l;e.children[1].textContent=v;e.classList.toggle("w",!!w)};
+ const set=(i,l,v,w)=>{const e=document.getElementById('hm_'+i);if(!e)return;e.children[0].textContent=l;e.children[1].textContent=v;e.classList.toggle("w",!!w)};
  set("load","Load",m.toFixed(1)+" t",m>swl);set("swl","SWL ("+lim.rMin.toFixed(1)+"–"+lim.rMax.toFixed(1)+"m)",swl+" t");set("rad","Radius",r.toFixed(1)+" m",r<lim.rMin+0.05||r>lim.rMax-0.05);
  set("hgt","Hook height",S.z.toFixed(1)+" m");set("slew","Slew angle",((S.th%360+360)%360).toFixed(0)+"°");
  set("luff","Luff angle",S.a.toFixed(1)+"°");set("hspd","Hoist speed",hs.toFixed(0)+" m/min");
  set("moment","Load moment",mp.toFixed(0)+" %",mp>100);set("oil","Oil temp",S.oil.toFixed(0)+" °C",S.oil>65);set("kw","Motor load",S.kw.toFixed(0)+" kW");
- ov.innerHTML=(opMode==='hard'?'[HARD] ':'')+"RADIUS "+r.toFixed(1)+" m ("+lim.rMin.toFixed(1)+"–"+lim.rMax.toFixed(1)+" m)<br>HOOK H "+S.z.toFixed(1)+" m<br>BEARING "+((S.th%360+360)%360).toFixed(0)+"°<br>LOAD "+m.toFixed(0)+" / "+swl+" t";
- const activeLamps=opMode==='hard'?hardLamps:lamps;
- const activeLampDefs=opMode==='hard'?hardLampDefs:lampDefs;
- if(activeLamps)[...activeLamps.children].forEach((e,i)=>{e.className="lamp "+activeLampDefs[i][1]()});
+ ov.innerHTML="[HARD] RADIUS "+r.toFixed(1)+" m ("+lim.rMin.toFixed(1)+"–"+lim.rMax.toFixed(1)+" m)<br>HOOK H "+S.z.toFixed(1)+" m<br>BEARING "+((S.th%360+360)%360).toFixed(0)+"°<br>LOAD "+m.toFixed(0)+" / "+swl+" t";
+ if(hardLamps)[...hardLamps.children].forEach((e,i)=>{e.className="lamp "+hardLampDefs[i][1]()});
  const leverOilLamp=document.getElementById('hardOilCoolerLamp');
  if(leverOilLamp){const sm=window.getSafetyModel?.();leverOilLamp.className="lamp "+((S.power&&!S.es&&!sm?.fault)?"on":"");}
- const activeWw=opMode==='hard'?hardWwStrip:wwStrip;
- if(activeWw){
+ if(hardWwStrip){
   const st=S.ww||wwStates(r,S.a);
-  [...activeWw.children].forEach((el,i)=>{
+  [...hardWwStrip.children].forEach((el,i)=>{
    const id=wwDefs[i][0],val=st[id];
    el.classList.toggle("open",val===0);
    el.classList.toggle("warn",val===0&&(id==="WW5"||id==="WW6"||id==="WW2"));
@@ -432,45 +470,49 @@ function hud(){
   });
  }
  updateJibLimitOverlay(r,m,swl,lim);
- if(opMode!=='hard'){
-  if(bPow){bPow.textContent=S.power?"Stop motor (P)":"Start motor (P)";bPow.classList.toggle("act",S.power);}
-  if(bEs)bEs.classList.toggle("act",S.es);
-  if(bHs)bHs.textContent="Speed: "+(S.hs?"high (H)":"low (H)");
-  if(bMode)bMode.textContent="Hook: "+(S.grab?"10 t":"45/40 t");
- }else{
-  const sm=typeof safetyModel!=='undefined'?safetyModel:{};
-  const running=!!(S.power&&!S.es&&S.start<=0);
-  const canStart=typeof safetyCanStart==='function'?safetyCanStart():false;
-  const setLamp=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('on',!!on)};
-  const setBtn=(el,on)=>{if(el)el.classList.toggle('active',!!on)};
-  // Left Console controls & lamps
-  setBtn(hardEs,S.es);
-  setBtn(hardStartPermBtn,!!sm.powerRequested);
-  setBtn(hardPow,S.power);
-  setLamp('hmLampWaitStart',!!sm.powerRequested&&!canStart);
-  setLamp('hmLampStartRel',!!sm.powerRequested);
-  setLamp('hmLampHeel3',false);
-  setLamp('hmLampHeel5',false);
-  setLamp('hmLampFault',!!(sm.fault||S.es));
-  setLamp('hmLampOverload',m>swl);
-  setLamp('hmLampOilCool',!!(S.power&&!S.es&&!sm.fault));
-  setLamp('hmLampReady',!!(sm.powerRequested&&!S.es&&!sm.fault));
-  // Right Console controls & lamps
-  setBtn(hardFastBypass,!!S.fastBypass);
-  setBtn(hardHornBtn,!!S.horn);
-  setBtn(hardModeBtn,!!S.loadStep45);
-  if(hardModeBtn){const sp=hardModeBtn.querySelector('span');if(sp)sp.textContent=S.loadStep45?'Load 45t':'Load 40t';}
-  setBtn(hardHs,!!S.hs);
-  if(hardHs){const sp=hardHs.querySelector('span');if(sp)sp.textContent=S.hs?'Hi-Spd ON':'Hi-Spd OFF';}
-  setBtn(hardStowJib,!!S.park);
-  setBtn(hardCabinLight,!!S.cabinLight);
-  setBtn(hardWiper,!!S.wiper);
-  setBtn(hardJibWarn,!!S.jibWarn);
-  setBtn(hardFloodLight,!!S.floodLight);
-  setLamp('hmLampHighSpeed',!!(S.hs||S.fastBypass));
-  setLamp('hmLampLoad40',!S.loadStep45);
-  setLamp('hmLampLoad45',!!S.loadStep45);
+ const sm=typeof safetyModel!=='undefined'?safetyModel:{};
+ const canStart=typeof safetyCanStart==='function'?safetyCanStart():false;
+ const setLamp=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('on',!!on)};
+ const setBtn=(el,on)=>{if(el)el.classList.toggle('active',!!on)};
+ // Left Console controls & lamps
+ setBtn(hardEs,S.es);
+ setBtn(hardStartPermBtn,!!sm.startPermitted);
+ setBtn(hardPow,S.power);
+ setLamp('hmLampWaitStart',!!sm.powerRequestPending||(!!sm.powerRequested&&!sm.startPermitted));
+ setLamp('hmLampStartRel',!!sm.startPermitted);
+ const pwrOk=!!(sm.powerRequested&&!sm.powerRequestOff);
+ const heelDeg=Math.abs(S.heel||0);
+ const heel3On=pwrOk&&heelDeg>=3.0&&heelDeg<5.0;
+ const heel5On=pwrOk&&heelDeg>=5.0;
+ setLamp('hmLampHeel3',heel3On);
+ setLamp('hmLampHeel5',heel5On);
+ document.getElementById('hmLampHeel3')?.classList.toggle('blink',heel3On);
+ document.getElementById('hmLampHeel5')?.classList.toggle('blink',heel5On);
+ setHeelSirenAudio(heel5On);
+ const heelValEl=document.getElementById('hardHeelValue');
+ if(heelValEl){
+  const sensorV=Math.min(10,heelDeg).toFixed(1);
+  heelValEl.textContent=heelDeg.toFixed(1)+'° · '+sensorV+' V';
  }
+ setLamp('hmLampFault',!!(sm.fault||S.es));
+ setLamp('hmLampOverload',m>swl);
+ setLamp('hmLampOilCool',!!(S.power&&!S.es&&!sm.fault));
+ setLamp('hmLampReady',!!(sm.powerRequested&&!S.es&&!sm.fault));
+ // Right Console controls & lamps
+ setBtn(hardFastBypass,!!S.fastBypass);
+ setBtn(hardHornBtn,!!S.horn);
+ setBtn(hardModeBtn,!!S.loadStep45);
+ if(hardModeBtn){const sp=hardModeBtn.querySelector('span');if(sp)sp.textContent=S.loadStep45?'Load 45t':'Load 40t';}
+ setBtn(hardHs,!!S.hs);
+ if(hardHs){const sp=hardHs.querySelector('span');if(sp)sp.textContent=S.hs?'Hi-Spd ON':'Hi-Spd OFF';}
+ setBtn(hardStowJib,!!S.park);
+ setBtn(hardCabinLight,!!S.cabinLight);
+ setBtn(hardWiper,!!S.wiper);
+ setBtn(hardJibWarn,!!S.jibWarn);
+ setBtn(hardFloodLight,!!S.floodLight);
+ setLamp('hmLampHighSpeed',!!(S.hs||S.fastBypass));
+ setLamp('hmLampLoad40',!S.loadStep45);
+ setLamp('hmLampLoad45',!!S.loadStep45);
  const hardBadge=document.getElementById('hardElecStatus');
  if(hardBadge)hardBadge.textContent=S.es?'HARD MODE · E-STOP':S.power?'HARD MODE · ENERGIZED':'HARD MODE · STANDBY';
  const on=cargo.filter(k=>k.x>=16&&k.x<=34&&Math.abs(k.y)<=25&&k!==S.c).length;
@@ -491,76 +533,24 @@ const elecOriginalNext=elecBoard?elecBoard.nextSibling:null;
 function syncLedCommand(){const el=document.getElementById('dbMotionLabel'),status=document.getElementById('ledCommand');if(el&&status)status.textContent=el.textContent;}
 function mountLiveElectricalBoard(){
  if(elecBoard){
-  elecBoard.dataset.boardMode=opMode;
+  elecBoard.dataset.boardMode='hard';
   if(elecMount&&elecBoard.parentElement!==elecMount){elecMount.appendChild(elecBoard);}
   elecBoard.style.display='block';
  }
  if(elecMount)elecMount.hidden=false;
  if(ledPaneTitle){
-  ledPaneTitle.textContent=opMode==='hard'
-   ?'NMF DKII · LIVE ELECTRICAL SCHEMATIC (HARD MODE)'
-   :'NMF DKII · LIVE ELECTRICAL SCHEMATIC';
+  ledPaneTitle.textContent='NMF DKII · LIVE ELECTRICAL SCHEMATIC (HARD MODE)';
  }
  syncLedCommand();
 }
 function restoreLiveElectricalBoard(){
  if(elecBoard&&elecOriginalParent&&elecBoard.parentElement!==elecOriginalParent){
-  elecBoard.dataset.boardMode='easy';
+  elecBoard.dataset.boardMode='hard';
   elecOriginalParent.insertBefore(elecBoard,elecOriginalNext||elecOriginalParent.firstChild);
   elecBoard.style.display='block';
  }
 }
 function setMode(m){mode=m;const isElec=m=='elec';if(opFrame)opFrame.style.display=isElec?'none':'';if(liveElecPane)liveElecPane.hidden=!isElec;if(isElec){mountLiveElectricalBoard();}else{restoreLiveElectricalBoard();}gl.style.display=m=='gl'?'block':'none';side.style.display=m=='side'?'block':'none';sig.style.display=m=='sig'?'block':'none';camBtns.style.display=m=='gl'?'flex':'none';if(orbitHint)orbitHint.style.display=m=='gl'?'':'none';sigBtns.style.display=m=='sig'?'flex':'none';ov.style.display=(m=='sig'||isElec)?'none':'block';vGL.classList.toggle('act',m=='gl');if(liveElecTab)liveElecTab.classList.toggle('act',isElec);vSide.classList.toggle('act',m=='side');vSig.classList.toggle('act',m=='sig');simulatorStore.getState().patchCrane({viewMode:m});if(typeof syncSig=='function')syncSig()}
-
-// Independent Easy / Hard operation mode switcher
-const opPageEl=document.getElementById('operationPage');
-const easyControlsWrap=document.getElementById('easyControlsWrap');
-const hardControlsWrap=document.getElementById('hardControlsWrap');
-const opModeMeta=document.getElementById('opModeMeta');
-function setOpMode(next){
- const target=next==='hard'?'hard':'easy';
- if(target===opMode)return;
- // Save current mode's independent state before switching
- modeSnapshots[opMode]=cloneModeSnapshot();
- keys.clear();pad.l=0;pad.s=0;pad.h=0;
- opMode=target;
- // Restore target mode's independent state (or create a fresh one on first entry)
- const snap=modeSnapshots[opMode];
- if(snap){
-  S=snap.S;cargo=snap.cargo;flags=snap.flags;window.S=S;
-  if(snap.safety&&typeof safetyModel!=='undefined'){Object.assign(safetyModel,snap.safety);}
- }else{
-  S=makeInitialState();cargo=initCargo();flags={};window.S=S;
-  if(typeof safetyModel!=='undefined'){Object.assign(safetyModel,{fault:null,latched:opMode!=='hard',craneOn:false,relayLatched:opMode!=='hard',powerRequested:false});}
-  const hl=document.getElementById('hardLog');
-  if(opMode==='hard'&&hl&&!hl.children.length)log("Hard Mode initialized (independent state). Request power, turn Crane selector ON, and reset safety.","k");
- }
- if(typeof updateSafetyUi==='function')updateSafetyUi();
- if(opPageEl)opPageEl.dataset.opMode=opMode;
- if(easyControlsWrap)easyControlsWrap.hidden=opMode!=='easy';
- if(hardControlsWrap)hardControlsWrap.hidden=opMode!=='hard';
- if(elecBoard)elecBoard.dataset.boardMode=opMode;
- document.querySelectorAll('[data-op-mode-btn]').forEach(btn=>{
-  const on=btn.dataset.opModeBtn===opMode;
-  btn.classList.toggle('active',on);
-  btn.setAttribute('aria-selected',on?'true':'false');
- });
- if(opModeMeta){
-  opModeMeta.textContent=opMode==='hard'
-   ?'Hard Mode · Independent controls & expanded Electrical Live schematics'
-   :'Easy Mode · Standard controls & OEM circuits (independent state)';
- }
- simulatorStore.getState().setOperationMode(opMode);
- const targetElecTab=opMode==='easy'&&snap?.elecTab&&!['control','safety','power'].includes(snap.elecTab)?'control':(snap?.elecTab||'control');
- if(typeof window.__nmfV30ShowElectricalTab==='function'){
-  window.__nmfV30ShowElectricalTab(targetElecTab);
- }
- setMode(snap?.viewMode||'gl');
- hud();
-}
-document.querySelectorAll('[data-op-mode-btn]').forEach(btn=>{
- btn.addEventListener('click',()=>setOpMode(btn.dataset.opModeBtn));
-});
 vGL.onclick=()=>setMode(GL?'gl':'side');if(liveElecTab)liveElecTab.onclick=()=>setMode('elec');vSide.onclick=()=>setMode('side');vSig.onclick=()=>setMode('sig');
 camBtns.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{
  const v=b.dataset.v;
@@ -626,20 +616,21 @@ function build3D(){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=H(i+1,j)-H(i-1,j),dy=H(i,j+1)-H(i,j-1),l=Math.hypot(dx*.7,dy*.7,1),o=(j*w+i)*4;id.data[o]=(-dx*.7/l*.5+.5)*255;id.data[o+1]=(-dy*.7/l*.5+.5)*255;id.data[o+2]=(1/l*.5+.5)*255;id.data[o+3]=255}x.putImageData(id,0,0)},T.NoColorSpace);
  nrm.repeat.set(90,90);
  const wt=new T.Mesh(new T.PlaneGeometry(1800,1800,32,32),new T.MeshStandardMaterial({color:C(0x0d5473),roughness:.09,metalness:.15,normalMap:nrm,normalScale:new T.Vector2(.55,.55),envMapIntensity:1.4}));wt.rotation.x=-Math.PI/2;wt.position.y=-4.5;wt.receiveShadow=true;scn.add(wt);
- // ---- ship
+ // ---- ship (wrapped in vessel group so sea waves sway the entire vessel + crane + deck cargo together)
+ const vessel=new T.Group();scn.add(vessel);
  const deckT=tex(256,256,(x,w,h)=>{x.fillStyle='#69756c';x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+Math.random()*.06+')';x.fillRect(Math.random()*w,Math.random()*h,2,2)}x.strokeStyle='rgba(20,28,24,.55)';x.lineWidth=2;x.strokeRect(1,1,w-2,h-2);x.strokeStyle='rgba(20,28,24,.25)';x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke()});deckT.repeat.set(1/8,1/8);
  const sh=new T.Shape();sh.moveTo(-14,-45);sh.lineTo(14,-45);sh.lineTo(14,24);sh.quadraticCurveTo(14,40,0,46);sh.quadraticCurveTo(-14,40,-14,24);sh.lineTo(-14,-45);
- const hull=(d,c,y0)=>{const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),paint(c,{clearcoat:.3,roughness:.5,metalness:.4}));m.rotation.x=-Math.PI/2;m.position.y=y0;add(m)};
+ const hull=(d,c,y0)=>{const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),paint(c,{clearcoat:.3,roughness:.5,metalness:.4}));m.rotation.x=-Math.PI/2;m.position.y=y0;add(m,vessel)};
  hull(3.6,0x8a2a22,-8.1);hull(4.5,0x18222d,-4.5);
- const foam=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}),new T.MeshBasicMaterial({color:C(0xffffff),transparent:true,opacity:.4}));foam.rotation.x=-Math.PI/2;foam.position.y=-4.47;foam.scale.set(1.07,1.03,1);scn.add(foam);
- const dk=new T.Mesh(new T.ShapeGeometry(sh),mat(0xffffff,{map:deckT,roughness:.85,metalness:.2}));dk.rotation.x=-Math.PI/2;dk.position.y=0.02;add(dk,null,false);
- [[0,-22],[0,19]].forEach(h=>{const m=new T.Mesh(new T.PlaneGeometry(20,20),mat(0x4f6377,{roughness:.55,metalness:.35}));m.rotation.x=-Math.PI/2;m.position.set(h[0],0.04,h[1]);add(m,null,false)});
- [-14,14].forEach(x=>box(0.25,1.3,69,0x2d3a46,x,0.65,-10.5));
- box(22,12,8,paint(0xe9edf0),0,6,40.5);box(23,2.6,5,paint(0xf5f7f8),0,13.3,41);
- const wmat=led(0xffd9a0,EMw);box(22.2,1,0.2,0x16222c,0,13.5,38.45);for(let i=0;i<10;i++){box(1.3,.7,.1,wmat,-9.9+i*2.2,13.5,38.38);for(let j=0;j<3;j++)box(1,.7,.1,wmat,-9.9+i*2.2,2.5+j*3,36.45)}
- const fn=cyl(1.8,paint(0xc0392b),null,16);fn.scale.y=5;fn.position.set(0,16.8,42.5);const ft=cyl(1.82,0x111111,null,16);ft.scale.y=1;ft.position.set(0,19.3,42.5);
- const mast=cyl(0.3,0xdddddd);mast.scale.y=16;mast.position.set(0,8,-38);
- [[-11.5,0xff2030],[11.5,0x30ff60]].forEach(n=>{const m=box(.5,.5,.5,led(n[1],EMc),n[0],14.8,40.5);glowAt(n[1],3,n[0],14.8,40.5)});glowAt(0xffffff,4,0,16.4,-38);
+ const foam=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}),new T.MeshBasicMaterial({color:C(0xffffff),transparent:true,opacity:.4}));foam.rotation.x=-Math.PI/2;foam.position.y=-4.47;foam.scale.set(1.07,1.03,1);vessel.add(foam);
+ const dk=new T.Mesh(new T.ShapeGeometry(sh),mat(0xffffff,{map:deckT,roughness:.85,metalness:.2}));dk.rotation.x=-Math.PI/2;dk.position.y=0.02;add(dk,vessel,false);
+ [[0,-22],[0,19]].forEach(h=>{const m=new T.Mesh(new T.PlaneGeometry(20,20),mat(0x4f6377,{roughness:.55,metalness:.35}));m.rotation.x=-Math.PI/2;m.position.set(h[0],0.04,h[1]);add(m,vessel,false)});
+ [-14,14].forEach(x=>box(0.25,1.3,69,0x2d3a46,x,0.65,-10.5,vessel));
+ box(22,12,8,paint(0xe9edf0),0,6,40.5,vessel);box(23,2.6,5,paint(0xf5f7f8),0,13.3,41,vessel);
+ const wmat=led(0xffd9a0,EMw);box(22.2,1,0.2,0x16222c,0,13.5,38.45,vessel);for(let i=0;i<10;i++){box(1.3,.7,.1,wmat,-9.9+i*2.2,13.5,38.38,vessel);for(let j=0;j<3;j++)box(1,.7,.1,wmat,-9.9+i*2.2,2.5+j*3,36.45,vessel)}
+ const fn=cyl(1.8,paint(0xc0392b),vessel,16);fn.scale.y=5;fn.position.set(0,16.8,42.5);const ft=cyl(1.82,0x111111,vessel,16);ft.scale.y=1;ft.position.set(0,19.3,42.5);
+ const mast=cyl(0.3,0xdddddd,vessel);mast.scale.y=16;mast.position.set(0,8,-38);
+ [[-11.5,0xff2030],[11.5,0x30ff60]].forEach(n=>{const m=box(.5,.5,.5,led(n[1],EMc),n[0],14.8,40.5,vessel);glowAt(n[1],3,n[0],14.8,40.5,vessel)});glowAt(0xffffff,4,0,16.4,-38,vessel);
  // ---- barge target + holographic zones
  box(18,3,50,paint(0x2a2f35,{clearcoat:.2}),25,-4.5,0);box(0.4,1,50,0x7a3b2a,16.2,-2.5,0);box(0.4,1,50,0x7a3b2a,33.8,-2.5,0);
  [-20,-10,0,10,20].forEach(z=>{const f=cyl(0.5,0x111111,null,10);f.scale.y=2.2;f.position.set(15.5,-3.4,z)});
@@ -663,7 +654,7 @@ function build3D(){
  // ---- Liebherr CBW crane
  const lt=tex(256,48,x=>{x.fillStyle='#d6001c';x.fillRect(0,0,256,48);x.fillStyle='#fff';x.font='bold 34px Arial';x.textAlign='center';x.fillText('NMF',128,37)});
  const tag=(w,h,x,y,z,ry,par)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:lt}));m.position.set(x,y,z);m.rotation.y=ry;par.add(m)};
- const cg=new T.Group();scn.add(cg);
+ const cg=new T.Group();vessel.add(cg);
  window.__nmfCrane3D = {
   setCameraPreset: (preset) => {
    camV = preset === "cabin" ? "cabin" : "orbit";
@@ -714,6 +705,15 @@ function build3D(){
  box(0.6,0.35,0.6,floodMat,0,-0.5,-P.L-0.6,jg);
  const floodGlow=new T.Sprite(new T.SpriteMaterial({map:gtex,color:C(0xfff3d0),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false,opacity:0}));
  floodGlow.scale.set(8,8,1);floodGlow.position.set(0,-0.5,-P.L-0.6);jg.add(floodGlow);
+ // Jib tip blinking red warning light (3S38.1 / 1K38.2 · Sheet 38)
+ box(0.22,0.32,0.22,mat(0x2a3036,{metalness:.7}),0,1.22,-P.L-0.2,jg);
+ const jibWarnMat=new T.MeshStandardMaterial({color:C(0x3a0a0e),emissive:C(0xff1e2a),emissiveIntensity:0.05,roughness:.25,metalness:.1});
+ const jibWarnBulb=new T.Mesh(new T.SphereGeometry(0.32,16,12),jibWarnMat);
+ jibWarnBulb.position.set(0,1.52,-P.L-0.2);jg.add(jibWarnBulb);
+ const jibWarnPt=new T.PointLight(C(0xff2030),0,24,1.5);
+ jibWarnPt.position.set(0,1.65,-P.L-0.2);jg.add(jibWarnPt);
+ const jibWarnGlow=new T.Sprite(new T.SpriteMaterial({map:gtex,color:C(0xff2233),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false,opacity:0}));
+ jibWarnGlow.scale.set(7.5,7.5,1);jibWarnGlow.position.set(0,1.52,-P.L-0.2);jibWarnGlow.visible=false;jg.add(jibWarnGlow);
  tag(6,0.9,0.64,0,-8,Math.PI/2,jg);tag(6,0.9,-0.64,0,-8,-Math.PI/2,jg);
  const cyls=[-1.1,1.1].map(x=>({x,body:cyl(0.3,mat(0x5d666d,{metalness:.6,roughness:.4}),null,10),rod:cyl(0.18,mat(0xdfe5ea,{metalness:.95,roughness:.15}),null,10)}));
  const wire=mat(0x1a1a1a,{metalness:.6,roughness:.5}),rope=cyl(0.04,wire),falls=[0,1,2,3].map(()=>cyl(0.04,wire));
@@ -740,51 +740,83 @@ function build3D(){
  const setNight=n=>{GL.night=n;skyM.material.map=n?nightTex:dayTex;skyM.material.needsUpdate=true;scn.environment=n?envNight:envDay;scn.fog.color.copy(C(n?0x0a1322:0xbcd6e8));scn.fog.near=n?60:170;scn.fog.far=n?520:700;
   hemi.intensity=n?.2:.75;hemi.color.copy(C(n?0x5a78b0:0xdfeeff));dl.intensity=n?.28:1.1;dl.color.copy(C(n?0x8fa8e0:0xfff4e0));r.toneMappingExposure=n?1.25:1;
   spot.intensity=n?3.2:0;pls.forEach(p=>p.intensity=n?1.5:0);EMc.forEach(m=>m.emissiveIntensity=n?3.2:1.2);EMw.forEach(m=>m.emissiveIntensity=n?2.6:.12);GLOWS.forEach(g=>g.material.opacity=g.userData.o*(n?1:.19))};
- GL={T,V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,holo,plumb,mark,spot,floodMat,floodGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat,setNight,night:false,f:0};
+ GL={T,V,C,r,scn,cm,orbitControls,vessel,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,holo,plumb,mark,spot,floodMat,floodGlow,jibWarnMat,jibWarnPt,jibWarnGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat,setNight,night:false,f:0};
  bNight.onclick=()=>{setNight(!GL.night);bNight.textContent=GL.night?"Day":"Night";bNight.classList.toggle('act',GL.night);simulatorStore.getState().patchCrane({nightMode:GL.night});};
  bHolo.onclick=()=>{holo.visible=!holo.visible;bHolo.classList.toggle('act',holo.visible);simulatorStore.getState().patchCrane({holoOverlay:holo.visible});};
  // Camera orbit, pan, and wheel zoom are now handled by Three.js OrbitControls
 }
 function render3D(){
- if(!GL)return;const{V,C,r,scn,cm,orbitControls,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,plumb,mark,spot,floodMat,floodGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat}=GL;
+ if(!GL)return;const{V,C,r,scn,cm,orbitControls,vessel,cg,jg,hb,hookM,hookCargoLightMat,hookCargoPt,hookCargoGlow,falls,rope,cyls,sl,cmesh,labs,wt,nrm,zones3,plumb,mark,spot,floodMat,floodGlow,jibWarnMat,jibWarnPt,jibWarnGlow,cabinWinMat,cabinLightPt,cabinGlow,cabinGlowMat,wiperPivot,bmat}=GL;
  const a=S.a,th=S.th,Rr=R(a),tz=tipZ(a),[hx,hy]=pos(Rr,th),t=performance.now()/1000;
- cg.rotation.y=-th*D;jg.rotation.x=a*D;cg.updateMatrixWorld(true);
+ // Sea waves sway the entire vessel (roll + subtle pitch & heave), carrying the crane & deck cargo with it
+ const waveDeg=S.seaWave||0;
+ const rollRad=waveDeg>0?Math.sin(t*1.15)*(S.heel||waveDeg)*D:0;
+ const pitchRad=waveDeg>0?Math.sin(t*0.85+1.1)*(waveDeg*0.22)*D:0;
+ const heaveY=waveDeg>0?Math.sin(t*1.15+0.5)*Math.min(0.85,waveDeg*0.14):0;
+ vessel.rotation.z=rollRad;
+ vessel.rotation.x=pitchRad;
+ vessel.position.y=heaveY;
+ cg.rotation.y=-th*D;cg.rotation.z=0;jg.rotation.x=a*D;
+ vessel.updateMatrixWorld(true);
  const link=(m,p,q)=>{const d=q.clone().sub(p),l=d.length();m.position.copy(p).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
- const tip=V(hx,tz+0.4,-hy),hk=V(hx,S.z,-hy),px=Math.cos(th*D),pz=Math.sin(th*D);
+ const tip=jg.localToWorld(V(0,0.4,-P.L)),hk=V(tip.x,S.z,tip.z),px=Math.cos(th*D),pz=Math.sin(th*D);
  hb.position.copy(hk);hookM.color.copy(C(S.c?0x46c27a:0xb8bec3));
  falls.forEach((m,i)=>{const o=(i-1.5)*0.3;link(m,tip.clone().add(V(px*o,0,pz*o)),hk.clone().add(V(px*o*0.5,1.5,pz*o*0.5)))});
  link(rope,cg.localToWorld(V(0,15,-1.2)),jg.localToWorld(V(0,0.95,-P.L)));
  cyls.forEach(c=>{const A=cg.localToWorld(V(c.x,7.6,-2.4)),B=jg.localToWorld(V(c.x*0.65,-0.6,-8.5)),M=A.clone().lerp(B,0.55);link(c.body,A,M);link(c.rod,M,B)});
- cargo.forEach((k,i)=>{cmesh[i].position.set(k.x,k.z+k.h/2,-k.y);labs[i].position.set(k.x,k.z+k.h+2.4,-k.y)});
- sl.forEach((m,i)=>{m.visible=!!S.c;if(!S.c)return;const k=S.c,sx=i%2?1:-1,sz=i<2?1:-1;link(m,V(hx,S.z-0.4,-hy),V(k.x+sx*k.w/2,k.z+k.h,-k.y+sz*k.d/2))});
+ cargo.forEach((k,i)=>{
+  if(k===S.c){
+   cmesh[i].position.set(hk.x,S.z-1.5-k.h/2,hk.z);
+   cmesh[i].rotation.set(0,0,0);
+   labs[i].position.set(hk.x,S.z-1.5+2.4,hk.z);
+  }else if(Math.abs(k.x)<=14&&Math.abs(k.y)<=45){
+   const wp=vessel.localToWorld(V(k.x,k.z+k.h/2,-k.y));
+   cmesh[i].position.copy(wp);
+   cmesh[i].quaternion.copy(vessel.quaternion);
+   const lp=vessel.localToWorld(V(k.x,k.z+k.h+2.4,-k.y));
+   labs[i].position.copy(lp);
+  }else{
+   cmesh[i].position.set(k.x,k.z+k.h/2,-k.y);
+   cmesh[i].rotation.set(0,0,0);
+   labs[i].position.set(k.x,k.z+k.h+2.4,-k.y);
+  }
+ });
+ sl.forEach((m,i)=>{m.visible=!!S.c;if(!S.c)return;const k=S.c,sx=i%2?1:-1,sz=i<2?1:-1;link(m,V(hk.x,S.z-0.4,hk.z),V(hk.x+sx*k.w/2,S.z-1.5,hk.z+sz*k.d/2))});
  // holographic plumb line + ground marker
  const gz=support(hx,hy,S.c),swl=swlAtRadius(Rr),under=!S.c&&cargo.some(k=>Math.abs(hx-k.x)<k.w/2+.8&&Math.abs(hy-k.y)<k.d/2+.8),onZ=S.c&&zones.some(z=>Math.abs(hx-z[0])<4&&Math.abs(hy-z[1])<4);
  const mc2=C(S.c&&S.c.m>swl?0xff4d5a:(under||onZ)?0x46ff9a:0x35e0ff);plumb.material.color.copy(mc2);mark.material.color.copy(mc2);
- link(plumb,V(hx,S.z-0.5,-hy),V(hx,gz+0.03,-hy));mark.position.set(hx,gz+0.05,-hy);mark.scale.setScalar(1+0.18*Math.sin(t*4));
+ link(plumb,V(hk.x,S.z-0.5,hk.z),V(hk.x,gz+0.03,hk.z));mark.position.set(hk.x,gz+0.05,hk.z);mark.scale.setScalar(1+0.18*Math.sin(t*4));
  zones3.forEach((z,i)=>{const occ=cargo.some(k=>k!==S.c&&Math.abs(k.x-zones[i][0])<4.5&&Math.abs(k.y-zones[i][1])<4.5);const c2=C(occ?0x46ff9a:0x35e0ff);z.pm.color.copy(c2);z.bm.color.copy(c2);z.pm.opacity=.6+.25*Math.sin(t*2.5+i);z.bm.opacity=.06+.04*Math.sin(t*2.5+i)});
  bmat.emissiveIntensity=Math.sin(t*5)>0?3:.2;
  spot.position.copy(jg.localToWorld(V(0,-0.5,-P.L-0.6)));spot.target.position.copy(hk);
- const floodOn=opMode==='hard'?Boolean(S.floodLight&&safetyModel?.powerRequested):GL.night;
+ const floodOn=Boolean(S.floodLight&&safetyModel?.powerRequested);
  spot.intensity=floodOn?(GL.night?4.2:2.6):0;
  floodMat.emissiveIntensity=floodOn?3.2:0.04;
  floodGlow.visible=floodOn;
  floodGlow.material.opacity=floodOn?(GL.night?0.95:0.55):0;
- const hookCargoOn=Boolean(GL.night&&!S.es&&(opMode==='hard'?safetyModel?.powerRequested:true));
+ const jibWarnOn=Boolean(S.jibWarn&&safetyModel?.powerRequested);
+ const jibWarnBlink=jibWarnOn&&Math.sin(t*6)>0;
+ jibWarnMat.emissiveIntensity=jibWarnBlink?4.2:jibWarnOn?0.35:0.05;
+ jibWarnPt.intensity=jibWarnBlink?(GL.night?4.5:2.8):0;
+ jibWarnGlow.visible=jibWarnBlink;
+ jibWarnGlow.material.opacity=jibWarnBlink?(GL.night?0.95:0.72):0;
+ const hookCargoOn=Boolean(GL.night&&!S.es&&safetyModel?.powerRequested);
  hookCargoLightMat.emissiveIntensity=hookCargoOn?3.4:0.04;
  hookCargoPt.intensity=hookCargoOn?4.0:0;
  hookCargoGlow.visible=hookCargoOn;
  hookCargoGlow.material.opacity=hookCargoOn?0.85:0;
- const cabinOn=opMode==='hard'?Boolean(S.cabinLight&&safetyModel?.powerRequested):GL.night;
+ const cabinOn=Boolean(S.cabinLight&&safetyModel?.powerRequested);
  cabinWinMat.emissiveIntensity=cabinOn?(GL.night?2.6:1.9):0.04;
  cabinLightPt.intensity=cabinOn?(GL.night?3.8:2.2):0;
  cabinGlow.visible=cabinOn;
  cabinGlowMat.opacity=cabinOn?(GL.night?0.9:0.65):0;
- const wiperOn=opMode==='hard'&&Boolean(S.wiper&&safetyModel?.powerRequested);
+ const wiperOn=Boolean(S.wiper&&safetyModel?.powerRequested);
  if(wiperPivot){
   const targetRot=wiperOn?Math.sin(t*4.2)*0.68:0.68;
   wiperPivot.rotation.z+=(targetRot-wiperPivot.rotation.z)*0.22;
  }
- const wp=wt.geometry.attributes.position;for(let i=0;i<wp.count;i++){const x=wp.getX(i),y=wp.getY(i);wp.setZ(i,0.2*Math.sin(x*.045+t*.9)+0.12*Math.sin(y*.06+t*1.2)+0.08*Math.sin((x+y)*.11+t*1.7))}
+ const waveAmp=1+(S.seaWave||0)*0.65;
+ const wp=wt.geometry.attributes.position;for(let i=0;i<wp.count;i++){const x=wp.getX(i),y=wp.getY(i);wp.setZ(i,waveAmp*(0.2*Math.sin(x*.045+t*.9)+0.12*Math.sin(y*.06+t*1.2)+0.08*Math.sin((x+y)*.11+t*1.7)))}
  wp.needsUpdate=true;if((GL.f++)%4==0)wt.geometry.computeVertexNormals();nrm.offset.set(t*.006,t*.003);
  if(camV=='cabin'){
   orbitControls.enabled=false;
@@ -1071,7 +1103,7 @@ bLive.onclick=()=>{live=!live;syncSig();log(live?"Live signalman on. Follow his 
 syncSig();
 build3D();
 let last=performance.now();
-function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const spEl=opMode==='hard'&&hardSp?hardSp:sp;const n=+(spEl?spEl.value:1);for(let i=0;i<n;i++)update(dt);if(mode=='sig')drawSig();else{if(mode=='side')drawSide();else render3D();if(live)drawMini()}drawPlan();hud();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const n=+(hardSp?hardSp.value:1);for(let i=0;i<n;i++)update(dt);if(mode=='sig')drawSig();else{if(mode=='side')drawSide();else render3D();if(live)drawMini()}drawPlan();hud();requestAnimationFrame(loop)}
 reset();requestAnimationFrame(loop);
 
 
@@ -1165,7 +1197,7 @@ const motionMeta={hu:{label:'HOIST UP',sheet:'hoist',out:'Hook-up valve 2.1.1a �
 let forcedMotion=null,elecRunning=true,elecStopped=false;
 const drawImgs={hoist:'assets/images/schematic-hoist-ref.png',luff:'assets/images/schematic-luff-ref.png',slew:'assets/images/schematic-slew-ref.png'};
 const oemImg=document.getElementById('oemDrawing'),potPath=document.getElementById('tracePot'),outPath=document.getElementById('traceOut'),fastPath=document.getElementById('traceFast');let shownSheet='';
-function activeMotion(){if(forcedMotion)return forcedMotion;const sel=document.getElementById('motionSelect').value;if(sel!=='live')return sel;let I={l:0,s:0,h:0};try{I=inp()}catch(e){}if(Math.abs(I.h)>.12)return I.h>0?(opMode==='hard'&&(S.fastBypass||S.hs)?'hf':'hu'):'hd';if(Math.abs(I.l)>.12)return I.l>0?'ju':'jd';if(Math.abs(I.s)>.12)return I.s<0?'sl':'sr';return null;}
+function activeMotion(){if(forcedMotion)return forcedMotion;const sel=document.getElementById('motionSelect').value;if(sel!=='live')return sel;let I={l:0,s:0,h:0};try{I=inp()}catch(e){}if(Math.abs(I.h)>.12)return I.h>0?((S.fastBypass||S.hs)?'hf':'hu'):'hd';if(Math.abs(I.l)>.12)return I.l>0?'ju':'jd';if(Math.abs(I.s)>.12)return I.s<0?'sl':'sr';return null;}
 window.activeMotion=activeMotion;
 function setMotionVisual(k,enabled){
  const meta=k?motionMeta[k]:null;const isBlocked=!!(k&&!enabled);const oemKey=meta?meta.sheet:'hoist';if(window.drawImgs&&drawImgs[oemKey])document.getElementById('oemDrawing').src=drawImgs[oemKey];
@@ -1216,7 +1248,58 @@ showPart=function(key){
 };
 showPart('jib');
 // V9 SAFETY INTERLOCK TRAINING MODEL — references and scenarios from the supplied NMF PowerPoint slides 64–74.
-let safetyModel={fault:null,latched:true,craneOn:false,relayLatched:true,powerRequested:false};
+let safetyModel={fault:null,latched:false,craneOn:true,relayLatched:false,powerRequested:false,startPermitted:false,powerRequestOff:false,powerRequestPending:false,powerReqPressed:false,roomThermostat:false,roomFanTimerDone:false,roomFanTimerRemaining:0};
+let powerRequestTimer=null;
+let roomHeaterTimer=null;
+let roomHeaterEndMs=0;
+function clearRoomHeaterTimer(){
+ if(roomHeaterTimer!==null){window.clearInterval(roomHeaterTimer);roomHeaterTimer=null;}
+ roomHeaterEndMs=0;
+ safetyModel.roomFanTimerDone=false;
+ safetyModel.roomFanTimerRemaining=0;
+}
+function startRoomHeaterTimer(){
+ clearRoomHeaterTimer();
+ if(!safetyModel.powerRequested||safetyModel.powerRequestOff||!safetyModel.roomThermostat)return;
+ roomHeaterEndMs=Date.now()+5000;
+ safetyModel.roomFanTimerRemaining=5;
+ safetyLog('Thermostat 1B39.1 CLOSED: 1K39.1 energized (1H39.1 lit, Sheet 41 Room Heater 1E41.1 ON). Starting 5 s delay timer 1K39.3 (B1)…','w');
+ updateSafetyUi();
+ roomHeaterTimer=window.setInterval(()=>{
+  if(!safetyModel.powerRequested||safetyModel.powerRequestOff||!safetyModel.roomThermostat){
+   clearRoomHeaterTimer();
+   updateSafetyUi();
+   return;
+  }
+  const rem=Math.max(0,(roomHeaterEndMs-Date.now())/1000);
+  safetyModel.roomFanTimerRemaining=Number(rem.toFixed(1));
+  if(rem<=0){
+   window.clearInterval(roomHeaterTimer);
+   roomHeaterTimer=null;
+   safetyModel.roomFanTimerRemaining=0;
+   safetyModel.roomFanTimerDone=true;
+   safetyLog('Timer 1K39.3 (5 s) elapsed: 1K39.3 (18–15) CLOSED → 1K39.2 energized → Sheet 41 Fan Room Heater 1M41.1 RUNNING.','k');
+   updateSafetyUi();
+  }else{
+   updateSafetyUi();
+  }
+ },150);
+}
+function toggleRoomThermostat(){
+ safetyModel.roomThermostat=!safetyModel.roomThermostat;
+ if(safetyModel.roomThermostat){
+  if(safetyModel.powerRequested&&!safetyModel.powerRequestOff){
+   startRoomHeaterTimer();
+  }else{
+   safetyLog('Thermostat 1B39.1 CLOSED (ambient temp change). Waiting for Power Available to energize 1K39.1 & 1K39.3.','w');
+   updateSafetyUi();
+  }
+ }else{
+  clearRoomHeaterTimer();
+  safetyLog('Thermostat 1B39.1 OPEN (ambient normal) — 1K39.1, Room Heater 1E41.1, timer 1K39.3 & Fan 1M41.1 OFF.','k');
+  updateSafetyUi();
+ }
+}
 window.getSafetyModel=()=>safetyModel;
 const safetyFaults={
  'estop-panel':{label:'Control panel emergency stop (2S4.1)',type:'estop',detail:'2S4.1 opens the monitored S33 to S12/S22 loop. Safety relay 1A4.1 drops out; contacts 13–14 and 23–24 open.'},
@@ -1231,8 +1314,7 @@ const safetyFaults={
 };
 function safetyHealthy(){return !safetyModel.fault&&!S.es}
 function safetyCanStart(){
- const powOk=opMode==='hard'?!!safetyModel.powerRequested:true;
- return safetyHealthy()&&!safetyModel.latched&&safetyModel.craneOn&&powOk;
+ return safetyHealthy()&&!safetyModel.latched&&!!safetyModel.powerRequested&&!!safetyModel.startPermitted&&!safetyModel.powerRequestOff;
 }
 function safetyLog(t,k='w'){log(t,k)}
 function stopForSafety(){S.power=false;S.start=0;S.v={l:0,s:0,h:0};S.block='Safety interlock active';}
@@ -1240,7 +1322,7 @@ function triggerSafetyFault(key){
  const f=safetyFaults[key];if(!f)return;
  safetyModel.fault=key;safetyModel.latched=true;
  if(f.type==='estop')safetyModel.relayLatched=true;
- S.es=f.type==='estop';if(S.es)document.getElementById('bEs')?.classList.add('act');stopForSafety();
+ S.es=f.type==='estop';stopForSafety();
  if(key==='oil-temp-85')S.oil=85;
  safetyLog('SAFETY TRIP: '+f.label+'. '+f.detail,'e');
  updateSafetyUi();
@@ -1248,7 +1330,7 @@ function triggerSafetyFault(key){
 function restoreSafetyFault(){
  if(!safetyModel.fault){safetyLog('No active safety fault to restore.','k');return}
  const f=safetyFaults[safetyModel.fault],old=safetyModel.fault;
- safetyModel.fault=null;S.es=false;document.getElementById('bEs')?.classList.remove('act');
+ safetyModel.fault=null;S.es=false;
  if(old==='oil-temp-85')S.oil=60;
  safetyModel.latched=true;
  S.block='Waiting for safety reset';
@@ -1262,72 +1344,125 @@ function resetSafety(){
  S.block='';
  updateSafetyUi();
 }
-function togglePowerRequest(){
- safetyModel.powerRequested=!safetyModel.powerRequested;
- if(!safetyModel.powerRequested&&opMode==='hard')stopForSafety();
- safetyLog('Power request: '+(safetyModel.powerRequested?'GRANTED (440 V supply permitted)':'OFF (power request withdrawn)')+'.',safetyModel.powerRequested?'k':'w');
+function triggerPowerRequest(){
+ if(safetyModel.powerRequestOff){
+  safetyLog('POWER REQUEST BLOCKED: Power Request OFF (1S18.5) is latched ON. Release Power Request OFF first.','e');
+  updateSafetyUi();
+  return;
+ }
+ if(safetyModel.powerRequested||safetyModel.powerRequestPending){
+  updateSafetyUi();
+  return;
+ }
+ safetyModel.powerRequestPending=true;
+ safetyLog('Power Request pressed (Sheet 58 · SR14–SR15). Waiting 1 s for ship Power Available signal…','w');
+ updateSafetyUi();
+ powerRequestTimer=window.setTimeout(()=>{
+  powerRequestTimer=null;
+  if(safetyModel.powerRequestOff){
+   safetyModel.powerRequestPending=false;
+   updateSafetyUi();
+   return;
+  }
+  safetyModel.powerRequestPending=false;
+  safetyModel.powerRequested=true;
+  safetyLog('Power Available lit (Sheet 58 SR10–11 & Controller) · Ready for Start energized (SR12–13) · Sheet 5 coils 1K5.5 & 1K5.6 energized (Sheet 15 contacts closed). Start Perm at control levers is now enabled.','k');
+  if(safetyModel.roomThermostat)startRoomHeaterTimer();
+  updateSafetyUi();
+ },1000);
+}
+function toggleStartPermission(){
+ if(safetyModel.powerRequestOff||!safetyModel.powerRequested){
+  safetyLog('START PERMISSION BLOCKED: Press Power Request (Sheet 58) first and wait 1 s for 1K5.5 & 1K5.6 to energize.','e');
+  updateSafetyUi();
+  return;
+ }
+ safetyModel.startPermitted=!safetyModel.startPermitted;
+ if(!safetyModel.startPermitted)stopForSafety();
+ safetyLog('Start Permission (2S18.6 · Left Console): '+(safetyModel.startPermitted?'GRANTED — Start Rel lit, main motor start permitted':'OFF — start permission withdrawn')+'.',safetyModel.startPermitted?'k':'w');
  updateSafetyUi();
 }
-function toggleCraneSelector(){
- safetyModel.craneOn=!safetyModel.craneOn;
- if(!safetyModel.craneOn)stopForSafety();
- safetyLog('Crane selector 2S7.1 / 2S7.2: '+(safetyModel.craneOn?'CRANE ON':'CRANE OFF')+'.','k');
+function setPowerRequestPressed(pressed){
+ safetyModel.powerReqPressed=!!pressed;
+ if(pressed)triggerPowerRequest();
+ else updateSafetyUi();
+}
+function togglePowerRequestOff(){
+ safetyModel.powerRequestOff=!safetyModel.powerRequestOff;
+ if(safetyModel.powerRequestOff){
+  if(powerRequestTimer!==null){window.clearTimeout(powerRequestTimer);powerRequestTimer=null;}
+  safetyModel.powerRequestPending=false;
+  safetyModel.powerRequested=false;
+  safetyModel.startPermitted=false;
+  clearRoomHeaterTimer();
+  stopForSafety();
+  safetyLog('Power Request OFF (1S18.5) LATCHED ON — Power Available OFF, Ready for Start / 1K5.5 / 1K5.6 de-energized, Start Perm disabled.','w');
+ }else{
+  safetyLog('Power Request OFF (1S18.5) RELEASED — press Power Request to energize 1K5.5 & 1K5.6.','k');
+ }
  updateSafetyUi();
 }
 function updateSafetyUi(){
- const fault=safetyModel.fault,meta=fault?safetyFaults[fault]:null,estop=!!(meta&&meta.type==='estop');
+ const fault=safetyModel.fault,meta=fault?safetyFaults[fault]:null;
  const ready=safetyCanStart();
- const relayDropped=estop||!!safetyModel.relayLatched;
- const lamp=document.getElementById('safetyLamp'),status=document.getElementById('safetyStatus');
  const hLamp=document.getElementById('hardSafetyLamp'),hStatus=document.getElementById('hardSafetyStatus');
- if(lamp){lamp.className='safety-badge '+(fault?'tripped':ready?'ready':'waiting');lamp.textContent=fault?'TRIPPED':ready?'READY':'RESET REQUIRED'}
- if(hLamp){hLamp.className='safety-badge '+(fault?'tripped':ready?'ready':'waiting');hLamp.textContent=fault?'TRIPPED':ready?'READY':!safetyModel.powerRequested?'POWER REQ OFF':'RESET REQUIRED'}
- if(status){status.className='safety-status '+(fault?'tripped':ready?'ready':'');status.textContent=meta?meta.label+' — '+meta.detail: safetyModel.latched?'All conditions restored. Press Safety reset (1S7.4) before starting.':!safetyModel.craneOn?'Safety chain healthy. Select CRANE ON (2S7.2), then start the motor.':'All pre-start interlocks healthy. Crane is ready for start.'}
- if(hStatus){hStatus.className='safety-status '+(fault?'tripped':ready?'ready':'');hStatus.textContent=meta?meta.label+' — '+meta.detail: !safetyModel.powerRequested?'Request crane power (Power request), select CRANE ON, and reset safety before starting.':safetyModel.latched?'All conditions restored. Press Safety reset (1S7.4) before starting.':!safetyModel.craneOn?'Safety chain healthy. Select CRANE ON (2S7.2), then start the motor.':'All pre-start interlocks healthy. Hard Mode crane is ready for start.'}
- const sel=document.getElementById('craneSelector');if(sel){sel.textContent='Crane selector: '+(safetyModel.craneOn?'ON':'OFF');sel.classList.toggle('active',safetyModel.craneOn)}
- const hSel=document.getElementById('hardCraneSelector');if(hSel){hSel.textContent='Crane selector: '+(safetyModel.craneOn?'ON':'OFF');hSel.classList.toggle('active',safetyModel.craneOn)}
- const hPerm=document.getElementById('hardStartPermBtn');if(hPerm)hPerm.classList.toggle('active',!!safetyModel.powerRequested);
- document.querySelectorAll('[data-safety-fault]').forEach(b=>b.classList.toggle('active',b.dataset.safetyFault===fault));
+ if(hLamp){hLamp.className='safety-badge '+(fault?'tripped':ready?'ready':'waiting');hLamp.textContent=fault?'TRIPPED':ready?'READY':safetyModel.powerRequestOff?'PWR REQ OFF':safetyModel.powerRequestPending?'WAIT 1s…':!safetyModel.powerRequested?'POWER REQ OFF':!safetyModel.startPermitted?'START PERM REQ':'RESET REQUIRED'}
+ if(hStatus){hStatus.className='safety-status '+(fault?'tripped':ready?'ready':'');hStatus.textContent=meta?meta.label+' — '+meta.detail: safetyModel.powerRequestOff?'Power Request OFF (1S18.5) is latched ON. Release Power Request OFF, then press Power Request.':safetyModel.powerRequestPending?'Power Request signal sent (SR14–SR15). Waiting 1 s for Power Available & 1K5.5/1K5.6…':!safetyModel.powerRequested?'Press Power Request (Sheet 58) to energize 1K5.5 & 1K5.6 and enable Start Perm.':!safetyModel.startPermitted?'Power Available (1K5.5 & 1K5.6 energized). Press Start Perm (U) on the Left Console before starting.':safetyModel.latched?'All conditions restored. Press Safety reset (1S7.4) before starting.':'All pre-start interlocks healthy. Hard Mode crane is ready for start.'}
+ const hPerm=document.getElementById('hardStartPermBtn');
+ if(hPerm){
+  const permEnabled=!!safetyModel.powerRequested&&!safetyModel.powerRequestOff;
+  hPerm.disabled=!permEnabled;
+  hPerm.classList.toggle('active',!!safetyModel.startPermitted);
+ }
+ const hPwrBtn=document.getElementById('hardPowerReqBtn');if(hPwrBtn)hPwrBtn.classList.toggle('pressed',!!safetyModel.powerReqPressed);
+ const hPwrOff=document.getElementById('hardPowerReqOffBtn');if(hPwrOff){hPwrOff.classList.toggle('active',!!safetyModel.powerRequestOff);hPwrOff.setAttribute('aria-pressed',safetyModel.powerRequestOff?'true':'false');}
+ const hThermo=document.getElementById('hardRoomThermostatBtn');
+ if(hThermo){
+  hThermo.classList.toggle('active',!!safetyModel.roomThermostat);
+  hThermo.setAttribute('aria-pressed',safetyModel.roomThermostat?'true':'false');
+  const sp=hThermo.querySelector('span');
+  if(sp){
+   sp.textContent=!safetyModel.roomThermostat?'Thermostat 1B39.1: NORMAL':safetyModel.roomFanTimerDone?'Thermostat 1B39.1: ACTIVE (FAN ON)':safetyModel.roomFanTimerRemaining>0?`Thermostat 1B39.1: ACTIVE (1K39.3 ${safetyModel.roomFanTimerRemaining.toFixed(1)}s)`:'Thermostat 1B39.1: CLOSED';
+  }
+ }
+ const hAvailLamp=document.getElementById('hardPowerAvailLamp');
+ const hAvailTxt=document.getElementById('hardPowerAvailText');
+ if(hAvailLamp){
+  hAvailLamp.classList.toggle('on',!!safetyModel.powerRequested&&!safetyModel.powerRequestOff);
+  hAvailLamp.classList.toggle('pending',!!safetyModel.powerRequestPending&&!safetyModel.powerRequested&&!safetyModel.powerRequestOff);
+ }
+ if(hAvailTxt){
+  hAvailTxt.textContent=safetyModel.powerRequested&&!safetyModel.powerRequestOff?'POWER AVAILABLE':safetyModel.powerRequestPending?'CHECKING POWER (1s)…':'POWER NOT AVAILABLE';
+ }
  document.querySelectorAll('[data-hard-safety-fault]').forEach(b=>b.classList.toggle('active',b.dataset.hardSafetyFault===fault));
- const chainIds=['panel','ladder','switchboard','deck'];
- chainIds.forEach(id=>{const el=document.getElementById('sd-contact-'+id);if(!el)return;el.classList.remove('healthy','tripped');const key=({panel:'estop-panel',ladder:'estop-ladder',switchboard:'estop-switchboard',deck:'estop-deck'})[id];const opened=fault===key;el.classList.add(opened?'tripped':'healthy');const blade=el.querySelectorAll('path')[el.querySelectorAll('path').length-1];if(blade)blade.setAttribute('d',opened?({panel:'M104 86 L140 66',ladder:'M239 86 L277 66',switchboard:'M374 86 L412 66',deck:'M507 86 L547 66'})[id]:({panel:'M104 86 H142',ladder:'M239 86 H277',switchboard:'M374 86 H412',deck:'M507 86 H547'})[id])});
- const relay=document.getElementById('sd-relay');if(relay){relay.classList.remove('healthy','tripped');relay.classList.add(relayDropped?'tripped':'healthy')}
- ['sd-outcontact13','sd-outcontact23'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.remove('healthy','tripped');el.classList.add(relayDropped?'tripped':'healthy');const paths=el.querySelectorAll('path'),blade=paths[paths.length-1];if(blade){const a=id==='sd-outcontact13';blade.setAttribute('d',relayDropped?(a?'M266 176 L292 158':'M526 224 L552 206'):(a?'M266 176 H292':'M526 224 H552'))}});
- ['sd-feed','sd-return'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.toggle('energized',!estop);el.classList.toggle('tripped',estop)}});
- ['sd-out13','sd-out23'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.toggle('energized',!relayDropped);el.classList.toggle('tripped',relayDropped)}});
- const rows=[
-  ['Safety relay 1A4.1',relayDropped?'DROPPED OUT / RESET REQUIRED':'ENERGIZED / HEALTHY',!relayDropped],
-  ['Deck E-stop relay 1K4.1',fault==='estop-deck'?'Dropped out':'Energized',fault!=='estop-deck'],
-  ['Motor full protection 1A4.2',fault==='motor-overload'?'TRIPPED':'Healthy',fault!=='motor-overload'],
-  ['Hoist speed monitor 1S8.1 / I0.6',fault==='hoist-overspeed'?'FAULT':'Healthy',fault!=='hoist-overspeed'],
-  ['Jib speed monitor 1S8.2 / I0.7',fault==='jib-overspeed'?'FAULT':'Healthy',fault!=='jib-overspeed'],
-  ['Load pin 1B10.1 / 1A10.1',fault==='load-pin-failure'?'FAULT':'Healthy',fault!=='load-pin-failure'],
-  ['Oil temperature 1P32.1',fault==='oil-temp-85'?'85°C TRIP':(S.oil.toFixed(0)+'°C'),fault!=='oil-temp-85'],
-  ['Crane ON selector 2S7.2',safetyModel.craneOn?'ON':'OFF',safetyModel.craneOn],
-  ['Safety reset 1S7.4 / I0.3',safetyModel.latched?'RESET REQUIRED':'RESET COMPLETE',!safetyModel.latched],
-  ['PLC ready output 1A6.1 / Q0.5',ready?'READY':'NOT READY',ready]
- ];
- const box=document.getElementById('safetyInputs');if(box)box.innerHTML=rows.map(r=>'<div><b>'+r[0]+':</b> <span class="'+(r[2]?'good':'bad')+'">'+r[1]+'</span></div>').join('');
 }
-document.querySelectorAll('[data-safety-fault]').forEach(b=>b.addEventListener('click',()=>triggerSafetyFault(b.dataset.safetyFault)));
 document.querySelectorAll('[data-hard-safety-fault]').forEach(b=>b.addEventListener('click',()=>triggerSafetyFault(b.dataset.hardSafetyFault)));
-document.getElementById('safetyRestore')?.addEventListener('click',restoreSafetyFault);
-document.getElementById('safetyReset')?.addEventListener('click',resetSafety);
-document.getElementById('craneSelector')?.addEventListener('click',toggleCraneSelector);
 document.getElementById('hardSafetyRestore')?.addEventListener('click',restoreSafetyFault);
 document.getElementById('hardSafetyReset')?.addEventListener('click',resetSafety);
-document.getElementById('hardCraneSelector')?.addEventListener('click',toggleCraneSelector);
+const hardPowerReqBtnEl=document.getElementById('hardPowerReqBtn');
+if(hardPowerReqBtnEl){
+ let pwrReqPointerActive=false;
+ hardPowerReqBtnEl.addEventListener('pointerdown',e=>{e.preventDefault();pwrReqPointerActive=true;setPowerRequestPressed(true);});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>hardPowerReqBtnEl.addEventListener(ev,()=>{setPowerRequestPressed(false);}));
+ hardPowerReqBtnEl.addEventListener('click',()=>{
+  if(pwrReqPointerActive){pwrReqPointerActive=false;return;}
+  setPowerRequestPressed(true);
+  window.setTimeout(()=>setPowerRequestPressed(false),180);
+ });
+}
+document.getElementById('hardPowerReqOffBtn')?.addEventListener('click',togglePowerRequestOff);
+document.getElementById('hardRoomThermostatBtn')?.addEventListener('click',toggleRoomThermostat);
 const v8Power=power;
-power=function(){if(S.power){v8Power();return}if(!safetyCanStart()){safetyLog('START BLOCKED: '+(safetyModel.fault?safetyFaults[safetyModel.fault].label:opMode==='hard'&&!safetyModel.powerRequested?'Power request is OFF.':safetyModel.latched?'Safety reset is required.':'Crane selector is OFF (2S7.2).'),'e');updateSafetyUi();return}v8Power()};
-bPow.onclick=power;if(hardPow)hardPow.onclick=power;
+power=function(){if(S.power){v8Power();return}if(!safetyCanStart()){safetyLog('START BLOCKED: '+(safetyModel.fault?safetyFaults[safetyModel.fault].label:safetyModel.powerRequestOff?'Power Request OFF (1S18.5) is latched ON.':safetyModel.powerRequestPending?'Waiting for Power Available signal (1 s delay).':!safetyModel.powerRequested?'Power Available is OFF — press Power Request (Sheet 58).':!safetyModel.startPermitted?'Press Start Perm (U) on the Left Console first.':'Safety reset is required.'),'e');updateSafetyUi();return}v8Power()};
+if(hardPow)hardPow.onclick=power;
 const v8Estop=estop;
 estop=function(){v8Estop();if(S.es){safetyModel.fault='estop-panel';safetyModel.latched=true;stopForSafety()}else{if(safetyModel.fault==='estop-panel')safetyModel.fault=null;safetyModel.latched=true;stopForSafety()}updateSafetyUi()};
-bEs.onclick=estop;if(hardEs)hardEs.onclick=estop;
+if(hardEs)hardEs.onclick=estop;
 const v8Update=update;
 update=function(dt){if(!safetyCanStart()&&S.power)stopForSafety();if(!safetyCanStart())S.v={l:0,s:0,h:0};v8Update(dt)};
 const v8Reset=reset;
-reset=function(){v8Reset();safetyModel={fault:null,latched:true,craneOn:false,relayLatched:true,powerRequested:false};updateSafetyUi()};
-bRst.onclick=reset;if(hardRst)hardRst.onclick=reset;
+reset=function(){if(powerRequestTimer!==null){window.clearTimeout(powerRequestTimer);powerRequestTimer=null;}clearRoomHeaterTimer();v8Reset();safetyModel={fault:null,latched:false,craneOn:true,relayLatched:false,powerRequested:false,startPermitted:false,powerRequestOff:false,powerRequestPending:false,powerReqPressed:false,roomThermostat:false,roomFanTimerDone:false,roomFanTimerRemaining:0};updateSafetyUi()};
+if(hardRst)hardRst.onclick=reset;
 updateSafetyUi();
 // Translate visible German labels in the interface and SVG training diagrams.
 (function(){
@@ -1497,49 +1632,6 @@ updateSafetyUi();
  nodes.forEach(n=>{let s=n.nodeValue;for(const [re,to] of pairs)s=s.replace(re,to);n.nodeValue=s});
 })();
 
-// script[10] id="v11EmergencySequenceAndPowerLogic"
-(function(){
- const $=id=>document.getElementById(id);
- let seqStep=0;
- const seqText=[
-  'Begin with all emergency stops released. Set the crane selector ON and reset the safety relay.',
-  'The safety chain is healthy. Start the main motor using the simulator Start motor control.',
-  'Motor is running. Trigger the control-panel emergency stop 2S4.1.',
-  'Confirm the shutdown: 1A4.1 drops out, 13–14 and 23–24 open, ready relay 1K5.7 drops and motor starter outputs de-energize.',
-  'Release the panel emergency stop. The E-stop contacts close again, but the safety relay remains latched until reset.',
-  'Press Safety reset 1S7.4. Verify 1A4.1 re-energizes and the safety permissive returns.',
-  'Restart the main motor. Confirm the starter sequence is available again.'
- ];
- function paintSeq(msg){
-  $('seqBadge').textContent='STEP '+seqStep+' / 7';$('seqProgress').style.width=(seqStep/7*100)+'%';
-  $('seqInstruction').textContent=seqText[Math.min(seqStep,6)];if(seqStep===7)$('seqInstruction').textContent='Emergency-stop sequence completed. The crane has restarted after fault release and safety reset.';
-  $('seqFeedback').textContent=msg||'Follow each step in order. The sequence operates the same controls used by the simulator.';
-  ['seqPrepare','seqStart','seqTrip','seqVerify','seqRestore','seqReset','seqRestart'].forEach((id,i)=>{const b=$(id);if(b)b.disabled=i!==seqStep});
- }
- $('seqPrepare')?.addEventListener('click',()=>{
-  if(safetyModel.fault){$('seqFeedback').textContent='Cannot prepare: restore the active fault first.';return}
-  if(!safetyModel.craneOn)toggleCraneSelector();
-  if(safetyModel.latched)resetSafety();
-  if(safetyCanStart()){seqStep=1;paintSeq('Selector ON (2S7.2). Safety reset accepted (1S7.4). Ready for motor start.')}else paintSeq('Preparation incomplete. Check the safety status and selector.');
- });
- $('seqStart')?.addEventListener('click',()=>{
-  if(seqStep!==1)return;$('bPow')?.click();
-  if(S.power){seqStep=2;paintSeq('Main motor started. The start sequence energizes the main contactor and shows the star-to-delta transition.')}else paintSeq('Start was blocked. Read the safety status before continuing.');
- });
- $('seqTrip')?.addEventListener('click',()=>{if(seqStep!==2)return;triggerSafetyFault('estop-panel');seqStep=3;paintSeq('Panel E-stop 2S4.1 actuated. The safety relay latch is set and crane movement is inhibited.');});
- $('seqVerify')?.addEventListener('click',()=>{
-  if(seqStep!==3)return;
-  const ok=!S.power&&!!safetyModel.relayLatched;
-  if(ok){seqStep=4;paintSeq('Verified: motor is stopped, 1A4.1 is dropped, safety outputs are open, and motor/brake-release outputs are de-energized.');}
-  else paintSeq('Verification failed: inspect the live relay and starter schematic.');
- });
- $('seqRestore')?.addEventListener('click',()=>{if(seqStep!==4)return;restoreSafetyFault();seqStep=5;paintSeq('2S4.1 has been released. The input loop is healthy again, but 1A4.1 remains latched out pending reset.');});
- $('seqReset')?.addEventListener('click',()=>{if(seqStep!==5)return;resetSafety();if(!safetyModel.latched&&!safetyModel.relayLatched){seqStep=6;paintSeq('Safety reset accepted. 1A4.1 has re-energized; its auxiliary outputs are now available.');}else paintSeq('Reset is still inhibited. Check that all E-stops are released.');});
- $('seqRestart')?.addEventListener('click',()=>{if(seqStep!==6)return;$('bPow')?.click();if(S.power){seqStep=7;paintSeq('Main motor restarted. Emergency-stop sequence complete.');}else paintSeq('Restart blocked. Check selector, safety reset and fault status.');});
- paintSeq('Start here: prepare the crane, run the motor, then actuate the emergency stop.');
-})();
-
-
 /* ==========================================================================
    Exact OEM Safety Circuit, Pilot Card, Control/Motor/V34 Flow & Page Mounts
    ========================================================================== */
@@ -1580,7 +1672,7 @@ updateSafetyUi();
   }
  }
  function renderPilot(){
-  const supplyAvailable=opMode==='hard'?!!(typeof safetyModel!=='undefined'&&safetyModel.powerRequested):true;
+  const supplyAvailable=!!(typeof safetyModel!=='undefined'&&safetyModel.powerRequested);
   setPath('pilotSupply24vFlow',supplyAvailable);
   const keys=['alarmStop','cooler1','eMotor','cooler2','gearCooler','oilTemp','oilLow','hose','gearTemp','hoistBrake','jibBrake','slewBrake','hoistPulse','jibPulse','loadPin'];
   const map={alarmStop:['pilotAlarmStopFlow','pdAlarm'],eMotor:['pilotEMotorFlow','pdEMotor'],cooler1:['pilotCooler1Flow','pdCooler1'],cooler2:['pilotCooler2Flow','pdCooler2'],gearCooler:['pilotGearCoolerFlow','pdGearCooler'],oilTemp:['pilotOilTempFlow','pdOilTemp'],oilLow:['pilotOilLowFlow','pdOilLow'],hose:['pilotHoseFlow','pdHose'],gearTemp:['pilotGearTempFlow','pdGearTemp'],hoistBrake:['pilotHoistBrakeFlow','pdHoistBrake'],jibBrake:['pilotJibBrakeFlow','pdJibBrake'],slewBrake:['pilotSlewBrakeFlow','pdSlewBrake'],hoistPulse:['pilotHoistPulseFlow','pdHoistPulse'],jibPulse:['pilotJibPulseFlow','pdJibPulse'],loadPin:['pilotLoadPinFlow','pdLoadPin']};
@@ -1592,7 +1684,7 @@ updateSafetyUi();
  function render(){renderSafety();renderPilot()}
  const prior=window.updateSafetyUi;
  if(typeof prior==='function'&&!window.__v16Wrapped){window.updateSafetyUi=function(){prior();render()};window.__v16Wrapped=true}
- document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
+ document.addEventListener('click',e=>{if(e.target.closest('#hardSafetyReset,#hardSafetyRestore,#hardPowerReqBtn,#hardPowerReqOffBtn,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
  setInterval(render,100);setTimeout(render,300);render();
 })();
 
@@ -1706,7 +1798,7 @@ updateSafetyUi();
  // The motor flow state engine remains tied to the simulator's actual start/stop and safety state.
  const extra=['dbMotorSupplyL1','dbMotorSupplyL2','dbMotorSupplyL3'];
  function syncSupply(){
-  const hardPowerOff=opMode==='hard'&&!safetyModel?.powerRequested;
+  const hardPowerOff=!safetyModel?.powerRequested;
   if(hardPowerOff){
    extra.forEach(id=>{const el=$(id);if(el){el.classList.remove('live','blocked','dead');}});
    return;
@@ -1734,7 +1826,7 @@ updateSafetyUi();
  function safeState(){
   let safe=true;try{safe=typeof safetyCanStart==='function'?!!safetyCanStart():true}catch(e){}
   const st=(typeof S!=='undefined'?S:(window.S||{}));
-  const fault=!!board.querySelector('[data-safety-fault].active');
+  const fault=!!document.querySelector('[data-hard-safety-fault].active');
   return {st,safe:safe&&!fault&&!st.es};
  }
  function safetyRender(){
@@ -1742,7 +1834,7 @@ updateSafetyUi();
  }
   function motorRender(){
   const {st,safe}=safeState();
-  const hardPowerOff=opMode==='hard'&&!safetyModel?.powerRequested;
+  const hardPowerOff=!safetyModel?.powerRequested;
   const powered=!hardPowerOff&&!!st.power, starting=powered&&!st.es&&safe&&Number(st.start)>0, running=powered&&!st.es&&safe&&!starting;
   const inhibited=!!st.es||!safe;
   const main=powered&&safe&&!st.es;
@@ -1794,14 +1886,14 @@ updateSafetyUi();
   const anyEstop=panel||ladder||board||deck||!!(typeof S!=='undefined'&&S.es);
   const mainChainOK=!panel&&!ladder&&!board&&!(typeof S!=='undefined'&&S.es&&fault!=='estop-deck');
   // The OEM Sheet 4 has two separate circuits: the three series NC E-stops, and the SR8/SR9 deck branch that energizes 1K4.1.
-  // In Hard Mode, supply flow is absent until Power Request is granted.
-  const supplyAvailable=opMode==='hard'?!!safetyModel.powerRequested:true;
+  // Supply flow is absent until Power Request is granted.
+  const supplyAvailable=!!safetyModel.powerRequested;
   const deckCoilOn=supplyAvailable&&!deck;
   const deckAuxClosed=deckCoilOn;
   // S12/S22 are DOLD safety inputs fed by the three series NC E-stops. They are independent of the deck SR8/SR9 coil branch.
   const s12InputOK=mainChainOK;
   const s22InputOK=mainChainOK;
-  const resetComplete=opMode==='hard'?!anyEstop&&!safetyModel.relayLatched:(!safetyModel.latched&&!safetyModel.relayLatched);
+  const resetComplete=!anyEstop&&!safetyModel.relayLatched;
   // In Hard Mode, 1A4.1 activates whenever supply is available and no E-stop is active.
   const relayOn=supplyAvailable&&s12InputOK&&s22InputOK&&deckAuxClosed&&resetComplete&&!anyEstop;
   const releaseContactsClosed=relayOn;
@@ -1884,8 +1976,8 @@ updateSafetyUi();
    else read.textContent='SAFETY INPUTS HEALTHY · 1K4.1 deck branch energized and S33 feeder available. DOLD 1A4.1 is awaiting reset; release outputs remain open.';
   }
  }
- document.addEventListener('click',e=>{if(e.target.closest('#safetyReset,#safetyRestore,#craneSelector,[data-safety-fault],#bPow,#bEs,#bRst,#hardSafetyReset,#hardSafetyRestore,#hardCraneSelector,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
- document.addEventListener('change',e=>{if(e.target.closest('[data-safety-fault]'))setTimeout(render,0)});
+ document.addEventListener('click',e=>{if(e.target.closest('#hardSafetyReset,#hardSafetyRestore,#hardPowerReqBtn,#hardPowerReqOffBtn,#hardStartPermBtn,[data-hard-safety-fault],#hardPow,#hardEs,#hardRst'))setTimeout(render,0)});
+ document.addEventListener('change',e=>{if(e.target.closest('[data-hard-safety-fault]'))setTimeout(render,0)});
  setInterval(render,70);
  render();
 })();
@@ -1897,7 +1989,7 @@ const JL_COLS=[141,270,399,528,656,785,914,1043];
 function updateJibLimitOverlay(r,m,swl,lim){
  const overlay=document.getElementById('dbJibLimitFlowOverlay');
  if(!overlay)return;
- const has24v=opMode==='hard'?!!safetyModel?.powerRequested:true;
+ const has24v=!!safetyModel?.powerRequested;
  const topRail=document.getElementById('dbJlTopRail'),bus=document.getElementById('dbJlBus');
  if(topRail){topRail.classList.toggle('live',has24v);topRail.classList.remove('dead');}
  if(bus){bus.classList.toggle('live',has24v);bus.classList.remove('dead');}

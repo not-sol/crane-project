@@ -9,7 +9,7 @@ export type AppPageId =
   | 'assessmentPage';
 
 export type DraftingTabId = 'control' | 'safety' | 'power';
-export type OperationMode = 'easy' | 'hard';
+export type OperationMode = 'hard';
 
 export type CraneViewMode = 'gl' | 'elec' | 'side' | 'sig';
 export type CameraPreset = 'orbit' | 'top' | 'cabin';

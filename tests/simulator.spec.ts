@@ -108,6 +108,11 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(estopImg).toBeVisible();
     await expect(estopImg).toHaveAttribute('src', /oem-safety-sheet4-en.*\.svg$/);
 
+    // Press Sheet 58 Power Request so 230V AC / 24V DC supply rails energize after 1s delay
+    await page.evaluate(() => {
+      document.getElementById('hardPowerReqBtn')?.click();
+    });
+
     // Verify Sheet 4 DOLD 1A4.1 & Motor Protection 1A4.2 (A1/A2/T1/T2) paths are live
     await expect(page.locator('#dbEsDoldSupply')).toHaveClass(/live/);
     await expect(page.locator('#dbEsDoldJumpers')).toHaveClass(/live/);
@@ -116,11 +121,11 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbEsFanFeed')).toHaveClass(/live/);
     await expect(page.locator('#dbBladeK57')).toHaveClass(/open/);
 
-    // Starting the main motor closes 1K5.7 (13-14) and energizes 1M4.1 fan & 1P4.1 hour counter
+    // Grant Start Permission at Left Console, reset safety, and start main motor (closes 1K5.7 13-14)
     await page.evaluate(() => {
-      document.getElementById('craneSelector')?.click();
-      document.getElementById('safetyReset')?.click();
-      document.getElementById('bPow')?.click();
+      document.getElementById('hardStartPermBtn')?.click();
+      document.getElementById('hardSafetyReset')?.click();
+      document.getElementById('hardPow')?.click();
     });
     await expect(page.locator('#dbBladeK57')).toHaveClass(/closed/);
     await expect(page.locator('#dbEsFanLoad')).toHaveClass(/live/);
@@ -214,10 +219,10 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     expect(hasThree).toBe(true);
 
     // Test safety interlock E-stop fault injection & restore
-    const panelEstopBtn = page.locator('[data-safety-fault="estop-panel"]');
-    await panelEstopBtn.click();
-    await expect(page.locator('#safetyLamp')).toHaveClass(/tripped/);
-    await page.locator('#safetyRestore').click();
+    const ladderEstopBtn = page.locator('[data-hard-safety-fault="estop-ladder"]');
+    await ladderEstopBtn.click();
+    await expect(page.locator('#hardSafetyLamp')).toHaveClass(/tripped/);
+    await page.locator('#hardSafetyRestore').click();
 
     // Verify no floating modal drawer exists; Electrical live is an inline viewport tab
     await expect(page.locator('#liveElectricalDrawer')).toHaveCount(0);
@@ -234,9 +239,9 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await page.keyboard.down('KeyW');
     await page.waitForTimeout(250);
     await page.keyboard.up('KeyW');
-    await page.keyboard.down('ArrowRight');
+    await page.keyboard.down('KeyD');
     await page.waitForTimeout(250);
-    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('KeyD');
     await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="safety"]')).toHaveClass(/selected/);
     await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="control"]')).not.toHaveClass(/selected/);
 
@@ -248,8 +253,8 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#gl')).toBeVisible();
 
     // Verify OEM Sheet 16 & 56 WW0–WW7 limit switch strip renders and hits each switch singularly by tip distance
-    await expect(page.locator('#wwStrip .ww-pill')).toHaveCount(7);
-    await expect(page.locator('#m_swl b')).toHaveText('45 t');
+    await expect(page.locator('#hardWwStrip .ww-pill')).toHaveCount(7);
+    await expect(page.locator('#hm_swl b')).toHaveText('45 t');
 
     const sweep = await page.evaluate(() => {
       const S = (window as unknown as { S: { a: number; ww: Record<string, number> } }).S;
@@ -283,37 +288,58 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     expect(sweep.atWW0).toMatchObject({ WW0: 0, WW1: 0, WW2: 0, WW3: 0 });
   });
 
-  test('Crane Operation separates Easy and Hard modes with independent state, controls, and Electrical Live boards', async ({ page }) => {
+  test('Crane Operation runs exclusively in Hard Mode with full OEM controls and Electrical Live schematics', async ({ page }) => {
+    test.setTimeout(120_000);
     await page.goto('/');
     await page.locator('#homePage .menu-card[data-open="operationPage"]').click();
-    await expect(page.locator('#operationPage')).toHaveAttribute('data-op-mode', 'easy');
-    await expect(page.locator('#easyControlsWrap')).toBeVisible();
-    await expect(page.locator('#hardControlsWrap')).toBeHidden();
-
-    // Mutate Easy Mode crane angle
-    await page.evaluate(() => {
-      (window as unknown as { S: { a: number } }).S.a = 42;
-    });
-
-    // Switch to Hard Mode: independent fresh state, Hard controls visible, Easy controls hidden
-    await page.locator('[data-op-mode-btn="hard"]').click();
     await expect(page.locator('#operationPage')).toHaveAttribute('data-op-mode', 'hard');
+    await expect(page.locator('#opModeBar')).toHaveCount(0);
+    await expect(page.locator('#easyControlsWrap')).toHaveCount(0);
+    await expect(page.locator('[data-op-mode-btn]')).toHaveCount(0);
     await expect(page.locator('#hardControlsWrap')).toBeVisible();
-    await expect(page.locator('#easyControlsWrap')).toBeHidden();
     const hardStoreMode = await page.evaluate(() => window.__nmfStore?.getState().operationMode);
     expect(hardStoreMode).toBe('hard');
     const hardInitialAngle = await page.evaluate(() => (window as unknown as { S: { a: number } }).S.a);
     expect(hardInitialAngle).toBe(55);
 
-    // Verify Hard Mode safety controls (Start Perm on Left Console, Crane selector, Safety reset, Restore, 8 fault buttons without Panel E-stop)
-    await expect(page.locator('#hardPowerRequest')).toHaveCount(0);
+    // Verify Crane selector is removed and separate Sheet 58 Power Request Controller exists below Lever Controllers
+    await expect(page.locator('#hardCraneSelector')).toHaveCount(0);
+    await expect(page.locator('#hardPowerReqPanel')).toBeVisible();
+    await expect(page.locator('#hardPowerReqBtn')).toBeVisible();
+    await expect(page.locator('#hardPowerReqOffBtn')).toBeVisible();
+    await expect(page.locator('#hardPowerAvailLamp')).toBeVisible();
+    await expect(page.locator('#hardPowerAvailLamp')).not.toHaveClass(/on/);
     await expect(page.locator('#hardStartPermBtn')).toBeVisible();
-    await expect(page.locator('#hardCraneSelector')).toBeVisible();
+    await expect(page.locator('#hardStartPermBtn')).toBeDisabled();
     await expect(page.locator('#hardSafetyReset')).toBeVisible();
     await expect(page.locator('#hardSafetyRestore')).toBeVisible();
     await expect(page.locator('#hardSafetyPanel [data-hard-safety-fault]')).toHaveCount(8);
     await expect(page.locator('#hardSafetyPanel [data-hard-safety-fault="estop-panel"]')).toHaveCount(0);
     await expect(page.locator('#pilotSupply24vFlow')).not.toHaveClass(/live/);
+
+    // Latching Power Request OFF blocks Power Request
+    await page.locator('#hardPowerReqOffBtn').click();
+    await expect(page.locator('#hardPowerReqOffBtn')).toHaveClass(/active/);
+    await page.locator('#hardPowerReqBtn').dispatchEvent('pointerdown');
+    await expect(page.locator('#hardPowerReqBtn')).toHaveClass(/pressed/);
+    await page.locator('#hardPowerReqBtn').dispatchEvent('pointerup');
+    await expect(page.locator('#hardPowerReqBtn')).not.toHaveClass(/pressed/);
+    await expect(page.locator('#hardPowerAvailLamp')).not.toHaveClass(/on/);
+    await expect(page.locator('#hardStartPermBtn')).toBeDisabled();
+
+    // Release Power Request OFF, then press non-latching Power Request -> lights Power Available after 1s delay & enables Start Perm
+    await page.locator('#hardPowerReqOffBtn').click();
+    await expect(page.locator('#hardPowerReqOffBtn')).not.toHaveClass(/active/);
+    await page.locator('#hardPowerReqBtn').dispatchEvent('pointerdown');
+    await expect(page.locator('#hardPowerReqBtn')).toHaveClass(/pressed/);
+    await page.locator('#hardPowerReqBtn').dispatchEvent('pointerup');
+    await expect(page.locator('#hardPowerReqBtn')).not.toHaveClass(/pressed/);
+    await expect(page.locator('#hardPowerAvailLamp')).toHaveClass(/pending/);
+    await expect(page.locator('#hardPowerAvailLamp')).not.toHaveClass(/on/);
+    await expect(page.locator('#hardPowerAvailLamp')).toHaveClass(/on/, { timeout: 3000 });
+    await expect(page.locator('#hardPowerAvailText')).toHaveText('POWER AVAILABLE');
+    await expect(page.locator('#hardStartPermBtn')).toBeEnabled();
+    await expect(page.locator('#hmLampStartRel')).not.toHaveClass(/on/);
     await page.locator('#hardStartPermBtn').click();
     await expect(page.locator('#hardStartPermBtn')).toHaveClass(/active/);
     await expect(page.locator('#hmLampStartRel')).toHaveClass(/on/);
@@ -354,11 +380,17 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbPlc24Coil6')).toHaveClass(/live/);
     await expect(page.locator('#dbOemControlInspectorBar .oem-iec-chip')).toHaveCount(8);
 
-    // Verify all 6 Hard-Mode-only outer tabs (26 sheets) are visible and Sheet 5 -> Sheet 15 power-granted chain animates
-    await expect(page.locator('#nmfDraftingBoard .db-tabs [data-hard-only="true"]')).toHaveCount(6);
+    // Verify all 6 Hard Mode outer tabs (26 sheets) are visible and Sheet 5 -> Sheet 15 power-granted chain animates
+    await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab^="hard"]')).toHaveCount(6);
     await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardPower"]')).toBeVisible();
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardPower"]').click();
     await expect(page.locator('#dbHardSheets')).toBeVisible();
+    // Verify Blatt 3 (1T3.1 & 24VDC PSUs): whole diagram immediately energized when Power Available light is lit
+    await page.locator('#dbHardSubtabs [data-hard-blatt="3"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-03\.png$/);
+    for (const id of ['#dbB3PrimaryFlow', '#dbB3Sec28Flow', '#dbB3Sec230Flow', '#dbB3Psu1Flow', '#dbB3Psu2Flow', '#dbB3Psu3Flow', '#dbB3Psu4Flow']) {
+      await expect(page.locator(id)).toHaveClass(/live/);
+    }
     await page.locator('#dbHardSubtabs [data-hard-blatt="5"]').click();
     await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-05\.png$/);
     await expect(page.locator('#dbHardSheetCanvas .pz-toolbar')).toBeVisible();
@@ -368,6 +400,14 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbB5Sr6Blade')).toHaveClass(/closed/);
     await expect(page.locator('#dbB5Coil5Flow')).toHaveClass(/live/);
     await expect(page.locator('#dbB5Coil6Flow')).toHaveClass(/live/);
+
+    // Verify Blatt 58 (Slip Ring): Ready for Start contactor & Power Available Signal lamp lit together with controller
+    await page.locator('#dbHardSubtabs [data-hard-blatt="58"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-58\.png$/);
+    await expect(page.locator('#dbB58ReadyStartFlow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB58ReadyStartCoil')).toHaveClass(/live/);
+    await expect(page.locator('#dbB58PowerAvailFlow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB58PowerAvailLampGlow')).toHaveClass(/live/);
 
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardPlcCore"]').click();
     await page.locator('#dbHardSubtabs [data-hard-blatt="8"]').click();
@@ -383,6 +423,45 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbB15K56Out')).toHaveClass(/live/);
     await expect(page.locator('#hardLamps .lamp', { hasText: 'Power' })).toHaveClass(/on/);
     await expect(page.locator('#hardLamps .lamp', { hasText: 'Start Rel' })).toHaveClass(/on/);
+
+    // Verify Sheet 15 HW1–HW6 actuate and energize per Sheet 56 jib-tip distance from crane center
+    for (let n = 1; n <= 6; n++) {
+      await expect(page.locator(`#dbB15Hw${n}Blade`)).toHaveClass(/closed/);
+      await expect(page.locator(`#dbB15Hw${n}Out`)).toHaveClass(/live/);
+    }
+    const setRadius = async (r: number) => {
+      await page.evaluate((radius) => {
+        const S = (window as unknown as { S: { a: number } }).S;
+        S.a = (Math.acos((radius - 2.2) / 27.8) * 180) / Math.PI;
+      }, r);
+    };
+    await setRadius(24.1);
+    await expect(page.locator('#dbB15Hw4Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB15Hw4Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB15Hw3Blade')).toHaveClass(/closed/);
+    await setRadius(26.5);
+    await expect(page.locator('#dbB15Hw3Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB15Hw3Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB15Hw1Blade')).toHaveClass(/closed/);
+    await setRadius(29.5);
+    await expect(page.locator('#dbB15Hw1Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB15Hw1Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB15Hw2Blade')).toHaveClass(/closed/);
+    await page.evaluate(() => {
+      (window as unknown as { S: { a: number } }).S.a = 9.5;
+    });
+    await expect(page.locator('#dbB15Hw2Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB15Hw2Out')).toHaveClass(/dead/);
+    await page.evaluate(() => {
+      (window as unknown as { S: { a: number } }).S.a = 0.0;
+    });
+    await expect(page.locator('#dbB15Hw6Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB15Hw6Out')).toHaveClass(/dead/);
+    await page.evaluate(() => {
+      const S = (window as unknown as { S: { a: number; z: number } }).S;
+      S.a = 55;
+      S.z = 8;
+    });
 
     // Verify Blatt 18 3S18.4 (0=40t / 1=45t) latching switch flow
     await page.locator('#dbHardSubtabs [data-hard-blatt="18"]').click();
@@ -406,6 +485,61 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbB18S183Blade')).toHaveClass(/closed/);
     await expect(page.locator('#dbB18S183Out')).toHaveClass(/live/);
     await expect(page.locator('#dbB18I03Term')).toHaveClass(/live/);
+
+    // Verify Blatt 19 (2S19.1 Jib Up/Down, 2S19.2 Slew Left/Right, 3S19.4 Parkposition)
+    await page.locator('#dbHardSubtabs [data-hard-blatt="19"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-19\.png$/);
+    await expect(page.locator('#dbB19JibUpBlade')).toHaveClass(/open/);
+    await page.keyboard.down('KeyS');
+    await expect(page.locator('#dbB19JibUpBlade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB19JibUpOut')).toHaveClass(/live/);
+    await page.keyboard.up('KeyS');
+    await page.keyboard.down('KeyW');
+    await expect(page.locator('#dbB19JibDnBlade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB19JibDnOut')).toHaveClass(/live/);
+    await page.keyboard.up('KeyW');
+    await page.keyboard.down('KeyA');
+    await expect(page.locator('#dbB19SlewLBlade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB19SlewLOut')).toHaveClass(/live/);
+    await page.keyboard.up('KeyA');
+    await page.keyboard.down('KeyD');
+    await expect(page.locator('#dbB19SlewRBlade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB19SlewROut')).toHaveClass(/live/);
+    await page.keyboard.up('KeyD');
+    await page.locator('#hardStowJib').click();
+    await expect(page.locator('#dbB19ParkBlade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB19ParkOut')).toHaveClass(/live/);
+    await page.locator('#hardStowJib').click();
+    await expect(page.locator('#dbB19ParkBlade')).toHaveClass(/open/);
+
+    // Verify Blatt 21 (3.4/4.4/5.4 feed pressure cut off at switch; 3.5 & 3.6 continuous unloaded, 3.6 cuts off 0-40t, both cut off at 45t)
+    await page.locator('#dbHardSubtabs [data-hard-blatt="21"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-21\.png$/);
+    await expect(page.locator('#dbB21P34Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P44Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P54Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P34Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB21P35Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB21P35Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB21P36Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB21P36Out')).toHaveClass(/live/);
+    await page.evaluate(() => {
+      (window as unknown as { S: { c: { m: number } | null } }).S.c = { m: 28 };
+    });
+    await expect(page.locator('#dbB21P36Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P36Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB21P35Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB21P35Out')).toHaveClass(/live/);
+    await page.evaluate(() => {
+      (window as unknown as { S: { c: { m: number } | null } }).S.c = { m: 45 };
+    });
+    await expect(page.locator('#dbB21P35Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P35Out')).toHaveClass(/dead/);
+    await expect(page.locator('#dbB21P36Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB21P36Out')).toHaveClass(/dead/);
+    await page.evaluate(() => {
+      (window as unknown as { S: { c: { m: number } | null } }).S.c = null;
+    });
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardBrakes"]').click();
     await page.locator('#dbHardSubtabs [data-hard-blatt="26"]').click();
     await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-26\.png$/);
@@ -415,9 +549,13 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await page.locator('#dbOemControl [data-oem-control="hoist"]').click();
     await expect(page.locator('#dbControlFast')).toHaveClass(/live/);
 
-    // Verify Blatt 37 1E37.1 floodlight glow activates when current flows through floodlight circuit
+    // Verify Blatt 37 SR4/SR5 slip ring -> 1F37.1 -> 2L1/2L2-Aux & 1E37.1 floodlight glow
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardAux"]').click();
     await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-37\.png$/);
+    await expect(page.locator('#dbB37SlipRingFlow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB37F371Flow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB37F371P1')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB37F371P2')).toHaveClass(/closed/);
     await expect(page.locator('#dbB37FloodFlow')).toHaveClass(/dead/);
     await expect(page.locator('#dbB37LampGlow')).toHaveClass(/off/);
     await page.locator('#hardFloodLight').click();
@@ -442,9 +580,11 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await page.locator('#hardCabinLight').click();
     await expect(page.locator('#dbB38CabinLampGlow')).toHaveClass(/live/);
 
-    // Verify Blatt 40 1E40.1 & 1E40.2 crane floodlights have live current flow and light glow after power is granted
+    // Verify Blatt 40 2X40.1/1H40.1 sockets & lamp + 1E40.1 & 1E40.2 crane floodlights have live current flow and light glow after power is granted
     await page.locator('#dbHardSubtabs [data-hard-blatt="40"]').click();
     await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-40\.png$/);
+    await expect(page.locator('#dbB40SocketsFlow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB40SwitchboardLampGlow')).toHaveClass(/live/);
     await expect(page.locator('#dbB40FloodFlow')).toHaveClass(/live/);
     await expect(page.locator('#dbB40Lamp1Glow')).toHaveClass(/live/);
     await expect(page.locator('#dbB40Lamp2Glow')).toHaveClass(/live/);
@@ -478,7 +618,6 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbB32A321Flow')).toHaveClass(/live/);
 
     // Verify Blatt 24 (1K24.1–1K24.5) & Blatt 31 (4.6, 5.5, 3.8) energize when releasing lever after moving
-    await page.locator('#hardCraneSelector').click();
     await page.locator('#hardPow').click();
     await page.evaluate(() => {
       (window as unknown as { S: { start: number } }).S.start = 0;
@@ -502,19 +641,65 @@ test.describe('NMF DKII Marine Crane ETO Training Simulator', () => {
     await expect(page.locator('#dbB31SlewBrk')).toHaveClass(/live/);
     await expect(page.locator('#dbB31HoistBrk')).toHaveClass(/live/);
 
+    // Verify Blatt 22 (1K5.1 Oil Cooler 1 & 1K5.2 Oil Cooler 2 auxiliary contacts energize I1.1.0.1.0 when motor runs)
+    await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardPlcIn"]').click();
+    await page.locator('#dbHardSubtabs [data-hard-blatt="22"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-22\.png$/);
+    await expect(page.locator('#dbB22K51Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB22K52Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB22K51Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB22K52Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB22CoolerOut')).toHaveClass(/live/);
+
+    // Verify Blatt 12 (all 8 contacts open, flow stops at contacts) & Blatt 13 (1K24.3/4/5 closed on lever release & 1Q2.3/1K5.3 closed for Gear Oil Cooler)
+    await page.locator('#dbHardSubtabs [data-hard-blatt="12"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-12\.png$/);
+    await expect(page.locator('#dbB12Feeds')).toHaveClass(/live/);
+    for (let i = 0; i < 8; i++) {
+      await expect(page.locator(`#dbB12Blade${i}`)).toHaveClass(/open/);
+      await expect(page.locator(`#dbB12Out${i}`)).toHaveClass(/dead/);
+    }
+    await page.locator('#dbHardSubtabs [data-hard-blatt="13"]').click();
+    await expect(page.locator('#dbHardSheetImg')).toHaveAttribute('src', /blatt-13\.png$/);
+    await expect(page.locator('#dbB13K243Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB13K244Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB13K245Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB13K243Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB13K244Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB13K245Out')).toHaveClass(/live/);
+    await expect(page.locator('#dbB13Q23Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB13K53Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB13GearOut')).toHaveClass(/live/);
+
+    // Verify editable Sea Waves -> 1A7.1 Heeling sensor (Sheet 7) -> 3° blinking (Control Lever Heel 3 degrees + Sheet 28 2H28.3) -> 5° contactor (Sheet 29 1K29.1) -> Control Lever Heel 5 degrees + Sheet 30 2H30.1 blinking lamp + 2H30.2 siren
+    await expect(page.locator('#hmLampHeel3')).toContainText('Heel 3 degrees');
+    await expect(page.locator('#hmLampHeel5')).toContainText('Heel 5 degrees');
+    await page.locator('#seaWaveInput').fill('3.5');
+    await expect(page.locator('#hmLampHeel3')).toHaveClass(/on/);
+    await expect(page.locator('#hmLampHeel3')).toHaveClass(/blink/);
+    await expect(page.locator('#hmLampHeel5')).not.toHaveClass(/on/);
+    await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="hardMonitors"]').click();
+    await page.locator('#dbHardSubtabs [data-hard-blatt="28"]').click();
+    await expect(page.locator('#dbB28H3Flow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB28H3Glow')).toHaveClass(/blink/);
+
+    await page.locator('#seaWaveInput').fill('5.5');
+    await expect(page.locator('#hmLampHeel5')).toHaveClass(/on/);
+    await expect(page.locator('#hmLampHeel5')).toHaveClass(/blink/);
+    await page.locator('#dbHardSubtabs [data-hard-blatt="29"]').click();
+    await expect(page.locator('#dbB29K291Flow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB29K291Coil')).toHaveClass(/live/);
+    await page.locator('#dbHardSubtabs [data-hard-blatt="30"]').click();
+    await expect(page.locator('#dbB30K291Blade')).toHaveClass(/closed/);
+    await expect(page.locator('#dbB30Heel5Flow')).toHaveClass(/live/);
+    await expect(page.locator('#dbB30Heel5LampGlow')).toHaveClass(/blink/);
+    await expect(page.locator('#dbB30Heel5SirenWave')).toHaveClass(/live/);
+    await page.locator('#seaWaveInput').fill('0');
+    await expect(page.locator('#dbB30K291Blade')).toHaveClass(/open/);
+    await expect(page.locator('#dbB30Heel5SirenWave')).toHaveClass(/off/);
+
     await page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="safety"]').click();
     await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="safety"]')).toHaveClass(/selected/);
-
-    // Switch back to Easy Mode: Easy state (42°), Easy controls, and Easy Electrical tab are preserved independently
-    await page.locator('[data-op-mode-btn="easy"]').click();
-    await expect(page.locator('#operationPage')).toHaveAttribute('data-op-mode', 'easy');
-    await expect(page.locator('#easyControlsWrap')).toBeVisible();
-    await expect(page.locator('#hardControlsWrap')).toBeHidden();
-    const easyRestoredAngle = await page.evaluate(() => (window as unknown as { S: { a: number } }).S.a);
-    expect(easyRestoredAngle).toBe(42);
-    await expect(page.locator('#nmfDraftingBoard .db-tabs [data-dbtab="control"]')).toHaveClass(/selected/);
-    await expect(plc24Tab).toBeHidden();
-    await expect(page.locator('#dbOemControlImage')).toHaveAttribute('src', /oem-sheet33-hoist-control\.svg/);
   });
 
   test('Learning modules (Parts, Maintenance, Troubleshooting, Assessment) work interactively', async ({ page }) => {
